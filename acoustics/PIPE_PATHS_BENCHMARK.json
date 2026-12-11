@@ -1,0 +1,755 @@
+{
+  "material": {
+    "density": 7850,
+    "longitudinal": 5920,
+    "shear": 3240
+  },
+  "geometry": {
+    "outer_radius_mm": 200,
+    "thickness_mm": 20
+  },
+  "cases": {
+    "20": {
+      "model": "MERIDIONAL_PIPE_ELASTIC_RAYS",
+      "segments": [
+        {
+          "start_mm": [
+            200,
+            -100
+          ],
+          "end_mm": [
+            180,
+            -92.72059531467595
+          ],
+          "mode": "SV",
+          "energy_fraction": 1.0,
+          "length_mm": 21.283555449518243,
+          "start_time_us": 0.0,
+          "end_time_us": 6.5689985955303225,
+          "history": []
+        },
+        {
+          "start_mm": [
+            180,
+            -92.72059531467595
+          ],
+          "end_mm": [
+            200,
+            -85.4411906293519
+          ],
+          "mode": "SV",
+          "energy_fraction": 0.2652155445930968,
+          "length_mm": 21.283555449518243,
+          "start_time_us": 6.5689985955303225,
+          "end_time_us": 13.137997191060645,
+          "history": [
+            {
+              "surface": "inner",
+              "incident_mode": "SV",
+              "outgoing_mode": "SV",
+              "incidence_deg": 20.0,
+              "coefficient": {
+                "real": -0.5149908199114784,
+                "imag": 0.0,
+                "magnitude": 0.5149908199114784,
+                "phase_deg": 180.0,
+                "energy_fraction": 0.2652155445930968,
+                "evanescent": false
+              }
+            }
+          ]
+        },
+        {
+          "start_mm": [
+            200,
+            -85.4411906293519
+          ],
+          "end_mm": [
+            180,
+            -78.16178594402784
+          ],
+          "mode": "SV",
+          "energy_fraction": 0.07033928509381293,
+          "length_mm": 21.283555449518243,
+          "start_time_us": 13.137997191060645,
+          "end_time_us": 19.706995786590966,
+          "history": [
+            {
+              "surface": "inner",
+              "incident_mode": "SV",
+              "outgoing_mode": "SV",
+              "incidence_deg": 20.0,
+              "coefficient": {
+                "real": -0.5149908199114784,
+                "imag": 0.0,
+                "magnitude": 0.5149908199114784,
+                "phase_deg": 180.0,
+                "energy_fraction": 0.2652155445930968,
+                "evanescent": false
+              }
+            },
+            {
+              "surface": "outer",
+              "incident_mode": "SV",
+              "outgoing_mode": "SV",
+              "incidence_deg": 20.0,
+              "coefficient": {
+                "real": -0.5149908199114784,
+                "imag": 0.0,
+                "magnitude": 0.5149908199114784,
+                "phase_deg": 180.0,
+                "energy_fraction": 0.2652155445930968,
+                "evanescent": false
+              }
+            }
+          ]
+        },
+        {
+          "start_mm": [
+            200,
+            -85.4411906293519
+          ],
+          "end_mm": [
+            180,
+            -69.43149900710303
+          ],
+          "mode": "P",
+          "energy_fraction": 0.19487625949928383,
+          "length_mm": 25.61855237595414,
+          "start_time_us": 13.137997191060645,
+          "end_time_us": 17.46545536267452,
+          "history": [
+            {
+              "surface": "inner",
+              "incident_mode": "SV",
+              "outgoing_mode": "SV",
+              "incidence_deg": 20.0,
+              "coefficient": {
+                "real": -0.5149908199114784,
+                "imag": 0.0,
+                "magnitude": 0.5149908199114784,
+                "phase_deg": 180.0,
+                "energy_fraction": 0.2652155445930968,
+                "evanescent": false
+              }
+            },
+            {
+              "surface": "outer",
+              "incident_mode": "SV",
+              "outgoing_mode": "P",
+              "incidence_deg": 20.0,
+              "coefficient": {
+                "real": 0.6957397790283758,
+                "imag": 0.0,
+                "magnitude": 0.6957397790283758,
+                "phase_deg": 0.0,
+                "energy_fraction": 0.734784455406903,
+                "evanescent": false
+              }
+            }
+          ]
+        },
+        {
+          "start_mm": [
+            180,
+            -92.72059531467595
+          ],
+          "end_mm": [
+            200,
+            -76.71090369242708
+          ],
+          "mode": "P",
+          "energy_fraction": 0.734784455406903,
+          "length_mm": 25.61855237595414,
+          "start_time_us": 6.5689985955303225,
+          "end_time_us": 10.896456767144198,
+          "history": [
+            {
+              "surface": "inner",
+              "incident_mode": "SV",
+              "outgoing_mode": "P",
+              "incidence_deg": 20.0,
+              "coefficient": {
+                "real": 0.6957397790283758,
+                "imag": 0.0,
+                "magnitude": 0.6957397790283758,
+                "phase_deg": 0.0,
+                "energy_fraction": 0.734784455406903,
+                "evanescent": false
+              }
+            }
+          ]
+        },
+        {
+          "start_mm": [
+            200,
+            -76.71090369242708
+          ],
+          "end_mm": [
+            180,
+            -69.43149900710303
+          ],
+          "mode": "SV",
+          "energy_fraction": 0.5399081959076193,
+          "length_mm": 21.283555449518243,
+          "start_time_us": 10.896456767144198,
+          "end_time_us": 17.46545536267452,
+          "history": [
+            {
+              "surface": "inner",
+              "incident_mode": "SV",
+              "outgoing_mode": "P",
+              "incidence_deg": 20.0,
+              "coefficient": {
+                "real": 0.6957397790283758,
+                "imag": 0.0,
+                "magnitude": 0.6957397790283758,
+                "phase_deg": 0.0,
+                "energy_fraction": 0.734784455406903,
+                "evanescent": false
+              }
+            },
+            {
+              "surface": "outer",
+              "incident_mode": "P",
+              "outgoing_mode": "SV",
+              "incidence_deg": 38.67673379697327,
+              "coefficient": {
+                "real": -1.0561196550139114,
+                "imag": 0.0,
+                "magnitude": 1.0561196550139114,
+                "phase_deg": 180.0,
+                "energy_fraction": 0.7347844554069034,
+                "evanescent": false
+              }
+            }
+          ]
+        },
+        {
+          "start_mm": [
+            200,
+            -76.71090369242708
+          ],
+          "end_mm": [
+            180,
+            -60.701212070178215
+          ],
+          "mode": "P",
+          "energy_fraction": 0.19487625949928383,
+          "length_mm": 25.61855237595414,
+          "start_time_us": 10.896456767144198,
+          "end_time_us": 15.223914938758073,
+          "history": [
+            {
+              "surface": "inner",
+              "incident_mode": "SV",
+              "outgoing_mode": "P",
+              "incidence_deg": 20.0,
+              "coefficient": {
+                "real": 0.6957397790283758,
+                "imag": 0.0,
+                "magnitude": 0.6957397790283758,
+                "phase_deg": 0.0,
+                "energy_fraction": 0.734784455406903,
+                "evanescent": false
+              }
+            },
+            {
+              "surface": "outer",
+              "incident_mode": "P",
+              "outgoing_mode": "P",
+              "incidence_deg": 38.67673379697327,
+              "coefficient": {
+                "real": -0.5149908199114784,
+                "imag": 0.0,
+                "magnitude": 0.5149908199114784,
+                "phase_deg": 180.0,
+                "energy_fraction": 0.2652155445930968,
+                "evanescent": false
+              }
+            }
+          ]
+        }
+      ],
+      "terminal_segments": [
+        {
+          "start_mm": [
+            200,
+            -85.4411906293519
+          ],
+          "end_mm": [
+            180,
+            -78.16178594402784
+          ],
+          "mode": "SV",
+          "energy_fraction": 0.07033928509381293,
+          "length_mm": 21.283555449518243,
+          "start_time_us": 13.137997191060645,
+          "end_time_us": 19.706995786590966,
+          "history": [
+            {
+              "surface": "inner",
+              "incident_mode": "SV",
+              "outgoing_mode": "SV",
+              "incidence_deg": 20.0,
+              "coefficient": {
+                "real": -0.5149908199114784,
+                "imag": 0.0,
+                "magnitude": 0.5149908199114784,
+                "phase_deg": 180.0,
+                "energy_fraction": 0.2652155445930968,
+                "evanescent": false
+              }
+            },
+            {
+              "surface": "outer",
+              "incident_mode": "SV",
+              "outgoing_mode": "SV",
+              "incidence_deg": 20.0,
+              "coefficient": {
+                "real": -0.5149908199114784,
+                "imag": 0.0,
+                "magnitude": 0.5149908199114784,
+                "phase_deg": 180.0,
+                "energy_fraction": 0.2652155445930968,
+                "evanescent": false
+              }
+            }
+          ]
+        },
+        {
+          "start_mm": [
+            200,
+            -85.4411906293519
+          ],
+          "end_mm": [
+            180,
+            -69.43149900710303
+          ],
+          "mode": "P",
+          "energy_fraction": 0.19487625949928383,
+          "length_mm": 25.61855237595414,
+          "start_time_us": 13.137997191060645,
+          "end_time_us": 17.46545536267452,
+          "history": [
+            {
+              "surface": "inner",
+              "incident_mode": "SV",
+              "outgoing_mode": "SV",
+              "incidence_deg": 20.0,
+              "coefficient": {
+                "real": -0.5149908199114784,
+                "imag": 0.0,
+                "magnitude": 0.5149908199114784,
+                "phase_deg": 180.0,
+                "energy_fraction": 0.2652155445930968,
+                "evanescent": false
+              }
+            },
+            {
+              "surface": "outer",
+              "incident_mode": "SV",
+              "outgoing_mode": "P",
+              "incidence_deg": 20.0,
+              "coefficient": {
+                "real": 0.6957397790283758,
+                "imag": 0.0,
+                "magnitude": 0.6957397790283758,
+                "phase_deg": 0.0,
+                "energy_fraction": 0.734784455406903,
+                "evanescent": false
+              }
+            }
+          ]
+        },
+        {
+          "start_mm": [
+            200,
+            -76.71090369242708
+          ],
+          "end_mm": [
+            180,
+            -69.43149900710303
+          ],
+          "mode": "SV",
+          "energy_fraction": 0.5399081959076193,
+          "length_mm": 21.283555449518243,
+          "start_time_us": 10.896456767144198,
+          "end_time_us": 17.46545536267452,
+          "history": [
+            {
+              "surface": "inner",
+              "incident_mode": "SV",
+              "outgoing_mode": "P",
+              "incidence_deg": 20.0,
+              "coefficient": {
+                "real": 0.6957397790283758,
+                "imag": 0.0,
+                "magnitude": 0.6957397790283758,
+                "phase_deg": 0.0,
+                "energy_fraction": 0.734784455406903,
+                "evanescent": false
+              }
+            },
+            {
+              "surface": "outer",
+              "incident_mode": "P",
+              "outgoing_mode": "SV",
+              "incidence_deg": 38.67673379697327,
+              "coefficient": {
+                "real": -1.0561196550139114,
+                "imag": 0.0,
+                "magnitude": 1.0561196550139114,
+                "phase_deg": 180.0,
+                "energy_fraction": 0.7347844554069034,
+                "evanescent": false
+              }
+            }
+          ]
+        },
+        {
+          "start_mm": [
+            200,
+            -76.71090369242708
+          ],
+          "end_mm": [
+            180,
+            -60.701212070178215
+          ],
+          "mode": "P",
+          "energy_fraction": 0.19487625949928383,
+          "length_mm": 25.61855237595414,
+          "start_time_us": 10.896456767144198,
+          "end_time_us": 15.223914938758073,
+          "history": [
+            {
+              "surface": "inner",
+              "incident_mode": "SV",
+              "outgoing_mode": "P",
+              "incidence_deg": 20.0,
+              "coefficient": {
+                "real": 0.6957397790283758,
+                "imag": 0.0,
+                "magnitude": 0.6957397790283758,
+                "phase_deg": 0.0,
+                "energy_fraction": 0.734784455406903,
+                "evanescent": false
+              }
+            },
+            {
+              "surface": "outer",
+              "incident_mode": "P",
+              "outgoing_mode": "P",
+              "incidence_deg": 38.67673379697327,
+              "coefficient": {
+                "real": -0.5149908199114784,
+                "imag": 0.0,
+                "magnitude": 0.5149908199114784,
+                "phase_deg": 180.0,
+                "energy_fraction": 0.2652155445930968,
+                "evanescent": false
+              }
+            }
+          ]
+        }
+      ],
+      "terminal_energy": 0.9999999999999999,
+      "discarded_energy": 0.0,
+      "scope": "Main pipe only; no nozzle-junction scattering or received signal"
+    },
+    "40": {
+      "model": "MERIDIONAL_PIPE_ELASTIC_RAYS",
+      "segments": [
+        {
+          "start_mm": [
+            200,
+            -100
+          ],
+          "end_mm": [
+            180,
+            -83.21800737645441
+          ],
+          "mode": "SV",
+          "energy_fraction": 1.0,
+          "length_mm": 26.108145786645572,
+          "start_time_us": 0.0,
+          "end_time_us": 8.058069687236287,
+          "history": []
+        },
+        {
+          "start_mm": [
+            180,
+            -83.21800737645441
+          ],
+          "end_mm": [
+            200,
+            -66.43601475290882
+          ],
+          "mode": "SV",
+          "energy_fraction": 0.9999999999999998,
+          "length_mm": 26.10814578664557,
+          "start_time_us": 8.058069687236287,
+          "end_time_us": 16.116139374472574,
+          "history": [
+            {
+              "surface": "inner",
+              "incident_mode": "SV",
+              "outgoing_mode": "SV",
+              "incidence_deg": 40.0,
+              "coefficient": {
+                "real": 0.990066248538033,
+                "imag": 0.14060164830408484,
+                "magnitude": 0.9999999999999999,
+                "phase_deg": 8.082662526963624,
+                "energy_fraction": 0.9999999999999998,
+                "evanescent": false
+              }
+            }
+          ]
+        },
+        {
+          "start_mm": [
+            200,
+            -66.43601475290882
+          ],
+          "end_mm": [
+            180,
+            -49.65402212936323
+          ],
+          "mode": "SV",
+          "energy_fraction": 0.9999999999999996,
+          "length_mm": 26.10814578664557,
+          "start_time_us": 16.116139374472574,
+          "end_time_us": 24.17420906170886,
+          "history": [
+            {
+              "surface": "inner",
+              "incident_mode": "SV",
+              "outgoing_mode": "SV",
+              "incidence_deg": 40.0,
+              "coefficient": {
+                "real": 0.990066248538033,
+                "imag": 0.14060164830408484,
+                "magnitude": 0.9999999999999999,
+                "phase_deg": 8.082662526963624,
+                "energy_fraction": 0.9999999999999998,
+                "evanescent": false
+              }
+            },
+            {
+              "surface": "outer",
+              "incident_mode": "SV",
+              "outgoing_mode": "SV",
+              "incidence_deg": 39.99999999999999,
+              "coefficient": {
+                "real": 0.990066248538033,
+                "imag": 0.14060164830408484,
+                "magnitude": 0.9999999999999999,
+                "phase_deg": 8.082662526963624,
+                "energy_fraction": 0.9999999999999998,
+                "evanescent": false
+              }
+            }
+          ]
+        }
+      ],
+      "terminal_segments": [
+        {
+          "start_mm": [
+            200,
+            -66.43601475290882
+          ],
+          "end_mm": [
+            180,
+            -49.65402212936323
+          ],
+          "mode": "SV",
+          "energy_fraction": 0.9999999999999996,
+          "length_mm": 26.10814578664557,
+          "start_time_us": 16.116139374472574,
+          "end_time_us": 24.17420906170886,
+          "history": [
+            {
+              "surface": "inner",
+              "incident_mode": "SV",
+              "outgoing_mode": "SV",
+              "incidence_deg": 40.0,
+              "coefficient": {
+                "real": 0.990066248538033,
+                "imag": 0.14060164830408484,
+                "magnitude": 0.9999999999999999,
+                "phase_deg": 8.082662526963624,
+                "energy_fraction": 0.9999999999999998,
+                "evanescent": false
+              }
+            },
+            {
+              "surface": "outer",
+              "incident_mode": "SV",
+              "outgoing_mode": "SV",
+              "incidence_deg": 39.99999999999999,
+              "coefficient": {
+                "real": 0.990066248538033,
+                "imag": 0.14060164830408484,
+                "magnitude": 0.9999999999999999,
+                "phase_deg": 8.082662526963624,
+                "energy_fraction": 0.9999999999999998,
+                "evanescent": false
+              }
+            }
+          ]
+        }
+      ],
+      "terminal_energy": 0.9999999999999996,
+      "discarded_energy": 0.0,
+      "scope": "Main pipe only; no nozzle-junction scattering or received signal"
+    },
+    "45": {
+      "model": "MERIDIONAL_PIPE_ELASTIC_RAYS",
+      "segments": [
+        {
+          "start_mm": [
+            200,
+            -100
+          ],
+          "end_mm": [
+            180,
+            -80.0
+          ],
+          "mode": "SV",
+          "energy_fraction": 1.0,
+          "length_mm": 28.2842712474619,
+          "start_time_us": 0.0,
+          "end_time_us": 8.729713347982068,
+          "history": []
+        },
+        {
+          "start_mm": [
+            180,
+            -80.0
+          ],
+          "end_mm": [
+            200,
+            -60.0
+          ],
+          "mode": "SV",
+          "energy_fraction": 1.0,
+          "length_mm": 28.2842712474619,
+          "start_time_us": 8.729713347982068,
+          "end_time_us": 17.459426695964137,
+          "history": [
+            {
+              "surface": "inner",
+              "incident_mode": "SV",
+              "outgoing_mode": "SV",
+              "incidence_deg": 45.0,
+              "coefficient": {
+                "real": 1.0,
+                "imag": -1.9817511223541613e-32,
+                "magnitude": 1.0,
+                "phase_deg": -1.1354597535620746e-30,
+                "energy_fraction": 1.0,
+                "evanescent": false
+              }
+            }
+          ]
+        },
+        {
+          "start_mm": [
+            200,
+            -60.0
+          ],
+          "end_mm": [
+            180,
+            -40.0
+          ],
+          "mode": "SV",
+          "energy_fraction": 1.0,
+          "length_mm": 28.2842712474619,
+          "start_time_us": 17.459426695964137,
+          "end_time_us": 26.189140043946203,
+          "history": [
+            {
+              "surface": "inner",
+              "incident_mode": "SV",
+              "outgoing_mode": "SV",
+              "incidence_deg": 45.0,
+              "coefficient": {
+                "real": 1.0,
+                "imag": -1.9817511223541613e-32,
+                "magnitude": 1.0,
+                "phase_deg": -1.1354597535620746e-30,
+                "energy_fraction": 1.0,
+                "evanescent": false
+              }
+            },
+            {
+              "surface": "outer",
+              "incident_mode": "SV",
+              "outgoing_mode": "SV",
+              "incidence_deg": 45.0,
+              "coefficient": {
+                "real": 1.0,
+                "imag": -1.9817511223541613e-32,
+                "magnitude": 1.0,
+                "phase_deg": -1.1354597535620746e-30,
+                "energy_fraction": 1.0,
+                "evanescent": false
+              }
+            }
+          ]
+        }
+      ],
+      "terminal_segments": [
+        {
+          "start_mm": [
+            200,
+            -60.0
+          ],
+          "end_mm": [
+            180,
+            -40.0
+          ],
+          "mode": "SV",
+          "energy_fraction": 1.0,
+          "length_mm": 28.2842712474619,
+          "start_time_us": 17.459426695964137,
+          "end_time_us": 26.189140043946203,
+          "history": [
+            {
+              "surface": "inner",
+              "incident_mode": "SV",
+              "outgoing_mode": "SV",
+              "incidence_deg": 45.0,
+              "coefficient": {
+                "real": 1.0,
+                "imag": -1.9817511223541613e-32,
+                "magnitude": 1.0,
+                "phase_deg": -1.1354597535620746e-30,
+                "energy_fraction": 1.0,
+                "evanescent": false
+              }
+            },
+            {
+              "surface": "outer",
+              "incident_mode": "SV",
+              "outgoing_mode": "SV",
+              "incidence_deg": 45.0,
+              "coefficient": {
+                "real": 1.0,
+                "imag": -1.9817511223541613e-32,
+                "magnitude": 1.0,
+                "phase_deg": -1.1354597535620746e-30,
+                "energy_fraction": 1.0,
+                "evanescent": false
+              }
+            }
+          ]
+        }
+      ],
+      "terminal_energy": 1.0,
+      "discarded_energy": 0.0,
+      "scope": "Main pipe only; no nozzle-junction scattering or received signal"
+    }
+  }
+}

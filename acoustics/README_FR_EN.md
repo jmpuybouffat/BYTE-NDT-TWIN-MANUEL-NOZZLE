@@ -67,3 +67,34 @@ boundary residuals, conversion, critical angles, reciprocity and frequency
 invariance. These are mathematical checks, not independent experimental
 validation. Curved nozzle paths, probe/wedge coupling, successive mode
 conversions, flaw scattering and broadband reception remain integration work.
+
+## Tracés méridiens du tube / Meridional pipe paths
+
+`cylindrical_paths.py` raccorde les coefficients élastiques aux segments entre
+parois interne et externe du tube principal. Dans le plan méridien (sans skew),
+les normales radiales restent colinéaires : le trajet correspond exactement à
+une coupe de la paroi cylindrique, hors jonction du piquage. Chaque réflexion
+crée les branches propagatives P/SV autorisées par Snell et transporte leurs
+fractions d'énergie. Les champs évanescents sont traités à l'interface mais ne
+sont pas propagés comme des rayons. Les énergies écartées par le seuil sont
+comptabilisées. La phase de chaque coefficient est conservée dans l'historique ;
+aucune somme RF cohérente ni amplitude reçue n'est encore produite.
+
+Exemple déclaré : rayon externe 200 mm, épaisseur 20 mm, cT=3240 m/s.
+Un trajet SV à 45° atteint la paroi interne après 28,284 mm, soit 8,730 µs.
+Au-delà de l'angle critique SV→P (~33,18°), la branche P réfléchie est
+évanescente : elle ne doit pas apparaître comme un rayon L propagatif.
+À 20°, des branches L et T réfléchies transportent de l'énergie.
+Les résultats reproductibles sont dans `PIPE_PATHS_BENCHMARK.json`.
+
+**État : module de recherche non raccordé à l'interface opérateur.** La jonction,
+les directions avec skew, la diffusion sur indication et le retour cohérent à
+l'ouverture de sonde restent à intégrer. Ne pas présenter ces trajets seuls
+comme un examen acoustique complet du nozzle.
+
+The meridional pipe module connects elastic reflection coefficients to segments
+between the inner and outer main-pipe walls. It branches into propagating modes,
+accounts for discarded energy and retains coefficient phases. It excludes the
+branch junction and skew paths. Evanescent modes are not propagated as rays.
+No coherent received RF or flaw response is computed yet. The operator UI still
+uses the existing scalar model; this research module does not replace it.

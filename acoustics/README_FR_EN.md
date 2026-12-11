@@ -289,3 +289,54 @@ effective body-force source, and claims no electrical calibration or instrument
 detectability. Its aperture-convergence figure is not a physical error bound.
 The included Springer archives are not redistributed. New code implements the
 stated mathematical models with explicit conventions.
+
+## Fissure plane finie élastique / Finite elastic planar crack
+
+`elastic_crack.py` calcule une approximation de Kirchhoff réciproque pour une
+fissure rectangulaire **ouverte, à faces libres**. L'ouverture locale provient du
+problème élastique de surface libre P/SV/SH : les champs évanescents convertis
+sont conservés à la surface. L'intégrale sur la surface finie conserve la phase
+et produit les lobes et zéros de diffraction. Ce calcul ne constitue pas une
+solution exacte de fissure finie et ne comprend pas une correction GTD uniforme
+aux bords, le contact d'une fissure fermée ou la diffraction en zone d'ombre.
+
+La convention exp(i k·x − i ωt) est conservée. À incidence normale, l'amplitude
+pulse-écho, projetée sur la polarisation incidente, vaut i k S/(2π), en unités de
+longueur. Inverser la normale géométrique ne change pas la réponse. Les amplitudes
+bistatiques respectent la réciprocité avec leur pondération par c² et leurs bases
+de polarisation déclarées.
+
+`crack_port.py` intègre cette ouverture et la traction du champ réciproque sur
+la surface par quadrature de Gauss. Il fournit un déplacement reçu par force
+appliquée, en m/N, et un signal RF pour une excitation analytique de 1 N.
+Les contributions directes P/T et, en option, une réflexion cylindrique interne
+avec conversions sont sommées **avant** le produit bilinéaire, sans conjugaison.
+Les termes croisés sont conservés. Les sources sont des forces effectives dans
+le solide : le sabot, le couplage et la réponse électrique ne sont pas modélisés.
+Le champ incident et sa traction utilisent une approximation radiative haute
+fréquence ; `minimum_leg_wavelengths` permet d'inspecter ce domaine, sans garantir
+à lui seul la précision. Les caustiques, réflexions multiples et jonction du
+piquage restent hors périmètre. Ces fonctions ne sont pas raccordées à l'A-scan
+opérateur et ne réutilisent pas son étalonnage scalaire.
+
+Vérifications ajoutées : référence normale analytique P/SV/SH, réciprocité
+bistatique, invariance de normale, champ converti évanescent, zéros de diffraction,
+convergence de quadrature et somme cohérente des contributions réfléchies.
+Commande : `python -m unittest discover -s acoustics -v` (43 tests).
+Ces contrôles analytiques et numériques ne constituent pas une validation par
+mesures indépendantes.
+
+### English
+
+The new finite open rectangular crack model uses a reciprocal elastic Kirchhoff
+approximation, including local P/SV/SH free-surface conversion and evanescent
+surface fields. Finite-surface phase integration produces diffraction lobes and
+zeros; it is not an exact finite-crack or uniform edge-GTD solution. The mechanical
+force-port module integrates reciprocal traction and approximate crack opening,
+retaining coherent direct/reflected/converted cross terms. Its output is m/N or
+RF displacement for a declared unit analytic force excitation. Radiative incident
+fields, asymptotic single inner-wall reflection, effective internal sources and
+lossless homogeneous elasticity bound its scope. Wedge/contact/electronics,
+multiple reflections, caustics and the nozzle junction are excluded. It remains
+separate from operator RF and scalar calibration. Seven added tests bring the
+acoustic suite to 43 passing checks; independent measurement validation is pending.

@@ -114,3 +114,21 @@ remains sequential. No headset, tracking registration or network transport is
 implemented or validated. Browser timing is machine-dependent.
 
 Les noyaux autonomes se synchronisent dans les deux HTML livrés par `python engine/sync_modules.py`. Le code d’intégration opérateur est maintenu dans ces HTML. / Standalone kernels are synchronized into both delivered assets with this command; operator integration code is maintained in the HTML assets.
+
+## Correction d'affichage / Display fix
+
+Une session Streamlit ouverte conservait parfois un ancien document moteur dans
+`manual_html`. Le chargement compare désormais l'empreinte des deux moteurs avec
+la version de session et réinjecte la configuration conservée dans le moteur
+courant. Les dossiers déjà étalonnés ou enregistrés conservent leur mode historique.
+Un cas ancien sans référence ni point démarre en RF direct. Sauvegarder le JSON
+reste nécessaire avant une mise à jour pour conserver les modifications du navigateur.
+
+Le RF brut possède sa propre échelle graphique, ±20 % par défaut, indépendante de
+l'échelle CAD/TCG à 400 %. Ce réglage ne modifie aucun échantillon ni amplitude
+calculée. Le panneau porte le titre « Signal brut RF — visible sans CAD/TCG ».
+
+Open Streamlit sessions now replace stale engine code with the current assets
+while retaining their JSON configuration. Calibrated/recorded cases keep their
+legacy mode. Raw RF uses a separate ±20% default display scale, without changing
+computed data. Export browser work before application updates.

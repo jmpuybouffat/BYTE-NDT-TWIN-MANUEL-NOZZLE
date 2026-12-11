@@ -1839,12 +1839,15 @@ function adoptV1Distance(){v1Bench.distanceFit=deriveV1Distance();v1Bench.studen
 (function(){
  const host=document.getElementById('scanCorrection');
  const panel=document.createElement('section');panel.className='card';panel.id='broadbandLivePanel';
- const title=document.createElement('h3');title.textContent=T('Signal acoustique pendant le palpage','Acoustic signal during scanning');panel.append(title);
+ const title=document.createElement('h3');title.textContent=T('Signal brut RF — visible sans CAD/TCG','Raw RF signal — visible without DAC/TCG');panel.append(title);
  const label=document.createElement('label');label.textContent=T('Calcul : ','Computation: ');
  const select=document.createElement('select');select.id='acousticSignalMode';
  for(const [value,fr,en] of [['BROADBAND_DIRECT','RF large bande direct calculé','Computed direct broadband RF'],['LEGACY_MONOCHROMATIC','Ancien modèle monochromatique / archives','Legacy monochromatic model / archives']]){const o=document.createElement('option');o.value=value;o.textContent=T(fr,en);select.append(o);}
  select.value=C.acoustic_signal?.mode||'LEGACY_MONOCHROMATIC';
  select.onchange=()=>{stop();C.acoustic_signal={mode:select.value,amplitude_bandwidth_fraction:.5};best=null;scatteredCacheKey='';scatterLiveKey='';draw();};label.append(select);panel.append(label);
+ const scaleLabel=document.createElement('label');scaleLabel.textContent=T(' Échelle RF brut ± : ',' Raw RF scale ±: ');const rawScale=document.createElement('select');rawScale.id='rawRFDisplayRange';
+ for(const value of [10,20,50,100,200,400,800]){const option=document.createElement('option');option.value=value;option.textContent=value+' %';rawScale.append(option);}rawScale.value=String(C.manual_display?.raw_rf_max_percent||20);rawScale.onchange=()=>{C.manual_display={...(C.manual_display||{}),raw_rf_max_percent:Number(rawScale.value)};drawConnectedBroadband();};scaleLabel.append(rawScale);panel.append(scaleLabel);
+
  const note=document.createElement('p');note.className='small';note.textContent=T('RF et enveloppe issus des phases calculées sur la surface et l’ouverture effective. Trajet direct scalaire uniquement : sabot, rebonds et conversions L/T non raccordés. Capturer les références SDH large bande à l’étape 5 avant la correction CAD/TCG.','RF and envelope from calculated phases over the surface and effective aperture. Scalar direct path only: wedge, bounces and L/T conversions are not connected. Capture broadband SDH references in step 5 before DAC/TCG correction.');panel.append(note);
  const cv=document.createElement('canvas');cv.id='liveBroadbandRF';cv.width=720;cv.height=300;panel.append(cv);
  const status=document.createElement('p');status.id='liveBroadbandStatus';panel.append(status);host.before(panel);
@@ -1854,10 +1857,10 @@ function drawConnectedBroadband(){
  const cv=document.getElementById('liveBroadbandRF');if(!cv)return;const g=cv.getContext('2d');g.fillStyle='#071f29';g.fillRect(0,0,720,300);g.font='13px Arial';g.fillStyle='#d5e7ee';
  const state=scatteringActive()?scatteringState():null,events=state?.events||[],waves=events.filter(e=>e.waveform),msg=document.getElementById('liveBroadbandStatus');
  if(!state||state.pending||state.error||!waves.length){g.fillText(state?.pending?T('Calcul pour la nouvelle pose…','Computing new pose…'):state?.error||T('Aucun signal RF large bande disponible pour cette pose.','No broadband RF available at this pose.'),25,45);msg.textContent=state?.error||'';return;}
- const start=Math.min(...waves.map(e=>e.waveform.start_us)),end=Math.max(...waves.map(e=>e.waveform.start_us+e.waveform.step_us*(e.waveform.rf.length-1))),gain=displayGainFactor(),displayMax=Number(document.getElementById('scanDisplayRange')?.value||400)/100;
+ const start=Math.min(...waves.map(e=>e.waveform.start_us)),end=Math.max(...waves.map(e=>e.waveform.start_us+e.waveform.step_us*(e.waveform.rf.length-1))),gain=displayGainFactor(),displayMax=Number(document.getElementById('rawRFDisplayRange')?.value||20)/100;
  g.strokeStyle='#29434f';g.beginPath();g.moveTo(40,150);g.lineTo(690,150);g.stroke();
  for(const [component,color] of [['rf','#65d7fa'],['envelope','#ffc36a']]){g.strokeStyle=color;g.beginPath();for(let i=0;i<=1300;i++){const t=start+(end-start)*i/1300,v=BroadbandScattering.total(events,t,component)*gain,y=150-Math.max(-1,Math.min(1,v/displayMax))*105;i?g.lineTo(40+i/2,y):g.moveTo(40+i/2,y);}g.stroke();}
- g.fillStyle='#d5e7ee';g.fillText(T('RF bleu · enveloppe orange · unités relatives','RF blue · orange envelope · relative units'),20,22);g.fillText(start.toFixed(2)+' → '+end.toFixed(2)+' µs',40,285);
+ g.fillStyle='#d5e7ee';g.fillText(T('RF bleu · enveloppe orange · unités relatives','RF blue · orange envelope · relative units'),20,22);g.fillText(start.toFixed(2)+' → '+end.toFixed(2)+' µs · ±'+(displayMax*100)+' %',40,285);g.fillText('+'+(displayMax*100)+' %',4,48);g.fillText('0',10,153);g.fillText('−'+(displayMax*100)+' %',4,255);
  msg.textContent='Az '+state.pose.azimuth_deg.toFixed(2)+'° · Z '+state.pose.z_mm.toFixed(2)+' mm · '+(state.preview?T('Aperçu numérique — non enregistrable','Numerical preview — not recordable'):T('Calcul affiné — enregistrable','Refined calculation — recordable'))+' · '+state.compute_ms?.toFixed(0)+' ms'+' · '+waves[0].waveform.spectra.length+T(' fréquences',' frequencies');
 }
 // END_CONNECTED_BROADBAND

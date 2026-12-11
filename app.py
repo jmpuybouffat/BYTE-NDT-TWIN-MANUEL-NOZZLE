@@ -3,6 +3,8 @@ from pathlib import Path
 import json
 import math
 import hmac
+import hashlib
+from session_document import refresh_document
 import re
 import streamlit as st
 import streamlit.components.v1 as components
@@ -67,9 +69,16 @@ def render_html(html, height):
 
 if 'manual_lang' not in st.session_state:
     st.session_state.manual_lang = 'FR'
+asset_documents = {lang: (ROOT / 'assets' / f'OUVRIR_TWIN_MANUEL_{lang}.html').read_text(encoding='utf-8') for lang in ('FR', 'EN')}
+asset_revision = hashlib.sha256((asset_documents['FR'] + asset_documents['EN']).encode()).hexdigest()
 if 'manual_html' not in st.session_state:
     st.session_state.manual_html = compose(st.session_state.manual_lang)
+elif st.session_state.get('manual_asset_revision') != asset_revision:
+    # Session state may survive code updates. Retain the JSON, never stale engine code.
+    st.session_state.manual_html = refresh_document(st.session_state.manual_html, asset_documents[st.session_state.manual_lang])
+st.session_state.manual_asset_revision = asset_revision
 st.title('BYTE NDT · Twin manuel nozzle / Manual nozzle twin')
+st.caption('Version du moteur / Engine version : RF direct R01 · ' + asset_revision[:8])
 st.markdown('**Formation et étude d’un cas de contrôle manuel ultrasonore d’un piquage (nozzle).** Préparer l’examen, faire varier les indications, apprendre le geste de palpage, relire les relevés et établir le rapport.  \n**Training and case study of manual ultrasonic nozzle inspection.** Prepare the examination, vary indications, practise probe motion, review recorded points and produce the report.')
 with st.expander('Pour les formateurs : création de twins adaptés à vos thèmes / For trainers: tailored training twins'):
     st.markdown('**Un service de création de cas de formation sur demande.** À partir de vos pièces, plans et objectifs pédagogiques, nous étudions un twin avec scénarios, indications et variantes, gestes à travailler, relecture et rapport. Le périmètre acoustique et le raccordement RV sont précisés avec vous.  \n**A service for developing training cases on request.** Starting from your specimens, drawings and learning objectives, we scope a twin with scenarios, indications and variants, practical probe exercises, review and reporting. Acoustic scope and VR integration are agreed with you.')

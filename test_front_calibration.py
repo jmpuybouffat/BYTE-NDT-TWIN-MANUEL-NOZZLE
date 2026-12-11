@@ -24,6 +24,10 @@ with sync_playwright() as w:
  p.locator('#stepButton_transfer').click()
  for id,value in [('transferBlockSteel','Reference steel'),('transferNozzleSteel','Nozzle steel'),('transferMethod','Training zero transfer; no physical material qualification'),('materialTransferDB','0')]:p.locator('#'+id).fill(value)
  p.locator('#saveMaterialTransfer').click();p.locator('#activateManualCalibration').click();assert p.evaluate('C.calibration_session.apply_to_synthetic_scan'),p.locator('#manualCalibrationLinkStatus').inner_text()
+ p.locator('#stepButton_scan').click()
+ p.wait_for_function('!scatteringState().pending && !scatteringState().preview',timeout=90000)
+ assert p.evaluate('currentScanCorrection().events.every(e=>e.status==="BROADBAND_REFERENCE_REQUIRED")')
+ p.locator('#acousticSignalMode').select_option('LEGACY_MONOCHROMATIC')
  p.wait_for_function('!scatteringState().pending',timeout=60000);r=p.evaluate('currentScanCorrection().events.find(e=>e.status==="CORRECTED_NUMERICALLY")');assert r
  originalAnalysis=p.evaluate('JSON.stringify(currentScanCorrection())');p.evaluate('BYTE_NDT.manualExam.setDisplayRange(800)');assert p.evaluate('JSON.stringify(currentScanCorrection())')==originalAnalysis
  assert abs(r['instrument_time_us']-r['time_us']-2)<1e-9

@@ -95,11 +95,12 @@ with st.expander('Reprendre un dossier JSON / Resume an examination JSON'):
         except (ValueError, UnicodeError, OSError) as exc:
             st.error(str(exc))
 manual_text = (ROOT / 'assets' / 'MANUEL_TWIN_MANUEL_FR_EN.html').read_text(encoding='utf-8')
-render_html(operator_front(st.session_state.manual_html, manual_text), height=1100)
+render_html(operator_front(st.session_state.manual_html, manual_text, (ROOT / 'assets' / 'FICHES_ACOUSTIQUE_FR_EN.html').read_text(encoding='utf-8')), height=1100)
 with st.expander('Recherche acoustique — signal RF calculé / Acoustic research — computed RF signal'):
     from acoustic_workbench import render as render_acoustic_research
     render_acoustic_research()
 st.subheader('Manuels et dossier de partage / Guides and sharing package')
+st.download_button('Fiches pédagogiques — PowerPoint FR/EN / Teaching slides — PowerPoint FR/EN', (ROOT / 'assets' / 'FICHES_ACOUSTIQUE_FR_EN.pptx').read_bytes(), file_name='BYTE_NDT_FICHES_ACOUSTIQUE_FR_EN.pptx', mime='application/vnd.openxmlformats-officedocument.presentationml.presentation', on_click='ignore')
 for filename, label in [
     ('MANUEL_TWIN_MANUEL_FR_EN.html', 'Mode d’emploi formation / étude de cas — Français + English'),
     ('ORGANISATION_3_APPLIS_FR_EN.html', 'Organisation des applications / Application structure — FR + EN'),

@@ -96,6 +96,9 @@ with st.expander('Reprendre un dossier JSON / Resume an examination JSON'):
             st.error(str(exc))
 manual_text = (ROOT / 'assets' / 'MANUEL_TWIN_MANUEL_FR_EN.html').read_text(encoding='utf-8')
 render_html(operator_front(st.session_state.manual_html, manual_text), height=1100)
+with st.expander('Recherche acoustique — signal RF calculé / Acoustic research — computed RF signal'):
+    from acoustic_workbench import render as render_acoustic_research
+    render_acoustic_research()
 st.subheader('Manuels et dossier de partage / Guides and sharing package')
 for filename, label in [
     ('MANUEL_TWIN_MANUEL_FR_EN.html', 'Mode d’emploi formation / étude de cas — Français + English'),

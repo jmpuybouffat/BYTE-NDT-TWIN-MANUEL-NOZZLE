@@ -98,3 +98,31 @@ accounts for discarded energy and retains coefficient phases. It excludes the
 branch junction and skew paths. Evanescent modes are not propagated as rays.
 No coherent received RF or flaw response is computed yet. The operator UI still
 uses the existing scalar model; this research module does not replace it.
+
+## Signal large bande direct / Direct broadband signal
+
+`broadband_surface.py` intègre le propagateur scalaire exp(ikr)/r sur une
+ouverture effective de 8 × 9 mm dans le solide et une surface rectangulaire.
+Pour chaque fréquence, la réponse monostatique est
+H(f) = ik/(4π) Σ surface [2 <μ G> ouverture <G> ouverture] ΔS,
+avec G = directivité × exp(ikr)/r et μ le cosinus d'incidence positif.
+L'excitation a un spectre gaussien (largeur à mi-hauteur en amplitude égale à
+la fraction de bande déclarée multipliée par la fréquence centrale).
+Le signal RF réel est synthétisé par transformée de Fourier en conservant
+les phases. La fenêtre temporelle et la fréquence de Nyquist sont contrôlées.
+Les unités d'amplitude restent relatives ; aucune pression ou tension absolue
+n'est revendiquée. Le choix du signal d'excitation est déclaré, pas mesuré.
+
+Ce calcul est accessible **sous la vue opérateur** dans l'accordéon
+« Recherche acoustique — signal RF calculé ». Ses paramètres sont indépendants
+du dossier opérateur. Les interactions de ce panneau utilisent un fragment
+Streamlit afin de ne pas relancer la vue de palpage lors de chaque calcul.
+Il ne remplace pas le moteur du scan : réflexions et conversions du module
+élastique ne sont pas encore combinées à cette réponse scalaire.
+
+The independent research panel below the operator view computes a direct
+broadband scalar finite-surface response with aperture integration and coherent
+Fourier synthesis. Its declared Gaussian excitation is not a measured probe
+waveform. Relative amplitudes are uncalibrated. No wall reflections, wedge,
+elastic flaw scattering or automatic operator-dossier connection are included.
+The elastic ray module and this scalar response remain separate models.

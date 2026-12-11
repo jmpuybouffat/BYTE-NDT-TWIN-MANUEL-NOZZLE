@@ -105,9 +105,13 @@ with st.expander('Reprendre un dossier JSON / Resume an examination JSON'):
             st.error(str(exc))
 manual_text = (ROOT / 'assets' / 'MANUEL_TWIN_MANUEL_FR_EN.html').read_text(encoding='utf-8')
 render_html(operator_front(st.session_state.manual_html, manual_text, (ROOT / 'assets' / 'FICHES_ACOUSTIQUE_FR_EN.html').read_text(encoding='utf-8')), height=1100)
-with st.expander('Recherche acoustique — signal RF calculé / Acoustic research — computed RF signal'):
-    from acoustic_workbench import render as render_acoustic_research
-    render_acoustic_research()
+with st.expander('Recherche acoustique — références et signal RF / Acoustic research — references and RF signal'):
+    scalar_tab, elastic_tab = st.tabs(['RF direct scalaire / Scalar direct RF', 'Référence SDH élastique / Elastic SDH reference'])
+    with scalar_tab:
+        from acoustic_workbench import render as render_acoustic_research
+        render_acoustic_research()
+    with elastic_tab:
+        render_html((ROOT / 'assets' / 'REFERENCE_SDH_ELASTIQUE_FR_EN.html').read_text(encoding='utf-8'), height=1150)
 st.subheader('Manuels et dossier de partage / Guides and sharing package')
 with st.expander('Support mathématique de la propagation — FR/EN / Propagation mathematics — FR/EN'):
     st.markdown((ROOT / 'SUPPORT_MATHEMATIQUE_PROPAGATION_FR_EN.md').read_text(encoding='utf-8'))

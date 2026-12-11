@@ -207,3 +207,85 @@ These are kinematic propagation times, **not received echo predictions**. Flaw
 scattering, source radiation, polarization coupling and receiver integration
 remain required. Separate paths have different interface incidences; their
 conditional energy fractions must not be summed as one energy balance.
+
+## Amplitudes et réponses de référence / Amplitudes and reference responses
+
+Le périmètre physique prioritaire est **réflexion, conversions L/T et diffraction**,
+sans ajouter de fond diffus de grains. Voir
+[Examen des fonctions Springer](../FONCTIONS_REFERENCE_SPRINGER_FR_EN.md).
+
+### SDH élastique idéal
+
+`cavity_cylinder.py` résout les deux potentiels P/SV autour d'une cavité
+cylindrique circulaire infinie à traction nulle, par développement en Bessel
+et Hankel. Les coefficients sont calculés par un système de traction 2×2 pour
+chaque harmonique. La solution fournit les amplitudes angulaires P et SV
+(unité sqrt(mm) pour le champ cylindrique en 1/sqrt(r_mm)), ainsi que A/L
+sans dimension pour le retour dans le même mode. Les modes convertis hors axe
+font partie de cette solution. Le canal croisé à 180° s'annule par symétrie.
+
+La référence Ø3 mm à 4 MHz est reproductible par
+`python acoustics/benchmark_cavity_reference.py`. Le fichier JSON et la figure
+HTML sont des sorties précalculées de ce script. Les contrôles portent sur la
+traction libre par dérivation cartésienne du champ, l'unitarité de flux de la
+matrice cylindrique, les symétries, l'échelle et la convergence de la série.
+Une variation minuscule du nombre de termes ne mesure pas l'erreur du modèle
+ni l'erreur globale d'arrondi.
+
+Ce modèle de référence n'est pas le SDH fini du bloc avec toutes ses conditions
+d'examen, ni la réponse d'un manque de fusion. Il n'est pas appliqué à l'A-scan
+opérateur. Dépendances de recherche : `pip install -r acoustics/requirements.txt`.
+L'application Streamlit utilise les sorties précalculées et ne requiert pas
+SciPy pour les afficher.
+
+### Contrôle de chaîne de réception, cas limité
+
+`elastic_green.py` calcule le tenseur de Green élastique en espace infini, avec
+termes proches et radiatifs, en m/N. Les termes à une réflexion interne utilisent
+une approximation géométrique de haute fréquence, avec Hessienne stationnaire,
+coefficients d'interface locaux et polarisations. Ils sont testés par réciprocité
+tensorielle, limite de miroir plan, limite statique de Kelvin et champ lointain.
+Les caustiques, les réflexions multiples et la jonction ne sont pas incluses.
+
+`born_density_port.py` est un **contrôle séparé**, pour une inclusion ponctuelle
+de faible contraste de masse volumique, à coefficients de Lamé inchangés.
+Ce n'est ni un modèle de fissure/manque de fusion ni un fond diffus. L'ouverture
+est une source mécanique effective dans le solide ; aucune tension instrumentale
+ni propagation dans un sabot n'est calculée.
+
+Pour le même port mécanique en émission/réception, la réciprocité donne :
+
+$$U_{recu}(f)/F(f)=\omega^2\Delta\rho\,V\,\mathbf b(f)^T\mathbf b(f).$$
+
+Il n'y a **pas de conjugaison complexe** : les phases des deux propagations
+s'additionnent. Remplacer ce produit par un carré de module détruirait les temps
+de vol dans le spectre. Les contributions directes, réfléchies et converties
+produisent des termes croisés cohérents.
+
+Les restrictions |Δrho/rho|≤0,05 et kT*a≤0,35 sont contrôlées. La taille finie de
+l'inclusion n'est pas corrigée au-delà de cette approximation ponctuelle.
+`benchmark_born_port.py` déclare une source totale de 1 N sur une petite ouverture
+0,4×0,4 mm à 5 mm sous la surface, une inclusion de rayon 0,02 mm et un contraste
+de 1 %. Ce n'est pas la sonde MWB de l'application. Le résultat est un déplacement
+mécanique modèle extrêmement petit ; aucune détectabilité sur appareil n'est
+revendiquée. Le changement de quadrature 5×5 → 7×7 donne environ 0,17 % sur le
+transfert complexe à 4 MHz, pas une précision physique globale de 0,17 %.
+
+### English
+
+The primary effects are reflection, L/T conversion and diffraction, without a
+random grain background. The elastic cylindrical reference solves coupled P/SV
+traction-free conditions using Bessel/Hankel partial waves. It provides angular
+mode amplitudes and same-mode A/L. Converted backscatter vanishes at 180° by
+symmetry; off-axis conversion remains. It is not a finite SDH with a probe or a
+missing-fusion crack. The app displays reproducible precomputed reference plots;
+operator RF remains separate.
+
+The Green-tensor/weak-density Born port is a separate mathematical reception-chain
+control. It includes exact unbounded propagation and asymptotic single reflected
+ray terms. Reciprocal source/reception produces the bilinear product b^T b, not
+b^H b. The model enforces weak contrast and point-inclusion limits, uses a declared
+effective body-force source, and claims no electrical calibration or instrument
+detectability. Its aperture-convergence figure is not a physical error bound.
+The included Springer archives are not redistributed. New code implements the
+stated mathematical models with explicit conventions.

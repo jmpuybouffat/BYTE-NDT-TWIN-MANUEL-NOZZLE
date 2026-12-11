@@ -264,3 +264,29 @@ the surface Hessian includes a curvature term in addition to the Cartesian
 Hessian. A damped Newton method locates stationary points. Bore-occluded
 solutions are rejected. Admissible travel times alone do not determine received
 amplitude; radiation, flaw scattering and reception remain separate calculations.
+
+## Référence élastique du cylindre / Elastic cylindrical reference
+
+Pour une cavité infinie, les potentiels satisfont deux équations de Helmholtz.
+Leur développement angulaire en $e^{in\theta}$ transforme les conditions de
+traction libre en systèmes 2×2. Avec $x_P=k_Pa$, $x_S=k_Sa$, les colonnes de
+traction, divisées par $\mu/a^2$, contiennent :
+
+$$T_n(Z)=\begin{pmatrix}
+(2n^2-x_S^2)Z_n(x_P)-2x_PZ_n'(x_P)&2in[x_SZ_n'(x_S)-Z_n(x_S)]\\
+2in[x_PZ_n'(x_P)-Z_n(x_P)]&(x_S^2-2n^2)Z_n(x_S)+2x_SZ_n'(x_S)
+\end{pmatrix}.$$
+
+On emploie J pour l'onde régulière incidente et H¹ pour les ondes sortantes.
+Le contrôle de traction cartésien est indépendant de l'assemblage de cette
+matrice. La matrice reliant ondes cylindriques entrantes/sortantes doit conserver
+le flux ; cette propriété est vérifiée numériquement. Le diagramme angulaire
+illustre le couplage élastique et la diffraction, sans décomposer arbitrairement
+la réponse totale en trois amplitudes additionnées.
+
+For an infinite circular cavity, angular harmonics turn coupled elastic free
+tractions into 2×2 systems using regular Bessel and outgoing Hankel functions.
+Independent Cartesian differentiation checks surface traction; flux conservation
+checks the incoming/outgoing cylindrical scattering matrix. Angular amplitudes
+show conversion and diffraction within one boundary solution, rather than adding
+three arbitrary independent effect amplitudes.

@@ -1,0 +1,1098 @@
+{
+  "scope": "Plane isotropic elastic interface; not connected to nozzle solver",
+  "experimental_validation": false,
+  "materials_SI": {
+    "steel": {
+      "density": 7850,
+      "longitudinal": 5920,
+      "shear": 3240
+    },
+    "aluminium": {
+      "density": 2700,
+      "longitudinal": 6320,
+      "shear": 3130
+    }
+  },
+  "cases": [
+    {
+      "interface": "free",
+      "channels": {
+        "R_P": {
+          "real": -1.0,
+          "imag": 0.0,
+          "magnitude": 1.0,
+          "phase_deg": 180.0,
+          "energy_fraction": 1.0,
+          "evanescent": false
+        },
+        "R_SV": {
+          "real": 0.0,
+          "imag": 0.0,
+          "magnitude": 0.0,
+          "phase_deg": 0.0,
+          "energy_fraction": 0.0,
+          "evanescent": false
+        }
+      },
+      "energy_sum": 1.0,
+      "boundary_residual": 0.0,
+      "frequency_hz": 4000000.0,
+      "angle_deg": 0,
+      "incident_mode": "P"
+    },
+    {
+      "interface": "free",
+      "channels": {
+        "R_P": {
+          "real": -0.8486329380328658,
+          "imag": 0.0,
+          "magnitude": 0.8486329380328658,
+          "phase_deg": 180.0,
+          "energy_fraction": 0.7201778635142938,
+          "evanescent": false
+        },
+        "R_SV": {
+          "real": -0.6993504112355479,
+          "imag": 0.0,
+          "magnitude": 0.6993504112355479,
+          "phase_deg": 180.0,
+          "energy_fraction": 0.27982213648570614,
+          "evanescent": false
+        }
+      },
+      "energy_sum": 1.0,
+      "boundary_residual": 0.0,
+      "frequency_hz": 4000000.0,
+      "angle_deg": 20,
+      "incident_mode": "P"
+    },
+    {
+      "interface": "free",
+      "channels": {
+        "R_P": {
+          "real": -0.5869699346445965,
+          "imag": 0.0,
+          "magnitude": 0.5869699346445965,
+          "phase_deg": 180.0,
+          "energy_fraction": 0.34453370417668183,
+          "evanescent": false
+        },
+        "R_SV": {
+          "real": -1.016505260289794,
+          "imag": 0.0,
+          "magnitude": 1.016505260289794,
+          "phase_deg": 180.0,
+          "energy_fraction": 0.655466295823318,
+          "evanescent": false
+        }
+      },
+      "energy_sum": 0.9999999999999998,
+      "boundary_residual": 0.0,
+      "frequency_hz": 4000000.0,
+      "angle_deg": 35,
+      "incident_mode": "P"
+    },
+    {
+      "interface": "free",
+      "channels": {
+        "R_P": {
+          "real": -0.48907442329150763,
+          "imag": 0.0,
+          "magnitude": 0.48907442329150763,
+          "phase_deg": 180.0,
+          "energy_fraction": 0.23919379151792078,
+          "evanescent": false
+        },
+        "R_SV": {
+          "real": -1.0665878515250489,
+          "imag": 0.0,
+          "magnitude": 1.0665878515250489,
+          "phase_deg": 180.0,
+          "energy_fraction": 0.7608062084820792,
+          "evanescent": false
+        }
+      },
+      "energy_sum": 1.0,
+      "boundary_residual": 6.868212183052452e-17,
+      "frequency_hz": 4000000.0,
+      "angle_deg": 40,
+      "incident_mode": "P"
+    },
+    {
+      "interface": "free",
+      "channels": {
+        "R_P": {
+          "real": -0.39305591370432996,
+          "imag": 0.0,
+          "magnitude": 0.39305591370432996,
+          "phase_deg": 180.0,
+          "energy_fraction": 0.15449295129794569,
+          "evanescent": false
+        },
+        "R_SV": {
+          "real": -1.0884412626922706,
+          "imag": 0.0,
+          "magnitude": 1.0884412626922706,
+          "phase_deg": 180.0,
+          "energy_fraction": 0.8455070487020543,
+          "evanescent": false
+        }
+      },
+      "energy_sum": 1.0,
+      "boundary_residual": 7.286628799131849e-17,
+      "frequency_hz": 4000000.0,
+      "angle_deg": 45,
+      "incident_mode": "P"
+    },
+    {
+      "interface": "free",
+      "channels": {
+        "R_P": {
+          "real": -0.16687921632363434,
+          "imag": 0.0,
+          "magnitude": 0.16687921632363434,
+          "phase_deg": 180.0,
+          "energy_fraction": 0.027848672840790345,
+          "evanescent": false
+        },
+        "R_SV": {
+          "real": -1.0043057383857676,
+          "imag": 0.0,
+          "magnitude": 1.0043057383857676,
+          "phase_deg": 180.0,
+          "energy_fraction": 0.9721513271592094,
+          "evanescent": false
+        }
+      },
+      "energy_sum": 0.9999999999999998,
+      "boundary_residual": 0.0,
+      "frequency_hz": 4000000.0,
+      "angle_deg": 60,
+      "incident_mode": "P"
+    },
+    {
+      "interface": "free",
+      "channels": {
+        "R_P": {
+          "real": 0.0,
+          "imag": 0.0,
+          "magnitude": 0.0,
+          "phase_deg": 0.0,
+          "energy_fraction": 0.0,
+          "evanescent": false
+        },
+        "R_SV": {
+          "real": -1.0,
+          "imag": 0.0,
+          "magnitude": 1.0,
+          "phase_deg": 180.0,
+          "energy_fraction": 1.0,
+          "evanescent": false
+        }
+      },
+      "energy_sum": 1.0,
+      "boundary_residual": 0.0,
+      "frequency_hz": 4000000.0,
+      "angle_deg": 0,
+      "incident_mode": "SV"
+    },
+    {
+      "interface": "free",
+      "channels": {
+        "R_P": {
+          "real": 0.6957397790283758,
+          "imag": 0.0,
+          "magnitude": 0.6957397790283758,
+          "phase_deg": 0.0,
+          "energy_fraction": 0.734784455406903,
+          "evanescent": false
+        },
+        "R_SV": {
+          "real": -0.5149908199114784,
+          "imag": 0.0,
+          "magnitude": 0.5149908199114784,
+          "phase_deg": 180.0,
+          "energy_fraction": 0.2652155445930968,
+          "evanescent": false
+        }
+      },
+      "energy_sum": 0.9999999999999998,
+      "boundary_residual": 1.1102230246251565e-16,
+      "frequency_hz": 4000000.0,
+      "angle_deg": 20,
+      "incident_mode": "SV"
+    },
+    {
+      "interface": "free",
+      "channels": {
+        "R_P": {
+          "real": 0.8589171982585803,
+          "imag": -1.3584352904779002,
+          "magnitude": 1.6071979317682519,
+          "phase_deg": -57.69547833956293,
+          "energy_fraction": 0.0,
+          "evanescent": true
+        },
+        "R_SV": {
+          "real": 0.42879254948041995,
+          "imag": 0.9034029828985963,
+          "magnitude": 1.0,
+          "phase_deg": 64.60904332087415,
+          "energy_fraction": 1.0,
+          "evanescent": false
+        }
+      },
+      "energy_sum": 1.0,
+      "boundary_residual": 7.850462293418876e-17,
+      "frequency_hz": 4000000.0,
+      "angle_deg": 35,
+      "incident_mode": "SV"
+    },
+    {
+      "interface": "free",
+      "channels": {
+        "R_P": {
+          "real": 0.030833144793345365,
+          "imag": -0.4364102521530691,
+          "magnitude": 0.43749810399835193,
+          "phase_deg": -85.95866873651819,
+          "energy_fraction": 0.0,
+          "evanescent": true
+        },
+        "R_SV": {
+          "real": 0.990066248538033,
+          "imag": 0.14060164830408484,
+          "magnitude": 0.9999999999999999,
+          "phase_deg": 8.082662526963624,
+          "energy_fraction": 0.9999999999999998,
+          "evanescent": false
+        }
+      },
+      "energy_sum": 0.9999999999999998,
+      "boundary_residual": 1.1775693440128314e-16,
+      "frequency_hz": 4000000.0,
+      "angle_deg": 40,
+      "incident_mode": "SV"
+    },
+    {
+      "interface": "free",
+      "channels": {
+        "R_P": {
+          "real": 2.0083654393744395e-48,
+          "imag": 2.0268593939168938e-16,
+          "magnitude": 2.0268593939168938e-16,
+          "phase_deg": 90.0,
+          "energy_fraction": 0.0,
+          "evanescent": true
+        },
+        "R_SV": {
+          "real": 1.0,
+          "imag": -1.9817511223541613e-32,
+          "magnitude": 1.0,
+          "phase_deg": -1.1354597535620746e-30,
+          "energy_fraction": 1.0,
+          "evanescent": false
+        }
+      },
+      "energy_sum": 1.0,
+      "boundary_residual": 0.0,
+      "frequency_hz": 4000000.0,
+      "angle_deg": 45,
+      "incident_mode": "SV"
+    },
+    {
+      "interface": "free",
+      "channels": {
+        "R_P": {
+          "real": -0.1101190354221815,
+          "imag": 0.44344983502442825,
+          "magnitude": 0.4569178899381204,
+          "phase_deg": 103.94580433934583,
+          "energy_fraction": 0.0,
+          "evanescent": true
+        },
+        "R_SV": {
+          "real": 0.8838341518259633,
+          "imag": 0.4678003762996348,
+          "magnitude": 0.9999999999999999,
+          "phase_deg": 27.891608678691657,
+          "energy_fraction": 0.9999999999999998,
+          "evanescent": false
+        }
+      },
+      "energy_sum": 0.9999999999999998,
+      "boundary_residual": 1.3877787807814457e-16,
+      "frequency_hz": 4000000.0,
+      "angle_deg": 60,
+      "incident_mode": "SV"
+    },
+    {
+      "interface": "free",
+      "channels": {
+        "R_SH": {
+          "real": 1.0,
+          "imag": 0.0,
+          "magnitude": 1.0,
+          "phase_deg": 0.0,
+          "energy_fraction": 1.0,
+          "evanescent": false
+        }
+      },
+      "energy_sum": 1.0,
+      "boundary_residual": 0.0,
+      "frequency_hz": 4000000.0,
+      "angle_deg": 0,
+      "incident_mode": "SH"
+    },
+    {
+      "interface": "free",
+      "channels": {
+        "R_SH": {
+          "real": 1.0,
+          "imag": 0.0,
+          "magnitude": 1.0,
+          "phase_deg": 0.0,
+          "energy_fraction": 1.0,
+          "evanescent": false
+        }
+      },
+      "energy_sum": 1.0,
+      "boundary_residual": 0.0,
+      "frequency_hz": 4000000.0,
+      "angle_deg": 20,
+      "incident_mode": "SH"
+    },
+    {
+      "interface": "free",
+      "channels": {
+        "R_SH": {
+          "real": 1.0,
+          "imag": 0.0,
+          "magnitude": 1.0,
+          "phase_deg": 0.0,
+          "energy_fraction": 1.0,
+          "evanescent": false
+        }
+      },
+      "energy_sum": 1.0,
+      "boundary_residual": 0.0,
+      "frequency_hz": 4000000.0,
+      "angle_deg": 35,
+      "incident_mode": "SH"
+    },
+    {
+      "interface": "free",
+      "channels": {
+        "R_SH": {
+          "real": 0.9999999999999999,
+          "imag": 0.0,
+          "magnitude": 0.9999999999999999,
+          "phase_deg": 0.0,
+          "energy_fraction": 0.9999999999999998,
+          "evanescent": false
+        }
+      },
+      "energy_sum": 0.9999999999999998,
+      "boundary_residual": 1.4492932291302092e-16,
+      "frequency_hz": 4000000.0,
+      "angle_deg": 40,
+      "incident_mode": "SH"
+    },
+    {
+      "interface": "free",
+      "channels": {
+        "R_SH": {
+          "real": 1.0,
+          "imag": 0.0,
+          "magnitude": 1.0,
+          "phase_deg": 0.0,
+          "energy_fraction": 1.0,
+          "evanescent": false
+        }
+      },
+      "energy_sum": 1.0,
+      "boundary_residual": 0.0,
+      "frequency_hz": 4000000.0,
+      "angle_deg": 45,
+      "incident_mode": "SH"
+    },
+    {
+      "interface": "free",
+      "channels": {
+        "R_SH": {
+          "real": 1.0,
+          "imag": 0.0,
+          "magnitude": 1.0,
+          "phase_deg": 0.0,
+          "energy_fraction": 1.0,
+          "evanescent": false
+        }
+      },
+      "energy_sum": 1.0,
+      "boundary_residual": 0.0,
+      "frequency_hz": 4000000.0,
+      "angle_deg": 60,
+      "incident_mode": "SH"
+    },
+    {
+      "interface": "aluminium",
+      "channels": {
+        "R_P": {
+          "real": -0.46285570385293373,
+          "imag": -0.0,
+          "magnitude": 0.46285570385293373,
+          "phase_deg": -180.0,
+          "energy_fraction": 0.21423540258919468,
+          "evanescent": false
+        },
+        "R_SV": {
+          "real": -0.0,
+          "imag": 0.0,
+          "magnitude": 0.0,
+          "phase_deg": 180.0,
+          "energy_fraction": 0.0,
+          "evanescent": false
+        },
+        "T_P": {
+          "real": 1.4628557038529337,
+          "imag": 0.0,
+          "magnitude": 1.4628557038529337,
+          "phase_deg": 0.0,
+          "energy_fraction": 0.7857645974108054,
+          "evanescent": false
+        },
+        "T_SV": {
+          "real": 0.0,
+          "imag": -0.0,
+          "magnitude": 0.0,
+          "phase_deg": -0.0,
+          "energy_fraction": 0.0,
+          "evanescent": false
+        }
+      },
+      "energy_sum": 1.0,
+      "boundary_residual": 0.0,
+      "frequency_hz": 4000000.0,
+      "angle_deg": 0,
+      "incident_mode": "P"
+    },
+    {
+      "interface": "aluminium",
+      "channels": {
+        "R_P": {
+          "real": -0.38450028349651205,
+          "imag": -0.0,
+          "magnitude": 0.38450028349651205,
+          "phase_deg": -180.0,
+          "energy_fraction": 0.14784046800889813,
+          "evanescent": false
+        },
+        "R_SV": {
+          "real": -0.3432082384288601,
+          "imag": -0.0,
+          "magnitude": 0.3432082384288601,
+          "phase_deg": -180.0,
+          "energy_fraction": 0.06739191654324639,
+          "evanescent": false
+        },
+        "T_P": {
+          "real": 1.4687467692404246,
+          "imag": 0.0,
+          "magnitude": 1.4687467692404246,
+          "phase_deg": 0.0,
+          "energy_fraction": 0.784742168403363,
+          "evanescent": false
+        },
+        "T_SV": {
+          "real": 0.011562797613639725,
+          "imag": 0.0,
+          "magnitude": 0.011562797613639725,
+          "phase_deg": 0.0,
+          "energy_fraction": 2.5447044492221297e-05,
+          "evanescent": false
+        }
+      },
+      "energy_sum": 0.9999999999999997,
+      "boundary_residual": 1.8555570855856107e-16,
+      "frequency_hz": 4000000.0,
+      "angle_deg": 20,
+      "incident_mode": "P"
+    },
+    {
+      "interface": "aluminium",
+      "channels": {
+        "R_P": {
+          "real": -0.24208443754353487,
+          "imag": -0.0,
+          "magnitude": 0.24208443754353487,
+          "phase_deg": -180.0,
+          "energy_fraction": 0.058604874900769634,
+          "evanescent": false
+        },
+        "R_SV": {
+          "real": -0.5006591397788651,
+          "imag": -0.0,
+          "magnitude": 0.5006591397788651,
+          "phase_deg": -180.0,
+          "energy_fraction": 0.15900669179258498,
+          "evanescent": false
+        },
+        "T_P": {
+          "real": 1.485833121137349,
+          "imag": 0.0,
+          "magnitude": 1.485833121137349,
+          "phase_deg": 0.0,
+          "energy_fraction": 0.7823884186297122,
+          "evanescent": false
+        },
+        "T_SV": {
+          "real": 0.00026340015639049876,
+          "imag": 0.0,
+          "magnitude": 0.00026340015639049876,
+          "phase_deg": 0.0,
+          "energy_fraction": 1.4676932680939325e-08,
+          "evanescent": false
+        }
+      },
+      "energy_sum": 0.9999999999999994,
+      "boundary_residual": 2.0712408021493098e-16,
+      "frequency_hz": 4000000.0,
+      "angle_deg": 35,
+      "incident_mode": "P"
+    },
+    {
+      "interface": "aluminium",
+      "channels": {
+        "R_P": {
+          "real": -0.1847544712593633,
+          "imag": -0.0,
+          "magnitude": 0.1847544712593633,
+          "phase_deg": -180.0,
+          "energy_fraction": 0.034134214650326906,
+          "evanescent": false
+        },
+        "R_SV": {
+          "real": -0.5257760870461506,
+          "imag": -0.0,
+          "magnitude": 0.5257760870461506,
+          "phase_deg": -180.0,
+          "energy_fraction": 0.18487681148856328,
+          "evanescent": false
+        },
+        "T_P": {
+          "real": 1.4966194750312714,
+          "imag": 0.0,
+          "magnitude": 1.4966194750312714,
+          "phase_deg": 0.0,
+          "energy_fraction": 0.7809594638325812,
+          "evanescent": false
+        },
+        "T_SV": {
+          "real": -0.011496851269199446,
+          "imag": -0.0,
+          "magnitude": 0.011496851269199446,
+          "phase_deg": -180.0,
+          "energy_fraction": 2.9510028529080445e-05,
+          "evanescent": false
+        }
+      },
+      "energy_sum": 1.0000000000000004,
+      "boundary_residual": 3.6633504983312225e-16,
+      "frequency_hz": 4000000.0,
+      "angle_deg": 40,
+      "incident_mode": "P"
+    },
+    {
+      "interface": "aluminium",
+      "channels": {
+        "R_P": {
+          "real": -0.12430617829016836,
+          "imag": -0.0,
+          "magnitude": 0.12430617829016836,
+          "phase_deg": -180.0,
+          "energy_fraction": 0.015452025961107126,
+          "evanescent": false
+        },
+        "R_SV": {
+          "real": -0.5367696615583586,
+          "imag": -0.0,
+          "magnitude": 0.5367696615583586,
+          "phase_deg": -180.0,
+          "energy_fraction": 0.20562843029705483,
+          "evanescent": false
+        },
+        "T_P": {
+          "real": 1.512103389713163,
+          "imag": 0.0,
+          "magnitude": 1.512103389713163,
+          "phase_deg": 0.0,
+          "energy_fraction": 0.7787127495592365,
+          "evanescent": false
+        },
+        "T_SV": {
+          "real": -0.029444195822197573,
+          "imag": -0.0,
+          "magnitude": 0.029444195822197573,
+          "phase_deg": -180.0,
+          "energy_fraction": 0.00020679418260121637,
+          "evanescent": false
+        }
+      },
+      "energy_sum": 0.9999999999999997,
+      "boundary_residual": 1.8206434310109512e-16,
+      "frequency_hz": 4000000.0,
+      "angle_deg": 45,
+      "incident_mode": "P"
+    },
+    {
+      "interface": "aluminium",
+      "channels": {
+        "R_P": {
+          "real": 0.08532977491681457,
+          "imag": 0.0,
+          "magnitude": 0.08532977491681457,
+          "phase_deg": 0.0,
+          "energy_fraction": 0.007281170487354236,
+          "evanescent": false
+        },
+        "R_SV": {
+          "real": -0.4961041037416197,
+          "imag": 0.0,
+          "magnitude": 0.4961041037416197,
+          "phase_deg": 180.0,
+          "energy_fraction": 0.23721799129499646,
+          "evanescent": false
+        },
+        "T_P": {
+          "real": 1.6349346061836623,
+          "imag": 0.0,
+          "magnitude": 1.6349346061836623,
+          "phase_deg": 0.0,
+          "energy_fraction": 0.7480667760575912,
+          "evanescent": false
+        },
+        "T_SV": {
+          "real": -0.15163017487676514,
+          "imag": -0.0,
+          "magnitude": 0.15163017487676514,
+          "phase_deg": -180.0,
+          "energy_fraction": 0.007434062160057695,
+          "evanescent": false
+        }
+      },
+      "energy_sum": 0.9999999999999996,
+      "boundary_residual": 1.6425625527929294e-16,
+      "frequency_hz": 4000000.0,
+      "angle_deg": 60,
+      "incident_mode": "P"
+    },
+    {
+      "interface": "aluminium",
+      "channels": {
+        "R_P": {
+          "real": 0.0,
+          "imag": 0.0,
+          "magnitude": 0.0,
+          "phase_deg": 0.0,
+          "energy_fraction": 0.0,
+          "evanescent": false
+        },
+        "R_SV": {
+          "real": -0.501195219123506,
+          "imag": 0.0,
+          "magnitude": 0.501195219123506,
+          "phase_deg": 180.0,
+          "energy_fraction": 0.25119664767225913,
+          "evanescent": false
+        },
+        "T_P": {
+          "real": 0.0,
+          "imag": -0.0,
+          "magnitude": 0.0,
+          "phase_deg": -0.0,
+          "energy_fraction": 0.0,
+          "evanescent": false
+        },
+        "T_SV": {
+          "real": 1.5011952191235058,
+          "imag": 0.0,
+          "magnitude": 1.5011952191235058,
+          "phase_deg": 0.0,
+          "energy_fraction": 0.7488033523277408,
+          "evanescent": false
+        }
+      },
+      "energy_sum": 0.9999999999999999,
+      "boundary_residual": 7.850462293418875e-17,
+      "frequency_hz": 4000000.0,
+      "angle_deg": 0,
+      "incident_mode": "SV"
+    },
+    {
+      "interface": "aluminium",
+      "channels": {
+        "R_P": {
+          "real": 0.3429012720410387,
+          "imag": 0.0,
+          "magnitude": 0.3429012720410387,
+          "phase_deg": 0.0,
+          "energy_fraction": 0.178486133915375,
+          "evanescent": false
+        },
+        "R_SV": {
+          "real": -0.25835262912857404,
+          "imag": 0.0,
+          "magnitude": 0.25835262912857404,
+          "phase_deg": 180.0,
+          "energy_fraction": 0.06674608097764652,
+          "evanescent": false
+        },
+        "T_P": {
+          "real": -0.03310914931561861,
+          "imag": -0.0,
+          "magnitude": 0.03310914931561861,
+          "phase_deg": -180.0,
+          "energy_fraction": 0.0005830258522716977,
+          "evanescent": false
+        },
+        "T_SV": {
+          "real": 1.5032676748738267,
+          "imag": 0.0,
+          "magnitude": 1.5032676748738267,
+          "phase_deg": 0.0,
+          "energy_fraction": 0.7541847592547078,
+          "evanescent": false
+        }
+      },
+      "energy_sum": 1.000000000000001,
+      "boundary_residual": 4.775249788392735e-16,
+      "frequency_hz": 4000000.0,
+      "angle_deg": 20,
+      "incident_mode": "SV"
+    },
+    {
+      "interface": "aluminium",
+      "channels": {
+        "R_P": {
+          "real": 0.301887822772921,
+          "imag": -0.3098072390069964,
+          "magnitude": 0.4325699745471393,
+          "phase_deg": -45.74174830793015,
+          "energy_fraction": 0.0,
+          "evanescent": true
+        },
+        "R_SV": {
+          "real": 0.1511895347263615,
+          "imag": 0.11693881487511472,
+          "magnitude": 0.19113597734380106,
+          "phase_deg": 37.720459996773066,
+          "energy_fraction": 0.03653296183517003,
+          "evanescent": false
+        },
+        "T_P": {
+          "real": -0.3524062621257481,
+          "imag": -0.3555590369719213,
+          "magnitude": 0.5006120277798383,
+          "phase_deg": -134.74484695995375,
+          "energy_fraction": 0.0,
+          "evanescent": true
+        },
+        "T_SV": {
+          "real": 1.6889585624851535,
+          "imag": -0.027226001366784262,
+          "magnitude": 1.6891779897164005,
+          "phase_deg": -0.9235276154746386,
+          "energy_fraction": 0.9634670381648299,
+          "evanescent": false
+        }
+      },
+      "energy_sum": 1.0,
+      "boundary_residual": 2.2935117528819505e-16,
+      "frequency_hz": 4000000.0,
+      "angle_deg": 35,
+      "incident_mode": "SV"
+    },
+    {
+      "interface": "aluminium",
+      "channels": {
+        "R_P": {
+          "real": 0.20041566956992704,
+          "imag": -0.12378538696057408,
+          "magnitude": 0.2355615898955966,
+          "phase_deg": -31.701272003629565,
+          "energy_fraction": 0.0,
+          "evanescent": true
+        },
+        "R_SV": {
+          "real": 0.35147257164007395,
+          "imag": 0.09646960022710184,
+          "magnitude": 0.36447133273175786,
+          "phase_deg": 15.348155684364865,
+          "energy_fraction": 0.13283935238326375,
+          "evanescent": false
+        },
+        "T_P": {
+          "real": -0.4068257396156176,
+          "imag": -0.05180981221338241,
+          "magnitude": 0.41011149588298573,
+          "phase_deg": -172.7423717857931,
+          "energy_fraction": 0.0,
+          "evanescent": true
+        },
+        "T_SV": {
+          "real": 1.5848614592849222,
+          "imag": -0.19688000097050962,
+          "magnitude": 1.5970433869838605,
+          "phase_deg": -7.0813119693981585,
+          "energy_fraction": 0.867160647616736,
+          "evanescent": false
+        }
+      },
+      "energy_sum": 0.9999999999999997,
+      "boundary_residual": 1.683307586473643e-16,
+      "frequency_hz": 4000000.0,
+      "angle_deg": 40,
+      "incident_mode": "SV"
+    },
+    {
+      "interface": "aluminium",
+      "channels": {
+        "R_P": {
+          "real": 0.1446220686249517,
+          "imag": -0.004391724323069156,
+          "magnitude": 0.14468873479262329,
+          "phase_deg": -1.73936085776906,
+          "energy_fraction": 0.0,
+          "evanescent": true
+        },
+        "R_SV": {
+          "real": 0.5047295698923856,
+          "imag": 0.08877672708571964,
+          "magnitude": 0.5124775565776563,
+          "phase_deg": 9.975698715540107,
+          "energy_fraction": 0.26263324599580484,
+          "evanescent": false
+        },
+        "T_P": {
+          "real": -0.37482059097446385,
+          "imag": 0.0860088449002516,
+          "magnitude": 0.384562084479895,
+          "phase_deg": 167.07625939654454,
+          "energy_fraction": 0.0,
+          "evanescent": true
+        },
+        "T_SV": {
+          "real": 1.4432599273977358,
+          "imag": -0.2561603697944942,
+          "magnitude": 1.4658162753515085,
+          "phase_deg": -10.064466309636689,
+          "energy_fraction": 0.7373667540041949,
+          "evanescent": false
+        }
+      },
+      "energy_sum": 0.9999999999999998,
+      "boundary_residual": 1.3608545325103462e-16,
+      "frequency_hz": 4000000.0,
+      "angle_deg": 45,
+      "incident_mode": "SV"
+    },
+    {
+      "interface": "aluminium",
+      "channels": {
+        "R_P": {
+          "real": 0.02050682680451407,
+          "imag": 0.2658095609503737,
+          "magnitude": 0.2665994235519289,
+          "phase_deg": 85.5884512171417,
+          "energy_fraction": 0.0,
+          "evanescent": true
+        },
+        "R_SV": {
+          "real": 0.7247445488272426,
+          "imag": 0.25229899746406215,
+          "magnitude": 0.7674043557187921,
+          "phase_deg": 19.19409439645247,
+          "energy_fraction": 0.5889094451761744,
+          "evanescent": false
+        },
+        "T_P": {
+          "real": -0.24228874926691596,
+          "imag": 0.20773194116275825,
+          "magnitude": 0.31914949067885745,
+          "phase_deg": 139.39108985285245,
+          "energy_fraction": 0.0,
+          "evanescent": true
+        },
+        "T_SV": {
+          "real": 1.0576746707100928,
+          "imag": -0.10306970517189239,
+          "magnitude": 1.062684841891482,
+          "phase_deg": -5.565862145672922,
+          "energy_fraction": 0.41109055482382556,
+          "evanescent": false
+        }
+      },
+      "energy_sum": 1.0,
+      "boundary_residual": 2.194270917860438e-16,
+      "frequency_hz": 4000000.0,
+      "angle_deg": 60,
+      "incident_mode": "SV"
+    },
+    {
+      "interface": "aluminium",
+      "channels": {
+        "R_SH": {
+          "real": 0.5011952191235058,
+          "imag": 0.0,
+          "magnitude": 0.5011952191235058,
+          "phase_deg": 0.0,
+          "energy_fraction": 0.251196647672259,
+          "evanescent": false
+        },
+        "T_SH": {
+          "real": 1.5011952191235058,
+          "imag": 0.0,
+          "magnitude": 1.5011952191235058,
+          "phase_deg": 0.0,
+          "energy_fraction": 0.7488033523277408,
+          "evanescent": false
+        }
+      },
+      "energy_sum": 0.9999999999999998,
+      "boundary_residual": 7.850462293418875e-17,
+      "frequency_hz": 4000000.0,
+      "angle_deg": 0,
+      "incident_mode": "SH"
+    },
+    {
+      "interface": "aluminium",
+      "channels": {
+        "R_SH": {
+          "real": 0.4995453588516219,
+          "imag": 0.0,
+          "magnitude": 0.4995453588516219,
+          "phase_deg": 0.0,
+          "energy_fraction": 0.24954556555019566,
+          "evanescent": false
+        },
+        "T_SH": {
+          "real": 1.4995453588516219,
+          "imag": 0.0,
+          "magnitude": 1.4995453588516219,
+          "phase_deg": 0.0,
+          "energy_fraction": 0.7504544344498046,
+          "evanescent": false
+        }
+      },
+      "energy_sum": 1.0000000000000002,
+      "boundary_residual": 1.6181266211805108e-16,
+      "frequency_hz": 4000000.0,
+      "angle_deg": 20,
+      "incident_mode": "SH"
+    },
+    {
+      "interface": "aluminium",
+      "channels": {
+        "R_SH": {
+          "real": 0.49514266698367027,
+          "imag": 0.0,
+          "magnitude": 0.49514266698367027,
+          "phase_deg": 0.0,
+          "energy_fraction": 0.24516626066770178,
+          "evanescent": false
+        },
+        "T_SH": {
+          "real": 1.4951426669836703,
+          "imag": 0.0,
+          "magnitude": 1.4951426669836703,
+          "phase_deg": 0.0,
+          "energy_fraction": 0.7548337393322987,
+          "evanescent": false
+        }
+      },
+      "energy_sum": 1.0000000000000004,
+      "boundary_residual": 1.7177133528777487e-16,
+      "frequency_hz": 4000000.0,
+      "angle_deg": 35,
+      "incident_mode": "SH"
+    },
+    {
+      "interface": "aluminium",
+      "channels": {
+        "R_SH": {
+          "real": 0.4925484623685674,
+          "imag": 0.0,
+          "magnitude": 0.4925484623685674,
+          "phase_deg": 0.0,
+          "energy_fraction": 0.24260398778164008,
+          "evanescent": false
+        },
+        "T_SH": {
+          "real": 1.4925484623685674,
+          "imag": 0.0,
+          "magnitude": 1.4925484623685674,
+          "phase_deg": 0.0,
+          "energy_fraction": 0.7573960122183597,
+          "evanescent": false
+        }
+      },
+      "energy_sum": 0.9999999999999998,
+      "boundary_residual": 8.813447817106974e-17,
+      "frequency_hz": 4000000.0,
+      "angle_deg": 40,
+      "incident_mode": "SH"
+    },
+    {
+      "interface": "aluminium",
+      "channels": {
+        "R_SH": {
+          "real": 0.48900151446238627,
+          "imag": 0.0,
+          "magnitude": 0.48900151446238627,
+          "phase_deg": 0.0,
+          "energy_fraction": 0.23912248114650736,
+          "evanescent": false
+        },
+        "T_SH": {
+          "real": 1.4890015144623863,
+          "imag": 0.0,
+          "magnitude": 1.4890015144623863,
+          "phase_deg": 0.0,
+          "energy_fraction": 0.760877518853493,
+          "evanescent": false
+        }
+      },
+      "energy_sum": 1.0000000000000004,
+      "boundary_residual": 9.06493303673679e-17,
+      "frequency_hz": 4000000.0,
+      "angle_deg": 45,
+      "incident_mode": "SH"
+    },
+    {
+      "interface": "aluminium",
+      "channels": {
+        "R_SH": {
+          "real": 0.46625120378800244,
+          "imag": 0.0,
+          "magnitude": 0.46625120378800244,
+          "phase_deg": 0.0,
+          "energy_fraction": 0.2173901850337614,
+          "evanescent": false
+        },
+        "T_SH": {
+          "real": 1.4662512037880024,
+          "imag": 0.0,
+          "magnitude": 1.4662512037880024,
+          "phase_deg": 0.0,
+          "energy_fraction": 0.7826098149662388,
+          "evanescent": false
+        }
+      },
+      "energy_sum": 1.0000000000000002,
+      "boundary_residual": 9.930136612989092e-17,
+      "frequency_hz": 4000000.0,
+      "angle_deg": 60,
+      "incident_mode": "SH"
+    }
+  ]
+}

@@ -6,6 +6,7 @@ import hmac
 import re
 import streamlit as st
 import streamlit.components.v1 as components
+from front_ui import operator_front
 
 ROOT = Path(__file__).parent
 st.set_page_config(page_title='BYTE NDT · Twin manuel nozzle', layout='wide')
@@ -68,13 +69,14 @@ if 'manual_lang' not in st.session_state:
 if 'manual_html' not in st.session_state:
     st.session_state.manual_html = compose(st.session_state.manual_lang)
 st.title('BYTE NDT · Twin manuel nozzle / Manual nozzle twin')
-st.caption(T('Formation et exécution numérique d’un examen manuel · édition de revue · PA séparé.', 'Training and numerical execution of a manual examination · review edition · PA separate.'))
-with st.expander(T('Langue et reprise d’un dossier JSON', 'Language and JSON examination recovery')):
-    st.info(T('Sauvegardez le JSON dans le twin avant de charger un dossier ou de changer de langue : ces actions relancent la vue. Les gestes de scan restent dans le navigateur.', 'Save JSON inside the twin before loading a dossier or changing language: these actions restart the view. Scan interactions stay in the browser.'))
+st.markdown('**Formation et étude d’un cas de contrôle manuel ultrasonore d’un piquage (nozzle).** Préparer l’examen, faire varier les indications, apprendre le geste de palpage, relire les relevés et établir le rapport.  \n**Training and case study of manual ultrasonic nozzle inspection.** Prepare the examination, vary indications, practise probe motion, review recorded points and produce the report.')
+with st.expander('Pour les formateurs : création de twins adaptés à vos thèmes / For trainers: tailored training twins'):
+    st.markdown('**Un service de création de cas de formation sur demande.** À partir de vos pièces, plans et objectifs pédagogiques, nous étudions un twin avec scénarios, indications et variantes, gestes à travailler, relecture et rapport. Le périmètre acoustique et le raccordement RV sont précisés avec vous.  \n**A service for developing training cases on request.** Starting from your specimens, drawings and learning objectives, we scope a twin with scenarios, indications and variants, practical probe exercises, review and reporting. Acoustic scope and VR integration are agreed with you.')
+with st.expander('Reprendre un dossier JSON / Resume an examination JSON'):
+    st.info(T('Sauvegardez le JSON avant de charger un autre dossier. Le choix Français / English est direct dans la barre du twin et conserve le travail en cours.', 'Save JSON before loading another dossier. Français / English switches directly in the twin toolbar and retains current work.'))
     with st.form('manual_load_form'):
-        language = st.radio('Langue / Language', ['FR', 'EN'], horizontal=True, index=0 if st.session_state.manual_lang == 'FR' else 1)
         uploaded = st.file_uploader(T('Dossier JSON complet (32 Mo maximum)', 'Complete examination JSON (32 MB maximum)'), type=['json'])
-        apply = st.form_submit_button(T('Ouvrir cette langue / reprendre ce dossier', 'Open language / resume this dossier'))
+        apply = st.form_submit_button('Reprendre ce dossier / Resume this dossier')
     if apply:
         try:
             if uploaded is not None:
@@ -83,21 +85,24 @@ with st.expander(T('Langue et reprise d’un dossier JSON', 'Language and JSON e
                 payload = json.loads(uploaded.getvalue().decode('utf-8-sig'))
             else:
                 payload = None
+            language = payload.get('language', st.session_state.manual_lang) if isinstance(payload, dict) else st.session_state.manual_lang
+            language = language if language in ['FR','EN'] else 'FR'
             rendered = compose(language, payload)
             st.session_state.manual_lang = language
             st.session_state.manual_html = rendered
             st.rerun()
         except (ValueError, UnicodeError, OSError) as exc:
             st.error(str(exc))
-render_html(st.session_state.manual_html, height=1150)
-st.subheader(T('Manuels et dossier de partage', 'Guides and sharing package'))
+manual_text = (ROOT / 'assets' / 'MANUEL_TWIN_MANUEL_FR_EN.html').read_text(encoding='utf-8')
+render_html(operator_front(st.session_state.manual_html, manual_text), height=1100)
+st.subheader('Manuels et dossier de partage / Guides and sharing package')
 for filename, label in [
-    ('MANUEL_TWIN_MANUEL_FR_EN.html', T('Manuel formation / ingénierie — FR + EN', 'Training / engineering guide — FR + EN')),
-    ('ORGANISATION_3_APPLIS_FR_EN.html', T('Organisation des trois applications — FR + EN', 'Three-application structure — FR + EN')),
-    ('GUIDE_FABIEN_RV_FR_EN.html', T('Guide technique RV pour Fabien — FR + EN', 'Fabien VR integration guide — FR + EN')),
+    ('MANUEL_TWIN_MANUEL_FR_EN.html', 'Mode d’emploi formation / étude de cas — Français + English'),
+    ('ORGANISATION_3_APPLIS_FR_EN.html', 'Organisation des applications / Application structure — FR + EN'),
+    ('GUIDE_FABIEN_RV_FR_EN.html', 'Guide RV pour Fabien / Fabien VR guide — FR + EN'),
 ]:
     with st.expander(label):
         text = (ROOT / 'assets' / filename).read_text(encoding='utf-8')
-        st.download_button(T('Télécharger ce manuel HTML', 'Download this HTML guide'), text, file_name=filename, mime='text/html', on_click='ignore', key=filename)
+        st.download_button('Télécharger / Download — HTML', text, file_name=filename, mime='text/html', on_click='ignore', key=filename)
         render_html(text, height=700)
 st.caption(T('Cette entrée ne publie pas les exports d’examen dans le dépôt. Un mot de passe partagé peut être configuré ; il ne remplace pas les droits individuels et la séparation des dossiers industriels. Configurer un hébergement adapté avant d’y charger des données confidentielles.', 'This entry does not publish examination exports to the repository. A shared password can be configured; it does not replace individual permissions and industrial-dossier separation. Configure suitable hosting before loading confidential data.'))

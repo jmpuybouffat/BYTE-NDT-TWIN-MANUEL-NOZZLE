@@ -25,3 +25,23 @@ A dedicated Streamlit application and French/English guides are prepared. The VR
 We welcome technical discussions around training or examination-study cases. A demonstration of the tested case is available on request.
 
 *Status: review edition using direct scalar nozzle acoustics. Reflected nozzle fields and hardware VR validation remain incomplete. This demonstration is not industrial qualification.*
+
+# Service pour les formateurs — texte court FR
+
+**Vos thèmes de formation peuvent devenir des cas pratiques de twin.**
+
+BYTE NDT propose d’étudier avec les formateurs la création de twins adaptés à leurs pièces et objectifs pédagogiques : préparer un examen, construire des indications et leurs variantes, pratiquer le geste, comparer les réponses et produire un rapport.
+
+Le twin manuel nozzle constitue un premier cas démontrable. Les versions française et anglaise et leur mode d’emploi accompagnent l’application. Le raccordement RV est préparé avec Fabien ; sa validation matérielle reste une étape du projet.
+
+Échange technique et démonstration sur demande pour définir votre thème, les fonctions utiles et les limites du modèle.
+
+# Service for trainers — short EN copy
+
+**Turn your training topics into practical twin cases.**
+
+BYTE NDT offers technical scoping with trainers to develop twins around their specimens and learning objectives: prepare an examination, create indications and variants, practise probe motion, compare responses and produce a report.
+
+The manual nozzle twin provides an initial demonstrable case. French and English versions and user guides accompany the application. VR integration is being prepared with Fabien; hardware validation remains a project step.
+
+Technical discussion and demonstration on request to define your topic, useful functions and model limits.

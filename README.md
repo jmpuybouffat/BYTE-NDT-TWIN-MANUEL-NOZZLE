@@ -24,3 +24,9 @@ Create a separate app. Existing nozzle and PA applications are not changed. Down
 ## Access / accès
 
 An optional shared password gate is available. Set `manual_access_password` in Streamlit Secrets (never in Git or a shared report). Without that secret, the app is an unauthenticated review instance. This shared password is not per-user authorization or industrial dossier isolation. Use authenticated private hosting and an appropriate data policy before confidential industrial use. Instructor is a teaching display, not authentication. Keep real exports out of public repositories. No headset integration or physical registration is verified by this wrapper.
+
+## Choix direct et aide / Direct language and help
+
+Français / English se choisit directement dans la barre du twin. L’examen, le profil, les points et les champs en cours sont conservés dans le navigateur pendant le changement. Mode d’emploi / User guide ouvre le manuel à côté du twin. Le formulaire de reprise JSON reste réservé au chargement d’un dossier. Sauvegarder le JSON avant de fermer ou recharger la page.
+
+Choose Français / English directly in the twin toolbar. Examination, profile, recorded points and in-progress fields are retained in the browser during the switch. User guide opens alongside the twin. The JSON form is only for loading a dossier. Save JSON before closing or reloading the page.

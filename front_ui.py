@@ -1,0 +1,47 @@
+"""Client-side language/help controls. Switching language retains the browser examination."""
+import json
+
+def _script_data(value):
+    return json.dumps(value, ensure_ascii=True).replace('<', '\\u003c')
+
+HANDOFF = r'''<script>
+const roleStyle=document.createElement('style');roleStyle.textContent='#step_flaws>label{display:inline-block;background:#eef5fa;color:#193145;padding:10px;margin:8px;border-radius:5px}';document.head.append(roleStyle);
+window.BYTE_NDT.uiHandoff={
+ capture(){
+  const fields={};for(const e of document.querySelectorAll('input[id],select[id],textarea[id]'))if(e.type!=='file')fields[e.id]={value:e.value,checked:e.checked};
+  const v={};for(const k of ['stage','front','model','instrument','captures','indexMeasurement','verification','distanceFit','studentSettings','range_mm'])v[k]=v1Bench[k];
+  const b={};for(const k of ['label','length_mm','width_mm','thickness_mm','holes','x','angle','reflections','selected','instrument'])b[k]=blockWorkbench[k];
+  const requirements=Array.from(document.querySelectorAll('#supplementaryRequirements [data-requirement]')).map(row=>{const q={id:row.dataset.requirementId};for(const e of row.querySelectorAll('[data-req-field]'))q[e.dataset.reqField]=e.type==='checkbox'?e.checked:e.value;return q;});
+  return JSON.parse(JSON.stringify({fields,requirements,configurationCount:document.querySelectorAll('#manualRows [data-manual-row]').length,v1:v,block:b,calibrationDraft,living:{reference:livingEdit.reference,revision:livingEdit.revision,series_id:livingEdit.series_id,waiting:livingEdit.waiting},stage:document.querySelector('#workflowNav [aria-current="step"]')?.id.replace('stepButton_','')||'case'}));
+ },
+ restore(s){
+  BYTE_NDT.manualWorkflow.show(s.stage);
+  if(s.configurationCount)while(document.querySelectorAll('#manualRows [data-manual-row]').length<s.configurationCount)addManualConfiguration();
+  const requirementRows=document.querySelector('#supplementaryRequirements > div');if(requirementRows&&s.requirements){requirementRows.replaceChildren();for(const q of s.requirements)BYTE_NDT.manualRequirements.add(q);}
+  if(s.calibrationDraft)calibrationDraft=s.calibrationDraft;
+  if(s.living)Object.assign(livingEdit,s.living);
+  if(s.v1)Object.assign(v1Bench,s.v1);
+  if(s.block){Object.assign(blockWorkbench,s.block);blockHoleControls();}
+  for(const [id,q] of Object.entries(s.fields||{})){const e=document.getElementById(id);if(e&&e.type!=='file'){e.value=q.value;if(e.type==='checkbox')e.checked=q.checked;}}
+  draw();if(s.stage==='v1')v1Request();if(s.stage==='dac')blockRequest();
+ }
+};
+</script>'''
+
+def operator_front(html, manual):
+    shell = r'''<!doctype html><meta charset="utf-8"><style>
+*{box-sizing:border-box}body{margin:0;font:15px system-ui;color:#193145}#frontBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px;background:#eef5fa;border-bottom:2px solid #087c78}button{padding:9px 14px;cursor:pointer;border:1px solid #8095a1;border-radius:5px;background:white;color:#193145;font:inherit}button[aria-pressed=true]{background:#087c78;color:white}#frontStatus{font-size:13px}#frontPanels{display:grid;grid-template-columns:1fr;height:1030px}#frontPanels.helpOpen{grid-template-columns:60% 40%}iframe{width:100%;height:100%;border:0}#guidePane{display:none;border-left:2px solid #087c78}#frontPanels.helpOpen #guidePane{display:block}@media(max-width:950px){#frontPanels.helpOpen{grid-template-columns:1fr 1fr}}#helpActions{padding:8px;background:#eef5fa}#guideFrame{height:calc(100% - 55px)}
+</style><div id="frontBar"><strong>Langue / Language</strong><button id="frontFR" aria-pressed="true">Français</button><button id="frontEN" aria-pressed="false">English</button><button id="frontHelp">Mode d’emploi</button><span id="frontStatus" role="status"></span></div><div id="frontPanels"><iframe id="twinFrame" title="Twin manuel nozzle"></iframe><section id="guidePane"><div id="helpActions"><button id="frontDownload">Télécharger le manuel</button><button id="frontCloseHelp">Fermer l’aide</button></div><iframe id="guideFrame" title="Mode d’emploi / User guide"></iframe></section></div><script>
+const base=__BASE__,manual=__MANUAL__,handoff=__HANDOFF__;
+const twin=document.getElementById('twinFrame'),guide=document.getElementById('guideFrame');let active='FR',pendingUI=null,changing=false;
+const marker=/\/\*CONFIG_START\*\/[\s\S]*?\/\*CONFIG_END\*\//;
+function text(){document.getElementById('frontFR').setAttribute('aria-pressed',active==='FR');document.getElementById('frontEN').setAttribute('aria-pressed',active==='EN');document.getElementById('frontHelp').textContent=active==='FR'?'Mode d’emploi':'User guide';document.getElementById('frontDownload').textContent=active==='FR'?'Télécharger le manuel':'Download guide';document.getElementById('frontCloseHelp').textContent=active==='FR'?'Fermer l’aide':'Close guide';}
+function code(data){const encoded=JSON.stringify(data).replace(/</g,'\\u003c');return base.replace(marker,()=> '/*CONFIG_START*/'+encoded+'/*CONFIG_END*/').replace('</body>',handoff+'</body>');}
+function focusGuide(){try{guide.contentDocument.getElementById(active)?.scrollIntoView();}catch(e){}}
+async function switchLanguage(lang){if(changing||lang===active)return;changing=true;document.getElementById('frontStatus').textContent=lang==='FR'?'Changement de langue…':'Changing language…';try{const win=twin.contentWindow;if(!win.BYTE_NDT?.manualExam)throw Error('Application en cours de chargement / Application loading');const data=win.BYTE_NDT.manualExam.snapshot();pendingUI=win.BYTE_NDT.uiHandoff.capture();data.language=lang;data.manual_resume=true;data.reset_token=Date.now();active=lang;text();twin.srcdoc=code(data);try{sessionStorage.setItem('BYTE_NDT_MANUAL_LANGUAGE',lang);}catch(e){}focusGuide();}catch(e){document.getElementById('frontStatus').textContent=e.message;changing=false;}}
+twin.onload=()=>{try{if(pendingUI){twin.contentWindow.BYTE_NDT.uiHandoff.restore(pendingUI);pendingUI=null;}document.getElementById('frontStatus').textContent='';}catch(e){document.getElementById('frontStatus').textContent=e.message;}finally{changing=false;}};
+document.getElementById('frontFR').onclick=()=>switchLanguage('FR');document.getElementById('frontEN').onclick=()=>switchLanguage('EN');
+document.getElementById('frontHelp').onclick=()=>{document.getElementById('frontPanels').classList.add('helpOpen');if(!guide.srcdoc){guide.onload=focusGuide;guide.srcdoc=manual;}else focusGuide();};document.getElementById('frontCloseHelp').onclick=()=>document.getElementById('frontPanels').classList.remove('helpOpen');document.getElementById('frontDownload').onclick=()=>{const a=document.createElement('a'),url=URL.createObjectURL(new Blob([manual],{type:'text/html;charset=utf-8'}));a.href=url;a.download='MANUEL_TWIN_MANUEL_FR_EN.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);};
+const match=base.match(marker);if(match){const data=JSON.parse(match[0].slice('/*CONFIG_START*/'.length,-'/*CONFIG_END*/'.length));active=data.language==='EN'?'EN':'FR';try{const pref=sessionStorage.getItem('BYTE_NDT_MANUAL_LANGUAGE');if(pref==='FR'||pref==='EN')active=pref;}catch(e){}data.language=active;text();twin.srcdoc=code(data);}
+</script>'''
+    return shell.replace('__BASE__', _script_data(html)).replace('__MANUAL__', _script_data(manual)).replace('__HANDOFF__', _script_data(HANDOFF))

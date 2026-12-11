@@ -132,3 +132,33 @@ Open Streamlit sessions now replace stale engine code with the current assets
 while retaining their JSON configuration. Calibrated/recorded cases keep their
 legacy mode. Raw RF uses a separate ±20% default display scale, without changing
 computed data. Export browser work before application updates.
+
+## Relecture et variantes / Replay and variants
+
+Le bouton visible **Charger mon JSON** reprend le dossier directement dans la
+relecture. Dans l'application hébergée, le sélecteur de l'étape 1 utilise aussi
+cette reprise sans télécharger une page HTML intermédiaire. Les pages autonomes
+conservent leur mécanisme de reprise portable.
+
+La relecture propose RF signé, RF redressé ou enveloppe, zoom écho/porte enregistrée
+et une échelle indépendante. Le gain et les signaux sauvegardés restent immuables.
+**Comparer au maximum des points enregistrés** ne recherche pas un maximum global :
+il sélectionne la plus forte réponse compatible parmi ces points, reprend pose,
+gain et porte, puis fige une référence. Géométrie, matériau, sonde, indications et
+mode acoustique doivent correspondre. Une référence existante n'est pas écrasée.
+Les variations longueur/orientation/inclinaison/rotation dans le plan s'étudient
+une à une, avec retour à la référence et superposition sur une échelle commune.
+
+The visible **Load my JSON** button resumes directly into replay. Hosted step-1
+imports use the same path without an intermediate HTML download. Replay offers
+signed/rectified RF or envelope, echo zoom or saved gate and independent display
+scale. Recorded data and gain are unchanged. The recorded-point maximum command
+selects the strongest compatible saved response, not a global maximum; it restores
+pose/gain/gate and freezes a reference. Existing references are not overwritten.
+Each flaw variation is compared independently on a common waveform scale.
+
+Regression scripts accept a local six-point dossier as a command-line argument:
+`python test_archived_rf.py /path/to/dossier.json`,
+`python test_json_direct_resume.py /path/to/dossier.json`,
+`python test_recorded_variations.py /path/to/dossier.json`.
+Private dossier files and their generated outputs are not committed to this repo.

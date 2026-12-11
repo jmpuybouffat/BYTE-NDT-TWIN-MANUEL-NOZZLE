@@ -109,6 +109,7 @@ with st.expander('Recherche acoustique — signal RF calculé / Acoustic researc
     from acoustic_workbench import render as render_acoustic_research
     render_acoustic_research()
 st.subheader('Manuels et dossier de partage / Guides and sharing package')
+st.download_button('Consignes d’essais RV pour Fabien — FR/EN / VR test instructions — FR/EN', (ROOT / 'ESSAIS_RV_FABIEN_FR_EN.md').read_text(encoding='utf-8'), file_name='ESSAIS_RV_FABIEN_FR_EN.md', mime='text/markdown', on_click='ignore')
 st.download_button('Fiches pédagogiques — PowerPoint FR/EN / Teaching slides — PowerPoint FR/EN', (ROOT / 'assets' / 'FICHES_ACOUSTIQUE_FR_EN.pptx').read_bytes(), file_name='BYTE_NDT_FICHES_ACOUSTIQUE_FR_EN.pptx', mime='application/vnd.openxmlformats-officedocument.presentationml.presentation', on_click='ignore')
 for filename, label in [
     ('MANUEL_TWIN_MANUEL_FR_EN.html', 'Mode d’emploi formation / étude de cas — Français + English'),

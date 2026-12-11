@@ -15,4 +15,8 @@ for lang in ('FR','EN'):
     text=text[:start]+(ROOT/'engine/sdh_broadband.js').read_text()+'\n'+text[end:]
     text,n=re.subn(r'<script>let broadbandSDHBusy=false;.*?</script>',lambda m:'<script>'+(ROOT/'engine/sdh_broadband_ui.js').read_text()+'</script>',text,count=1,flags=re.S)
     assert n==1
+    text,n=re.subn(r'<script>/\* Read-only display of saved synthetic waveforms\..*?</script>',lambda m:'<script>'+(ROOT/'engine/archived_rf.js').read_text()+'\n'+(ROOT/'engine/archived_rf_ui.js').read_text()+'</script>',text,count=1,flags=re.S)
+    assert n==1
+    text,n=re.subn(r'<script>/\* Explicitly resume a compatible recorded pose,.*?</script>',lambda m:'<script>'+(ROOT/'engine/variation_operator_ui.js').read_text()+'</script>',text,count=1,flags=re.S)
+    assert n==1
     path.write_text(text)

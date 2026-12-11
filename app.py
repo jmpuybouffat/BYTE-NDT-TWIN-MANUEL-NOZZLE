@@ -7,6 +7,7 @@ import re
 import streamlit as st
 import streamlit.components.v1 as components
 from front_ui import operator_front
+from guide_view import embedded_guide
 
 ROOT = Path(__file__).parent
 st.set_page_config(page_title='BYTE NDT · Twin manuel nozzle', layout='wide')
@@ -104,5 +105,5 @@ for filename, label in [
     with st.expander(label):
         text = (ROOT / 'assets' / filename).read_text(encoding='utf-8')
         st.download_button('Télécharger / Download — HTML', text, file_name=filename, mime='text/html', on_click='ignore', key=filename)
-        render_html(text, height=700)
+        render_html(embedded_guide(text), height=700)
 st.caption(T('Cette entrée ne publie pas les exports d’examen dans le dépôt. Un mot de passe partagé peut être configuré ; il ne remplace pas les droits individuels et la séparation des dossiers industriels. Configurer un hébergement adapté avant d’y charger des données confidentielles.', 'This entry does not publish examination exports to the repository. A shared password can be configured; it does not replace individual permissions and industrial-dossier separation. Configure suitable hosting before loading confidential data.'))

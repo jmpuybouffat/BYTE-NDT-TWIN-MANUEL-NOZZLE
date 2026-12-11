@@ -30,3 +30,9 @@ An optional shared password gate is available. Set `manual_access_password` in S
 Français / English se choisit directement dans la barre du twin. L’examen, le profil, les points et les champs en cours sont conservés dans le navigateur pendant le changement. Mode d’emploi / User guide ouvre le manuel à côté du twin. Le formulaire de reprise JSON reste réservé au chargement d’un dossier. Sauvegarder le JSON avant de fermer ou recharger la page.
 
 Choose Français / English directly in the twin toolbar. Examination, profile, recorded points and in-progress fields are retained in the browser during the switch. User guide opens alongside the twin. The JSON form is only for loading a dossier. Save JSON before closing or reloading the page.
+
+## Guide côte à côte / Side-by-side guide
+
+Le bouton Afficher le manuel à côté est présent dans la barre des langues et dans la navigation des étapes. Les liens Français/English du manuel déplacent uniquement son propre défilement ; ils ne rouvrent pas Streamlit dans le cadre.
+
+Show guide alongside is available in both the language toolbar and stage navigation. The guide language links scroll only the guide document; they never reopen Streamlit inside its viewer.

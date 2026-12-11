@@ -224,3 +224,43 @@ The operator A-scan remains scalar and direct. Elastic interface coefficients
 and 3D main-pipe ray branches are separate research modules. Junction physics,
 elastic flaw response, beam spreading and converted-path reception remain to
 be connected before claiming a complete elastic nozzle model.
+
+## Approfondissement : dérivées d'un temps de vol / Travel-time derivatives
+
+Pour une seule réflexion sur un cylindre, on paramètre le point d'impact par
+l'abscisse curviligne $u$ et la coordonnée axiale $z$ :
+
+$$\mathbf q(u,z)=(R\cos(u/R),R\sin(u/R),z),\qquad
+\tau(u,z)=\frac{|\mathbf q-\mathbf S|}{c_1}+\frac{|\mathbf q-\mathbf F|}{c_2}.$$
+
+Les vitesses sont ici exprimées en mm/µs pour obtenir un temps en µs. Une
+solution de rayon réfléchie est un point stationnaire :
+
+$$\partial_u\tau=0,\qquad\partial_z\tau=0.$$
+
+Si $\mathbf e_1=(\mathbf q-\mathbf S)/L_1$ et
+$\mathbf e_2=(\mathbf q-\mathbf F)/L_2$, alors
+
+$$\nabla_{\mathbf q}\tau=\mathbf e_1/c_1+\mathbf e_2/c_2,$$
+
+$$H_{\mathbf q}=\frac{I-\mathbf e_1\mathbf e_1^T}{c_1L_1}
++\frac{I-\mathbf e_2\mathbf e_2^T}{c_2L_2}.$$
+
+Le gradient dans les coordonnées de surface est $J^T\nabla_{\mathbf q}\tau$.
+La Hessienne sur la surface comprend aussi le terme de courbure
+$\nabla_{\mathbf q}\tau\cdot\partial_{uu}\mathbf q$ ; le négliger reviendrait
+à remplacer la géométrie cylindrique par un plan pour la recherche du trajet.
+L'annulation du gradient impose la conservation de la lenteur tangentielle,
+donc Snell, y compris lorsque $c_1\ne c_2$.
+
+Le code vérifie ensuite que les segments restent dans la matière. Une solution
+stationnaire qui traverse l'alésage n'est pas un trajet admissible du solide.
+Enfin, un temps de vol admissible n'est pas une amplitude reçue : il reste à
+calculer l'émission, l'interaction avec l'indication et la réception.
+
+For one cylindrical reflection, stationary travel time is expressed in arc
+length and axial coordinates. The analytic surface gradient enforces Snell;
+the surface Hessian includes a curvature term in addition to the Cartesian
+Hessian. A damped Newton method locates stationary points. Bore-occluded
+solutions are rejected. Admissible travel times alone do not determine received
+amplitude; radiation, flaw scattering and reception remain separate calculations.

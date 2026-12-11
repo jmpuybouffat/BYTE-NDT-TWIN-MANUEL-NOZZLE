@@ -1,0 +1,72 @@
+{
+  "material_SI": {
+    "density": 7850,
+    "longitudinal": 5920,
+    "shear": 3240
+  },
+  "geometry": {
+    "outer_radius_mm": 200,
+    "thickness_mm": 20
+  },
+  "source_mm": [
+    128.55752193730788,
+    -153.20888862379562,
+    -98.0
+  ],
+  "target_mm": [
+    122.12964584044248,
+    -145.5484441926058,
+    -90.0
+  ],
+  "nominal_probe_angle_deg": 45,
+  "direct_T_center_round_trip_us": 7.905091651151675,
+  "computed_echo_amplitudes": false,
+  "cases": [
+    {
+      "outward_modes": [
+        "T",
+        "T"
+      ],
+      "return_modes": [
+        "T",
+        "T"
+      ],
+      "round_trip_time_us": 19.16564777316053,
+      "one_way_time_us": 9.582823886580265,
+      "incidence_deg": 14.93141717820574,
+      "outgoing_deg": 14.931417178001153,
+      "reflection_mm": [
+        115.70176974357709,
+        -137.88799976141604,
+        -92.66666666664116
+      ],
+      "departure_from_nominal_beam_deg": 30.068582821794248,
+      "local_interface_energy_fraction": 0.5142627167334526,
+      "time_reciprocity_error_us": 0.0,
+      "comment": "Not a predicted received echo: finite-flaw scattering, aperture radiation and reception remain required"
+    },
+    {
+      "outward_modes": [
+        "T",
+        "P"
+      ],
+      "return_modes": [
+        "P",
+        "T"
+      ],
+      "round_trip_time_us": 16.22862342228249,
+      "one_way_time_us": 8.114311711141244,
+      "incidence_deg": 11.525875597911588,
+      "outgoing_deg": 21.412862010434683,
+      "reflection_mm": [
+        115.70176974357709,
+        -137.88799976141604,
+        -93.92154698694257
+      ],
+      "departure_from_nominal_beam_deg": 33.47412440208844,
+      "local_interface_energy_fraction": 0.3146192693730889,
+      "time_reciprocity_error_us": 0.0,
+      "comment": "Not a predicted received echo: finite-flaw scattering, aperture radiation and reception remain required"
+    }
+  ]
+}

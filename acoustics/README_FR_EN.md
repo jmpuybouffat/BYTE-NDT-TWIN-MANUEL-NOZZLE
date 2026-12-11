@@ -158,3 +158,52 @@ caustics, the branch junction, elastic flaw scattering and receiver integration.
 Interface energy fractions are not received RF amplitudes.
 
 Math support: [Propagation and differential calculus](../SUPPORT_MATHEMATIQUE_PROPAGATION_FR_EN.md).
+
+## Chemins entre deux points / Two-point reflected paths
+
+`reflected_paths.py` cherche un point de réflexion sur un cylindre reliant une
+source et une cible, pour des modes prescrits sur les deux segments. La fonction
+stationnaire est le temps $L_1/c_1+L_2/c_2$. Son gradient et sa Hessienne sont
+analytiques ; un Newton amorti cherche ses points stationnaires. Chaque solution
+est ensuite contrôlée : sens d'incidence, loi de Snell tangentielle, absence de
+passage dans l'alésage et unicité géométrique. La recherche par plusieurs graines
+ne constitue pas une preuve d'exhaustivité de tous les chemins possibles.
+
+Le calcul réciproque échange source/cible et modes et vérifie le même point de
+réflexion et le même temps. Les coefficients fournis sont ceux de l'interface
+plane locale, en bases P/SV. Il ne s'agit pas de coefficients complets de sonde,
+ni d'une réponse de diffusion de l'indication.
+
+Le benchmark déclaré `REFLECTED_PATHS_BENCHMARK.json` prend un tube de rayon
+externe 200 mm, épaisseur 20 mm, source à Az −50° / Z −98 mm et cible à
+profondeur 10 mm / Z −90 mm. Avec cT=3240 et cL=5920 m/s :
+
+| Paire de propagation | Temps cumulé |
+| --- | ---: |
+| Direct T, centre géométrique aller/retour | 7,9051 µs |
+| Réflexion interne TT à l'aller et TT au retour | 19,1656 µs |
+| Réflexion interne TP à l'aller et PT au retour | 16,2286 µs |
+
+Ces temps ne sont **pas des prédictions d'échos reçus**. La paire réciproque ne
+prescrit pas comment la surface finie de l'indication produit l'onde de retour.
+Les chemins réfléchis partent à environ 30° et 33° de l'axe nominal à 45° de la
+sonde dans cet exemple. Le rayonnement de l'ouverture et la diffusion peuvent
+donc fortement limiter leur contribution. Il faut les calculer avant d'afficher
+une amplitude. Les fractions d'énergie d'interface de ces deux chemins portent
+sur des incidences différentes et ne doivent pas être sommées en un bilan unique.
+
+Tests supplémentaires : solution image exacte du cas méridien TT, dérivées
+analytiques confrontées aux différences finies, réciprocité des temps et de la
+conversion de flux, invariance par rotation et rejet des chemins occultés.
+Ce module n'est pas encore raccordé à l'A-scan opérateur.
+
+`reflected_paths.py` solves a one-reflection two-point Fermat problem with
+analytic travel-time derivatives and a damped Newton search. Admissibility,
+Snell, bore occlusion and reciprocal mode-swapped paths are checked. Deterministic
+multiple seeds do not prove exhaustive path discovery. Coefficients use local
+planar P/SV bases. Example reciprocal propagation delays are 19.1656 us for TT/TT
+and 16.2286 us for TP/PT, compared with 7.9051 us for the direct T centre path.
+These are kinematic propagation times, **not received echo predictions**. Flaw
+scattering, source radiation, polarization coupling and receiver integration
+remain required. Separate paths have different interface incidences; their
+conditional energy fractions must not be summed as one energy balance.

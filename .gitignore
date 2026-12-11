@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.streamlit/secrets.toml
+NOZZLE_MANUAL_SCAN*.json
+BYTE_NDT_DOSSIER*.json

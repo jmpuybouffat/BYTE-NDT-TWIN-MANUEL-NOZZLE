@@ -1,0 +1,13 @@
+BYTE NDT — Dedicated manual Streamlit entry / Entrée Streamlit dédiée au twin manuel
+
+PASSED / RÉUSSI
+Chromium with local Streamlit 1.66.1: embedded scan, ±5 degree rotation, point recording, JSON download, detailed HTML report download, guide download without state reset, explicit English dossier recovery.
+FR/EN: supplementary specifications and operator evidence, pending requirement warnings, immutable point linkage, editable proposal recovery, distinct comparison-series IDs and live point counter.
+V1 -> CAD/TCG -> signed transfer -> direct scan -> full export/recovery regression passed.
+Optional shared password gate: wrong password rejected, correct secret opens application (Streamlit AppTest).
+
+NOT DEPLOYED BY THIS PACKAGE / NON DÉPLOYÉ PAR CE PAQUET
+Creating the dedicated Community Cloud app requires the account owner. Existing nozzle and PA apps are not modified. No private industrial cases included.
+
+LIMITS / LIMITES
+Direct scalar nozzle model; reflected nozzle acoustic fields remain incomplete. No physical qualification, complete coverage or acceptance validation. VR adapter documented/browser-tested; headset and physical registration not tested.

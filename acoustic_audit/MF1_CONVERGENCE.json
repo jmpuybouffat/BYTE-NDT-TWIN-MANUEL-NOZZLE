@@ -1,0 +1,156 @@
+{
+  "scope": "NUMERICAL_CONVERGENCE_ONLY_NOT_PHYSICAL_VALIDATION",
+  "case": "MF1 Az -50 Z -90, depth 10 -> 11, 6x3 mm plane, 45 degree MWB 4 MHz equivalent aperture 8x9 mm, probe Az -50 Z -100 heading 0",
+  "rows": [
+    {
+      "resolution": 2,
+      "reference_amplitude": 0.062132639572768635,
+      "variant_amplitude": 0.0600946739534895,
+      "delta_db": -0.2896764169651206,
+      "delta_geometric_time_us": 0.4468722985108329
+    },
+    {
+      "resolution": 3,
+      "reference_amplitude": 0.0619371335288588,
+      "variant_amplitude": 0.06003753254132235,
+      "delta_db": -0.2705653430199776,
+      "delta_geometric_time_us": 0.4468722985108329
+    },
+    {
+      "resolution": 4,
+      "reference_amplitude": 0.06187307153719784,
+      "variant_amplitude": 0.06001680131522765,
+      "delta_db": -0.2645766141412096,
+      "delta_geometric_time_us": 0.4468722985108329
+    },
+    {
+      "resolution": 5,
+      "reference_amplitude": 0.061840250311716846,
+      "variant_amplitude": 0.060007479914966924,
+      "delta_db": -0.26131700750208564,
+      "delta_geometric_time_us": 0.4468722985108329
+    }
+  ],
+  "outputs": [
+    {
+      "resolution_per_wavelength": 2,
+      "depth_mm": 10,
+      "source_points": 460,
+      "surface_points": 120,
+      "complex": {
+        "re": -0.0018405318647048501,
+        "im": -0.002502719462046241,
+        "amplitude": 0.003106631978638432,
+        "phase": -2.2048960594661207,
+        "aperture_samples": 460
+      },
+      "normalized_amplitude": 0.062132639572768635,
+      "geometric_round_trip_time_us": 8.729713347982077
+    },
+    {
+      "resolution_per_wavelength": 2,
+      "depth_mm": 11,
+      "source_points": 460,
+      "surface_points": 120,
+      "complex": {
+        "re": -0.0022748838349329996,
+        "im": 0.0019629895902681335,
+        "amplitude": 0.003004733697674475,
+        "phase": 2.4296589171355727,
+        "aperture_samples": 460
+      },
+      "normalized_amplitude": 0.0600946739534895,
+      "geometric_round_trip_time_us": 9.17658564649291
+    },
+    {
+      "resolution_per_wavelength": 3,
+      "depth_mm": 10,
+      "source_points": 1020,
+      "surface_points": 276,
+      "complex": {
+        "re": -0.0018363185337965896,
+        "im": -0.0024936831227853223,
+        "amplitude": 0.00309685667644294,
+        "phase": -2.205528739627641,
+        "aperture_samples": 1020
+      },
+      "normalized_amplitude": 0.0619371335288588,
+      "geometric_round_trip_time_us": 8.729713347982077
+    },
+    {
+      "resolution_per_wavelength": 3,
+      "depth_mm": 11,
+      "source_points": 1020,
+      "surface_points": 276,
+      "complex": {
+        "re": -0.002269664810718857,
+        "im": 0.0019646589859592394,
+        "amplitude": 0.003001876627066118,
+        "phase": 2.4281020627601144,
+        "aperture_samples": 1020
+      },
+      "normalized_amplitude": 0.06003753254132235,
+      "geometric_round_trip_time_us": 9.17658564649291
+    },
+    {
+      "resolution_per_wavelength": 4,
+      "depth_mm": 10,
+      "source_points": 1800,
+      "surface_points": 450,
+      "complex": {
+        "re": -0.0018349206999519676,
+        "im": -0.002490734525899094,
+        "amplitude": 0.003093653576859892,
+        "phase": -2.2057300639818562,
+        "aperture_samples": 1800
+      },
+      "normalized_amplitude": 0.06187307153719784,
+      "geometric_round_trip_time_us": 8.729713347982077
+    },
+    {
+      "resolution_per_wavelength": 4,
+      "depth_mm": 11,
+      "source_points": 1800,
+      "surface_points": 450,
+      "complex": {
+        "re": -0.0022679643288128683,
+        "im": 0.0019650391608085514,
+        "amplitude": 0.0030008400657613827,
+        "phase": 2.4276354035776264,
+        "aperture_samples": 1800
+      },
+      "normalized_amplitude": 0.06001680131522765,
+      "geometric_round_trip_time_us": 9.17658564649291
+    },
+    {
+      "resolution_per_wavelength": 5,
+      "depth_mm": 10,
+      "source_points": 2800,
+      "surface_points": 722,
+      "complex": {
+        "re": -0.0018342594010288288,
+        "im": -0.0024891833693556713,
+        "amplitude": 0.0030920125155858426,
+        "phase": -2.2058554222699756,
+        "aperture_samples": 2800
+      },
+      "normalized_amplitude": 0.061840250311716846,
+      "geometric_round_trip_time_us": 8.729713347982077
+    },
+    {
+      "resolution_per_wavelength": 5,
+      "depth_mm": 11,
+      "source_points": 2800,
+      "surface_points": 722,
+      "complex": {
+        "re": -0.0022670912794662368,
+        "im": 0.001965334893836427,
+        "amplitude": 0.0030003739957483464,
+        "phase": 2.427370367716662,
+        "aperture_samples": 2800
+      },
+      "normalized_amplitude": 0.060007479914966924,
+      "geometric_round_trip_time_us": 9.17658564649291
+    }
+  ]
+}

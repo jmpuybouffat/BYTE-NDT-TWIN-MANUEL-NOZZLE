@@ -1,0 +1,193 @@
+{
+  "material_SI": {
+    "density": 7850,
+    "longitudinal": 5920,
+    "shear": 3240
+  },
+  "geometry": {
+    "outer_radius_mm": 200,
+    "thickness_mm": 20,
+    "length_mm": 800
+  },
+  "model": "Exact cylindrical intersections with local planar elastic free reflection",
+  "independent_measurements": false,
+  "receiver_signal_computed": false,
+  "cases": [
+    {
+      "launch_angle_deg": 20,
+      "heading_deg": 0,
+      "first_wall_time_us": 6.568998595530329,
+      "first_wall_point_mm": [
+        115.70176974357707,
+        -137.88799976141604,
+        -92.72059531467595
+      ],
+      "outgoing_modes": [
+        {
+          "mode": "T",
+          "energy_fraction": 0.2652155445930972,
+          "incidence_deg": 19.999999999999996,
+          "converted_p_evanescent": false
+        },
+        {
+          "mode": "P",
+          "energy_fraction": 0.7347844554069035,
+          "incidence_deg": 19.999999999999996,
+          "converted_p_evanescent": false
+        }
+      ],
+      "energy_error": 8.881784197001252e-16
+    },
+    {
+      "launch_angle_deg": 20,
+      "heading_deg": 30,
+      "first_wall_time_us": 6.581130967070677,
+      "first_wall_point_mm": [
+        118.4713495522401,
+        -135.51582688110986,
+        -93.68420740010355
+      ],
+      "outgoing_modes": [
+        {
+          "mode": "T",
+          "energy_fraction": 0.2407987679275662,
+          "incidence_deg": 20.603917553177563,
+          "converted_p_evanescent": false
+        },
+        {
+          "mode": "P",
+          "energy_fraction": 0.7592012320724331,
+          "incidence_deg": 20.603917553177563,
+          "converted_p_evanescent": false
+        }
+      ],
+      "energy_error": 1.1102230246251565e-15
+    },
+    {
+      "launch_angle_deg": 20,
+      "heading_deg": 60,
+      "first_wall_time_us": 6.605675316760416,
+      "first_wall_point_mm": [
+        120.48621398618783,
+        -133.72760462699748,
+        -96.33997608986601
+      ],
+      "outgoing_modes": [
+        {
+          "mode": "T",
+          "energy_fraction": 0.19316261047431316,
+          "incidence_deg": 21.770334234667164,
+          "converted_p_evanescent": false
+        },
+        {
+          "mode": "P",
+          "energy_fraction": 0.8068373895256874,
+          "incidence_deg": 21.770334234667164,
+          "converted_p_evanescent": false
+        }
+      ],
+      "energy_error": 8.881784197001252e-16
+    },
+    {
+      "launch_angle_deg": 20,
+      "heading_deg": 90,
+      "first_wall_time_us": 6.6180900332462205,
+      "first_wall_point_mm": [
+        121.2237168077576,
+        -133.0594246316757,
+        -100.0
+      ],
+      "outgoing_modes": [
+        {
+          "mode": "T",
+          "energy_fraction": 0.17001580936332586,
+          "incidence_deg": 22.33506902434452,
+          "converted_p_evanescent": false
+        },
+        {
+          "mode": "P",
+          "energy_fraction": 0.8299841906366742,
+          "incidence_deg": 22.33506902434452,
+          "converted_p_evanescent": false
+        }
+      ],
+      "energy_error": 2.220446049250313e-16
+    },
+    {
+      "launch_angle_deg": 45,
+      "heading_deg": 0,
+      "first_wall_time_us": 8.729713347982072,
+      "first_wall_point_mm": [
+        115.70176974357709,
+        -137.88799976141604,
+        -79.99999999999999
+      ],
+      "outgoing_modes": [
+        {
+          "mode": "T",
+          "energy_fraction": 1.0,
+          "incidence_deg": 45.0,
+          "converted_p_evanescent": true
+        }
+      ],
+      "energy_error": 0.0
+    },
+    {
+      "launch_angle_deg": 45,
+      "heading_deg": 30,
+      "first_wall_time_us": 8.854551054333248,
+      "first_wall_point_mm": [
+        123.28791960414227,
+        -131.14910933621528,
+        -82.4318030925232
+      ],
+      "outgoing_modes": [
+        {
+          "mode": "T",
+          "energy_fraction": 1.0000000000000002,
+          "incidence_deg": 46.680933205739244,
+          "converted_p_evanescent": true
+        }
+      ],
+      "energy_error": 0.0
+    },
+    {
+      "launch_angle_deg": 45,
+      "heading_deg": 60,
+      "first_wall_time_us": 9.128450142644127,
+      "first_wall_point_mm": [
+        128.98889120444517,
+        -125.54627013913161,
+        -89.54324182390911
+      ],
+      "outgoing_modes": [
+        {
+          "mode": "T",
+          "energy_fraction": 1.0000000000000002,
+          "incidence_deg": 50.06627288451994,
+          "converted_p_evanescent": true
+        }
+      ],
+      "energy_error": 0.0
+    },
+    {
+      "launch_angle_deg": 45,
+      "heading_deg": 90,
+      "first_wall_time_us": 9.27965091997194,
+      "first_wall_point_mm": [
+        131.1779525108239,
+        -123.25723011275252,
+        -100.0
+      ],
+      "outgoing_modes": [
+        {
+          "mode": "T",
+          "energy_fraction": 1.0,
+          "incidence_deg": 51.783076703838375,
+          "converted_p_evanescent": true
+        }
+      ],
+      "energy_error": 2.220446049250313e-16
+    }
+  ]
+}

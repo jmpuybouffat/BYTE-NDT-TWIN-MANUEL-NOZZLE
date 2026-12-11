@@ -109,6 +109,9 @@ with st.expander('Recherche acoustique — signal RF calculé / Acoustic researc
     from acoustic_workbench import render as render_acoustic_research
     render_acoustic_research()
 st.subheader('Manuels et dossier de partage / Guides and sharing package')
+with st.expander('Support mathématique de la propagation — FR/EN / Propagation mathematics — FR/EN'):
+    st.markdown((ROOT / 'SUPPORT_MATHEMATIQUE_PROPAGATION_FR_EN.md').read_text(encoding='utf-8'))
+    st.download_button('Télécharger le support mathématique / Download mathematical notes', (ROOT / 'SUPPORT_MATHEMATIQUE_PROPAGATION_FR_EN.md').read_text(encoding='utf-8'), file_name='SUPPORT_MATHEMATIQUE_PROPAGATION_FR_EN.md', mime='text/markdown', on_click='ignore')
 st.download_button('Consignes d’essais RV pour Fabien — FR/EN / VR test instructions — FR/EN', (ROOT / 'ESSAIS_RV_FABIEN_FR_EN.md').read_text(encoding='utf-8'), file_name='ESSAIS_RV_FABIEN_FR_EN.md', mime='text/markdown', on_click='ignore')
 st.download_button('Fiches pédagogiques — PowerPoint FR/EN / Teaching slides — PowerPoint FR/EN', (ROOT / 'assets' / 'FICHES_ACOUSTIQUE_FR_EN.pptx').read_bytes(), file_name='BYTE_NDT_FICHES_ACOUSTIQUE_FR_EN.pptx', mime='application/vnd.openxmlformats-officedocument.presentationml.presentation', on_click='ignore')
 for filename, label in [

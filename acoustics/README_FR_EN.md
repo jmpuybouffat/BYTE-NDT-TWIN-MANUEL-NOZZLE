@@ -126,3 +126,35 @@ Fourier synthesis. Its declared Gaussian excitation is not a measured probe
 waveform. Relative amplitudes are uncalibrated. No wall reflections, wedge,
 elastic flaw scattering or automatic operator-dossier connection are included.
 The elastic ray module and this scalar response remain separate models.
+
+## Tube élastique en 3D / Three-dimensional elastic pipe rays
+
+`cylindrical_elastic_3d.py` calcule les intersections exactes des rayons avec les
+parois cylindriques et leur applique les coefficients élastiques locaux plans.
+Une polarisation T est décomposée en SV/SH dans chaque plan d'incidence ; les
+composantes réfléchies sont recombinées dans le repère global. Phases complexes
+et fractions d'énergie sont conservées. Les modes évanescents ne sont pas
+transformés en rayons propagatifs. Les limites axiales sont des sorties du
+domaine, sans réflexion d'extrémité modélisée.
+
+Tests : accord avec les trajets méridiens, invariance par rotation du cylindre,
+longitudinalité/transversalité des polarisations, bilan d'énergie avec skew,
+réflexion normale et passage critique. `benchmark_cylinder_3d.py` reproduit les
+huit cas déclarés dans `CYLINDER_3D_BENCHMARK.json`.
+
+Ce module **n'alimente pas encore le signal de palpage**. L'hypothèse locale
+plane est une approximation de haute fréquence. Divergence du faisceau,
+caustiques, jonction du piquage, diffusion par indication et intégration à la
+réception restent à traiter. Les fractions d'énergie aux interfaces ne sont
+pas des amplitudes RF reçues.
+
+The 3D module combines exact cylinder intersections with local planar elastic
+reflection, local SV/SH decomposition, global polarization recombination and
+complex phases. Tests cover meridional agreement, rotational covariance,
+polarization, skew energy conservation and critical-angle behavior. Axial
+boundaries are domain exits, not modeled end reflections. This high-frequency
+ray module is not yet connected to operator RF and excludes beam spreading,
+caustics, the branch junction, elastic flaw scattering and receiver integration.
+Interface energy fractions are not received RF amplitudes.
+
+Math support: [Propagation and differential calculus](../SUPPORT_MATHEMATIQUE_PROPAGATION_FR_EN.md).

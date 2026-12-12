@@ -613,3 +613,59 @@ near a weak L backscatter lobe. It is not a calibrated nozzle/probe simulation:
 full-band RF preparation, wedge/contact, compatible calibration, wall/junction
 coupling and live operator integration remain pending. Existing recorded operator
 RF and the public preparation package are unchanged.
+
+
+## RF large bande du port 3D / Broadband 3D force-port RF
+
+`crack_broadband_3d.py` raccorde les opérateurs fréquentiels de fissure finie à la
+synthèse du RF reçu. `PreparedBand` exige une géométrie et un matériau identiques
+sur toute la bande ; chaque fréquence peut avoir son propre ordre de convergence.
+Les facteurs sont réutilisés pour les poses et rotations. Toutes les coordonnées,
+polarisations et données d’excitation sont copiées au début d’une évaluation :
+un mouvement concurrent ne peut pas mélanger plusieurs poses dans un même RF.
+La longueur ou la largeur de la fissure demande une nouvelle préparation.
+
+La densité d’excitation reçoit une quadrature trapézoïdale, normalisée pour un
+maximum analytique déclaré de 1 N à t=0. Le signal est la somme cohérente
+H(f) exp(−i 2πft), en mètres ; l’enveloppe est le module du signal analytique.
+Aucun gain d’affichage ou étalonnage scalaire n’est injecté. Les tests contrôlent
+le temps de vol et la phase d’un retard connu, le niveau physique, un RF issu de
+la fissure 3D, mouvement/rotation/restauration, sérialisation JSON, pose immuable
+pendant un mouvement concurrent et raffinement de fréquence. Sur le cas réduit
+1 × 0,75 mm, bande 0,5–1,5 MHz, passer de 17 à 33 fréquences change le RF d’environ
+0,1 % en norme relative ; ce n’est pas une borne pour le nozzle à 4 MHz.
+
+Commande du cas 4 MHz :
+`OPENBLAS_NUM_THREADS=1 python -m acoustics.benchmark_crack_broadband_3d --jobs 2`.
+La référence utilise une fissure 6 × 3 mm, 33 fréquences de 3 à 5 MHz, une densité
+d’excitation gaussienne de largeur FWHM 1 MHz centrée à 4 MHz et une force interne
+à 8 mm du plan. Cette excitation est **déclarée, pas mesurée sur une sonde MWB**.
+Elle compare trois positions et trois rotations isolées de la fissure avec le
+même niveau et la même horloge. Les transferts complexes par fréquence, contrôles
+numériques et RF sont conservés dans `FINITE_CRACK_3D_BROADBAND_BENCHMARK.json`.
+Le raffinement de fréquence sur ce cas 4 MHz reste à vérifier. Le traceur
+`plot_crack_broadband_3d.py` ne calcule aucun écho : il lit cet artefact et affiche
+RF et enveloppe à échelle commune dans `FINITE_CRACK_3D_BROADBAND_RF.png`.
+
+Ces nouveaux RF restent des références mécaniques hors application. Leur calcul
+n’est pas le test complet de livraison : le palpage, le sabot, les parois, les
+références d’étalonnage compatibles et la reprise des captures opérateur doivent
+être vérifiés ensemble dans l’interface avant d’annoncer l’application terminée.
+
+The full finite-crack frequency responses now feed coherent received RF synthesis.
+A frozen pose snapshot prevents mixed-position spectra during concurrent motion.
+The 4 MHz offline benchmark documents a declared internal-force pulse and finite
+6 × 3 mm crack, three source poses and three separate flaw rotations. It is not
+a measured probe waveform, calibrated nozzle A-scan or completed live operator
+integration. Frequency refinement of this application-scale example is pending.
+
+
+La référence large bande 4 MHz conserve six RF réellement calculés, et non des
+courbes dessinées selon la pose. Le résultat de référence atteint environ 51,8 pm
+pour la force analytique déclarée de 1 N, près de 5,03 µs ; ce niveau mécanique
+ne représente pas une tension de sonde. Les contrôles par fréquence sont conservés.
+La préparation complète de cette exécution a pris environ 334 s sur deux processus.
+Ce temps hors ligne n’est pas une cadence interactive. Chaque fréquence terminée
+est sauvegardée atomiquement dans un cache temporaire identifié par l’empreinte
+des sources pertinentes ; une reprise ne doit pas refaire les fréquences déjà
+terminées. La taille des lots s’adapte à la base sans changer sa quadrature.

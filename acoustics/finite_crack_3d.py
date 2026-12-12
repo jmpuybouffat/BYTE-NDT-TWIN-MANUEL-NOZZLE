@@ -205,7 +205,8 @@ def prepare(solid,length_mm,width_mm,frequency_hz,orders=(8,8),tail=80.,quadratu
     mu=solid.density*solid.shear**2;xi=solid.shear/solid.longitudinal
     q,weights=_quadrature(solid,a,b,frequency_hz,tail,quadrature_scale)
     count=math.prod(orders)
-    if count*min(len(q),8192)>12_000_000 or count*count*len(q)>220_000_000_000:
+    chunk_size=min(8192,max(1,12_000_000//count))
+    if count*count*len(q)>220_000_000_000:
         raise ValueError('Requested spectral basis exceeds research resource budget')
     ix,iy=np.indices(orders);ix=ix.ravel();iy=iy.ravel();degree=ix+iy
     phase=(1j)**degree[:,None]*(-1j)**degree[None,:]
@@ -220,8 +221,8 @@ def prepare(solid,length_mm,width_mm,frequency_hz,orders=(8,8),tail=80.,quadratu
     groups=[np.flatnonzero((ix%2==px)&(iy%2==py)) for px in (0,1) for py in (0,1)]
     # Reflection parity splits matrix assembly into four smaller blocks.
     # Chunking bounds transient transform storage without changing quadrature.
-    for start in range(0,len(q),8192):
-        part=q[start:start+8192];qw=weights[start:start+8192]
+    for start in range(0,len(q),chunk_size):
+        part=q[start:start+chunk_size];qw=weights[start:start+chunk_size]
         values=(_transforms(orders,part,a,b)/((-1j)**degree[:,None])).real
         t=symbol(solid,frequency_hz,part);qx,qy=part.T
         corrections=(t[:,0,0]+mu*((1-xi*xi)*qx+.5*qy),t[:,1,1]+mu*(.5*qx+(1-xi*xi)*qy),t[:,2,2]+mu*(1-xi*xi)*(qx+qy),t[:,0,1])

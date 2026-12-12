@@ -33,6 +33,9 @@
    }else html+=section(T('Réponses archivées du modèle précédent','Archived responses from the previous model'),{events:sample.echo_events,correction:sample.calibration_analysis});
    html+='</article>';
   }
+  if(BYTE_NDT.examinationLog)html+=section(T('Profil appliqué au modèle courant','Profile applied to current model'),BYTE_NDT.examinationLog.appliedState());
+  if(C.elastic_3d_comparison)html+=section(T('Comparaisons RF 3D conservées','Saved 3D RF comparisons'),{reference_id:C.elastic_3d_comparison.reference?.id,reference_context:C.elastic_3d_comparison.reference?.context,history:C.elastic_3d_comparison.history.map(entry=>({id:entry.id,kind:entry.kind,parameter:entry.parameter,before:entry.before,after:entry.after,model:entry.rf.model,pose:entry.rf.pose}))});
+  if(C.acoustic_journal)html+=section(T('Journal des opérations','Operation journal'),{schema:C.acoustic_journal.schema,events:C.acoustic_journal.events});
   journalDownload(html,'BYTE_NDT_RAPPORT_MANUEL_'+C.language+'.html','text/html');
  }
  for(const id of ['reportExport','exportDetailedManualReport']){

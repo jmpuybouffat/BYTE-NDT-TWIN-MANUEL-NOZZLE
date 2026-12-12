@@ -56,15 +56,31 @@ junction and repeated crack–wall interaction. The full-size reflected check is
 at 4 MHz only, not over the entire band.
 
 
-La comparaison automatique des variantes (longueur et rotations) reste raccordée
-au moteur scalaire ; ses commandes sont désactivées en mode RF 3D. Ne pas
-présenter ces courbes scalaires comme des variantes du nouveau calcul 3D.
+La comparaison des variantes utilise maintenant le moteur RF 3D quand ce mode
+est actif : référence figée, modification d'un seul paramètre, retour à la
+référence. La pose, le matériau, la sonde, la porte et la configuration doivent
+rester compatibles. Le contrôle navigateur du trajet direct vérifie la longueur
+et les trois rotations, le retour exact au RF de référence et la conservation
+des points précédents. Cela ne constitue pas un étalonnage instrument.
 Le B-scan 3D de relecture utilise les enveloppes effectivement sauvegardées,
 à échelle mécanique fixe et par ordre des points, sans preuve de couverture.
 
-Automatic length/rotation variant comparison remains scalar and its controls
-are disabled in 3D RF mode. The 3D review B-scan uses the actual saved envelopes
+Variant comparison now uses the 3D RF engine when active: freeze a reference,
+change one parameter and restore the reference. Pose, material, probe, gate and
+configuration must remain compatible. The direct-path browser check covers
+length, three rotations, exact RF restoration and unchanged previous records.
+This does not constitute instrument calibration. The 3D review B-scan uses the actual saved envelopes
 at a fixed mechanical scale, in record order, without a coverage claim.
+
+Le journal conserve les événements et les versions complètes des profils.
+L'affichage distingue le profil enregistré du profil effectivement appliqué.
+Les profils d'étalonnage scalaires ne sont pas appliqués au RF mécanique 3D.
+Le calcul des références d'étalonnage par le moteur élastique reste à raccorder.
+
+The journal preserves events and complete profile versions. The display
+distinguishes a saved profile from an applied profile. Scalar calibration
+profiles are not applied to mechanical 3D RF. Elastic calibration-reference
+calculation remains to be connected.
 
 
 Le rapport d’examen HTML exporte désormais les RF 3D enregistrés, le modèle et

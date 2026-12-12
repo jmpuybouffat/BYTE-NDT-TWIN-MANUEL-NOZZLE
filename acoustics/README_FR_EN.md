@@ -1,11 +1,22 @@
 # Interface élastique plane / Plane elastic interface
 
+> État actuel (12 décembre 2026) : le RF 3D direct avec sabot est raccordé au
+> poste opérateur dans le mode optionnel de validation. Les nouvelles réponses
+> sur indication avec une réflexion intérieure par trajet sont calculées et
+> vérifiées dans `wedge_wall_crack_port.py`, mais ne sont pas encore activées dans
+> ce poste. Elles ne comprennent pas l’écho de fond sans indication.
+>
+> Current status: optional direct wedge-coupled 3D RF is connected to the operator.
+> The one-inner-wall-reflection-per-crack-leg extension is a checked research
+> calculation, not yet enabled in that operator and not a bare backwall echo.
+
 ## Français
 
 Cette brique résout les conditions aux limites des ondes longitudinales P (L),
 transversales SV et SH dans des solides isotropes, homogènes, sans pertes.
 Elle traite une surface libre ou une interface parfaitement soudée entre deux
-solides. Elle n'est pas encore raccordée au calcul du nozzle dans Streamlit.
+solides. Elle intervient dans le mode 3D direct optionnel avec sabot ; les
+sections ci-dessous distinguent les briques de recherche de leur raccordement.
 
 Les entrées sont la masse volumique (kg/m³), les vitesses L/T (m/s), l'angle
 par rapport à la normale (degrés) et la fréquence (Hz). Les valeurs acier
@@ -51,7 +62,7 @@ Exécution (Python + NumPy ; dépendance de recherche séparée de Streamlit) :
 
 This research module solves lossless isotropic P, SV and SH plane-wave boundary
 conditions at a free surface or a perfectly welded solid/solid interface.
-It is not yet connected to the Streamlit nozzle solver. Inputs use SI units,
+It is used by the optional wedge-coupled 3D operator mode. Inputs use SI units,
 angles from the normal in degrees, and frequency in Hz. Test materials are
 declared examples, not certified specimen properties.
 
@@ -805,3 +816,55 @@ and their coherent cross terms are retained. The field traction is radiative,
 the contact is locally bonded, and the crack operator still excludes interface
 self-interaction and wall returns. The new 4 MHz result is an absolute gated
 research RF, not a calibrated instrument trace or completed live operator.
+
+
+## Une réflexion intérieure par trajet / One inner reflection per crack leg
+
+`reflected_green.py` transporte les champs P et transversaux SV/SH réfléchis
+avec leur amplitude, phase et polarisation globale. `wedge_reflected_paths.py`
+calcule conjointement les deux points stationnaires (entrée et réflexion) avec
+un gradient et une Hessienne analytiques à quatre coordonnées. L’étalement
+provient de cette Hessienne couplée, pas de gains ajoutés à un écho.
+
+`reverse_reflected_transmitted_green` recalcule indépendamment les coefficients
+de réflexion puis de transmission acier→sabot dans le sens inverse. La
+réciprocité vérifiée porte sur la transposée complexe du tenseur, **sans conjugaison**,
+et sur les temps de vol. Les bases SV voyageuses, la composante SH et la phase
+SV supercritique sont conservées. Les contrôles incluent la solution miroir
+plane et le cas homogène, séparément des contrôles de réciprocité.
+
+`wedge_wall_crack_port.py` projette ces tractions sur la fissure finie et calcule
+les contributions DD, DR, RD et RR. D signifie un trajet direct entre sabot et
+indication ; R signifie une réflexion sur la paroi intérieure sur ce trajet.
+DR et RD s’ajoutent avec leurs phases, avant synthèse du RF total. Les labels de
+ces familles ne sont pas les labels des modes P/P, P/T, T/P et T/T.
+
+Référence reproductible :
+`python -m acoustics.benchmark_wedge_wall_crack_port`.
+`WEDGE_WALL_CRACK_BENCHMARK.json` conserve les RF, les quatre familles et les
+contrôles numériques. Ce cas utilise une **fissure 1 × 0,75 mm**, un tube R=200 mm
+et une paroi de 20 mm, un sabot d’exemple et 129 fréquences entre 3 et 5 MHz.
+À 4 MHz, l’affinement simultané de la base et de la queue d’intégration modifie
+le transfert d’environ 7,76e−5 en relatif ; l’affinement de projection de surface
+le modifie de 1,70e−12. Le maximum d’écart de réciprocité indépendant des quatre
+branches centrales est 1,22e−13. Ces valeurs concernent ces contrôles sur ce cas,
+pas l’erreur totale ni une validation expérimentale.
+
+**Périmètre :** une réflexion par branche aller ou retour sur le cylindre
+principal idéal. Pas d’écho de fond en l’absence d’indication, pas de série de
+rebonds, ni interaction répétée fissure–paroi, jonction du piquage, onde de
+surface, champ uniforme près d’une caustique, couplant ou étalonnage instrument.
+La recherche par graines n’est pas une preuve d’exhaustivité des trajets.
+Cette extension n’est pas encore sélectionnable au poste opérateur : son coût
+sur le cas 6 × 3 mm et son raccordement interactif restent à vérifier.
+
+The reflected extension solves entry and inner-wall reflection together and
+uses their coupled four-coordinate Fermat Hessian for spreading and phase.
+SV and SH polarizations are transported globally. Reverse transport independently
+recalculates steel-to-wedge coefficients: reciprocity compares the transpose,
+not the complex conjugate, of the forward Green dyad. Plane image limits,
+analytic derivatives, supercritical phase and finite-crack coherent DD/DR/RD/RR
+composition are also checked. The stored benchmark is a 1 × 0.75 mm crack at
+4 MHz centre frequency. This remains a one-bounce-per-crack-leg ray background
+approximation, excludes the bare wall echo and crack–wall self-interaction,
+and is not yet enabled in the live operator.

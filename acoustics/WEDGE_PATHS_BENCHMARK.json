@@ -1,0 +1,383 @@
+{
+  "model": "WEDGE_POINT_TO_CYLINDRICAL_STEEL_SINGLE_TRANSMISSION_RAY",
+  "reused_root_reference": {
+    "file": "LSB941_US_DEMO_PART1_ACTIVE_SCAN_B006.py",
+    "function": "rexolite_incident_angle_deg",
+    "working_wedge_longitudinal_m_s": 2362.2,
+    "root_steel_shear_m_s": 3230,
+    "nominal_shear_45_incidence_deg": 31.139886849455596
+  },
+  "wedge_example": {
+    "density_kg_m3": 1050,
+    "longitudinal_m_s": 2362.2,
+    "shear_m_s": 1100,
+    "status": "DECLARED_EXAMPLE_NOT_CERTIFIED_REXOLITE_ELASTIC_DATA"
+  },
+  "steel_example": {
+    "density_kg_m3": 7850,
+    "longitudinal_m_s": 5920,
+    "shear_m_s": 3240
+  },
+  "pipe_example": {
+    "outer_radius_mm": 200,
+    "thickness_mm": 20
+  },
+  "frequency_hz": 4000000.0,
+  "cases": [
+    {
+      "path": {
+        "source_mm": [
+          208.0,
+          0.0,
+          -10.0
+        ],
+        "target_mm": [
+          190.0,
+          0.0,
+          5.0
+        ],
+        "entry_mm": [
+          200.0,
+          0.0,
+          -7.3870743891291974
+        ],
+        "inward_normal": [
+          -1.0,
+          -0.0,
+          -0.0
+        ],
+        "directions": [
+          [
+            -0.9505815872265094,
+            0.0,
+            0.3104748718107955
+          ],
+          [
+            -0.6281491154616022,
+            0.0,
+            0.7780929820688571
+          ]
+        ],
+        "modes": [
+          "P",
+          "P"
+        ],
+        "velocities_m_s": [
+          2362.2,
+          5920.0
+        ],
+        "lengths_mm": [
+          8.415900441898334,
+          15.919786805162325
+        ],
+        "time_us": 6.251891489094611,
+        "incidence_deg": 18.087850793063158,
+        "refracted_deg": 51.086300739116915,
+        "snell_residual_us_per_mm": 8.031511566919391e-11,
+        "transmission": {
+          "interface": {
+            "channels": {
+              "R_P": {
+                "real": 0.8181698544100018,
+                "imag": 0.0,
+                "magnitude": 0.8181698544100018,
+                "phase_deg": 0.0,
+                "energy_fraction": 0.6694019106652835,
+                "evanescent": false
+              },
+              "R_SV": {
+                "real": 0.5318785316750665,
+                "imag": 0.0,
+                "magnitude": 0.5318785316750665,
+                "phase_deg": 0.0,
+                "energy_fraction": 0.13712746377117227,
+                "evanescent": false
+              },
+              "T_P": {
+                "real": 0.11457393656393221,
+                "imag": 0.0,
+                "magnitude": 0.11457393656393221,
+                "phase_deg": 0.0,
+                "energy_fraction": 0.1625288357453481,
+                "evanescent": false
+              },
+              "T_SV": {
+                "real": -0.05630384529415753,
+                "imag": -0.0,
+                "magnitude": 0.05630384529415753,
+                "phase_deg": -180.0,
+                "energy_fraction": 0.030941789818196043,
+                "evanescent": false
+              }
+            },
+            "energy_sum": 1.0,
+            "boundary_residual": 1.8398107185454468e-16,
+            "frequency_hz": 4000000.0,
+            "angle_deg": 18.087850793063158,
+            "incident_mode": "P"
+          },
+          "selected_channel": "T_P",
+          "contact": "PERFECTLY_BONDED_LOCAL_PLANE_SOLID_INTERFACE_NO_COUPLANT_FILM",
+          "scope": "LOCAL_DISPLACEMENT_COEFFICIENT_NOT_TRANSDUCER_GAIN"
+        },
+        "scope": "GEOMETRIC_REFRACTION_AND_LOCAL_INTERFACE_ONLY_NO_RF_NO_APERTURE_NO_JUNCTION",
+        "contact_geometry": "CYLINDER_OUTER_WALL",
+        "stationarity_residual_us_per_mm": 8.031511566919391e-11,
+        "iterations": 5,
+        "travel_time_hessian_s_per_m2": [
+          [
+            0.062393873580768186,
+            0.0
+          ],
+          [
+            0.0,
+            0.04963954309237276
+          ]
+        ]
+      },
+      "green_real_m_N": [
+        [
+          1.3207874237454844e-11,
+          -0.0,
+          -4.313899107525804e-12
+        ],
+        [
+          -0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -1.6360692070161622e-11,
+          0.0,
+          5.343658915212019e-12
+        ]
+      ],
+      "green_imag_m_N": [
+        [
+          6.283533744146836e-13,
+          0.0,
+          -2.0523007808565214e-13
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -7.783459991535036e-13,
+          0.0,
+          2.542200244133767e-13
+        ]
+      ],
+      "minimum_leg_wavelengths": 10.75661270619076
+    },
+    {
+      "path": {
+        "source_mm": [
+          208.0,
+          0.0,
+          -10.0
+        ],
+        "target_mm": [
+          190.0,
+          0.0,
+          5.0
+        ],
+        "entry_mm": [
+          200.0,
+          0.0,
+          -5.14093738459068
+        ],
+        "inward_normal": [
+          -1.0,
+          -0.0,
+          -0.0
+        ],
+        "directions": [
+          [
+            -0.8546965158440311,
+            0.0,
+            0.5191279859572914
+          ],
+          [
+            -0.7021415699654284,
+            0.0,
+            0.7120373696137606
+          ]
+        ],
+        "modes": [
+          "P",
+          "T"
+        ],
+        "velocities_m_s": [
+          2362.2,
+          3240.0
+        ],
+        "lengths_mm": [
+          9.36004751593006,
+          14.242142080396084
+        ],
+        "time_us": 8.358150904252918,
+        "incidence_deg": 31.27377667950102,
+        "refracted_deg": 45.400924016630945,
+        "snell_residual_us_per_mm": 1.1102230246251565e-16,
+        "transmission": {
+          "interface": {
+            "channels": {
+              "R_P": {
+                "real": 0.5664358566492309,
+                "imag": -0.012590479068024314,
+                "magnitude": 0.5665757670966085,
+                "phase_deg": -1.2733349003002004,
+                "energy_fraction": 0.32100809986111034,
+                "evanescent": false
+              },
+              "R_SV": {
+                "real": 0.9481104620016173,
+                "imag": 0.04220644781467933,
+                "magnitude": 0.949049436222399,
+                "phase_deg": 2.54891797808438,
+                "energy_fraction": 0.47617440265986255,
+                "evanescent": false
+              },
+              "T_P": {
+                "real": 0.0016409408401206259,
+                "imag": -0.03711520779419809,
+                "magnitude": 0.037151464795446204,
+                "phase_deg": -87.46848254421174,
+                "energy_fraction": 0.0,
+                "evanescent": true
+              },
+              "T_SV": {
+                "real": -0.15516021690378434,
+                "imag": 0.0011342734625136265,
+                "magnitude": 0.15516436280898127,
+                "phase_deg": 179.58115600857448,
+                "energy_fraction": 0.2028174974790266,
+                "evanescent": false
+              }
+            },
+            "energy_sum": 0.9999999999999996,
+            "boundary_residual": 1.7597325002269423e-16,
+            "frequency_hz": 4000000.0,
+            "angle_deg": 31.27377667950102,
+            "incident_mode": "P"
+          },
+          "selected_channel": "T_SV",
+          "contact": "PERFECTLY_BONDED_LOCAL_PLANE_SOLID_INTERFACE_NO_COUPLANT_FILM",
+          "scope": "LOCAL_DISPLACEMENT_COEFFICIENT_NOT_TRANSDUCER_GAIN"
+        },
+        "scope": "GEOMETRIC_REFRACTION_AND_LOCAL_INTERFACE_ONLY_NO_RF_NO_APERTURE_NO_JUNCTION",
+        "contact_geometry": "CYLINDER_OUTER_WALL",
+        "stationarity_residual_us_per_mm": 1.1102230246251565e-16,
+        "iterations": 5,
+        "travel_time_hessian_s_per_m2": [
+          [
+            0.06762437663360972,
+            0.0
+          ],
+          [
+            0.0,
+            0.04372305265947575
+          ]
+        ]
+      },
+      "green_real_m_N": [
+        [
+          -3.4840694830229664e-11,
+          0.0,
+          2.1161639718056714e-11
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -3.435648353688749e-11,
+          0.0,
+          2.086753809387697e-11
+        ]
+      ],
+      "green_imag_m_N": [
+        [
+          1.6011332585263934e-11,
+          -0.0,
+          -9.72500844849263e-12
+        ],
+        [
+          0.0,
+          -0.0,
+          -0.0
+        ],
+        [
+          1.57888092372934e-11,
+          -0.0,
+          -9.589851588345212e-12
+        ]
+      ],
+      "minimum_leg_wavelengths": 15.849712159732553
+    }
+  ],
+  "curvature_comparisons_declared_example": [
+    {
+      "radius_mm": 200,
+      "wall_mm": 20,
+      "source_height_mm": 8,
+      "target_depth_mm": 10,
+      "nominal_central_steel_shear_deg": 45,
+      "source_lateral_mm": 0,
+      "target_axial_mm": 14.81317789060958,
+      "incidence_difference_steel_deg": 0.0,
+      "one_way_time_difference_ns": 0.0,
+      "round_trip_phase_difference_deg_at_5MHz": 0.0
+    },
+    {
+      "radius_mm": 200,
+      "wall_mm": 20,
+      "source_height_mm": 8,
+      "target_depth_mm": 10,
+      "nominal_central_steel_shear_deg": 45,
+      "source_lateral_mm": 4,
+      "target_axial_mm": 14.81317789060958,
+      "incidence_difference_steel_deg": -0.21023459417975232,
+      "one_way_time_difference_ns": 2.6515674318954296,
+      "round_trip_phase_difference_deg_at_5MHz": 9.545642754823547
+    },
+    {
+      "radius_mm": 80,
+      "wall_mm": 12,
+      "source_height_mm": 8,
+      "target_depth_mm": 10,
+      "nominal_central_steel_shear_deg": 45,
+      "source_lateral_mm": 0,
+      "target_axial_mm": 14.81317789060958,
+      "incidence_difference_steel_deg": 0.0,
+      "one_way_time_difference_ns": 0.0,
+      "round_trip_phase_difference_deg_at_5MHz": 0.0
+    },
+    {
+      "radius_mm": 80,
+      "wall_mm": 12,
+      "source_height_mm": 8,
+      "target_depth_mm": 10,
+      "nominal_central_steel_shear_deg": 45,
+      "source_lateral_mm": 4,
+      "target_axial_mm": 14.81317789060958,
+      "incidence_difference_steel_deg": -0.49257881351926613,
+      "one_way_time_difference_ns": 6.497343454471505,
+      "round_trip_phase_difference_deg_at_5MHz": 23.390436436097417
+    }
+  ],
+  "contact": "PERFECTLY_BONDED_LOCAL_INTERFACE_NO_COUPLANT_FILM",
+  "operator_connected": false,
+  "rf_connected": false,
+  "omissions": [
+    "finite commercial wedge boundaries",
+    "couplant film",
+    "attenuation",
+    "aperture",
+    "nozzle junction",
+    "received crack RF"
+  ]
+}

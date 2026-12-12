@@ -669,3 +669,53 @@ Ce temps hors ligne n’est pas une cadence interactive. Chaque fréquence termi
 est sauvegardée atomiquement dans un cache temporaire identifié par l’empreinte
 des sources pertinentes ; une reprise ne doit pas refaire les fréquences déjà
 terminées. La taille des lots s’adapte à la base sans changer sa quadrature.
+
+
+## Sabot et contact courbe / Wedge and curved contact
+
+`wedge_paths.py` réutilise la relation de Snell présente dans
+`LSB941_US_DEMO_PART1_ACTIVE_SCAN_B006.py`, fonction
+`rexolite_incident_angle_deg`. Le code racines déclare cL=2362,2 m/s pour son
+hypothèse Rexolite et cT acier=3230 m/s ; ces valeurs ne sont pas remplacées
+silencieusement par les 3240 m/s des exemples nozzle. La nouvelle fonction exige
+les vitesses et rejette un rayon propagatif impossible au lieu de saturer son angle.
+Les commentaires du code racines laissent la forme exacte du sabot et la référence
+du transducteur à définir : leur présence dans la scène ne fournit pas ces données.
+
+Le point d’entrée est résolu entre une source dans le sabot et la cible dans
+l’acier. Le cas plan résout la lenteur tangentielle ; le cas cylindrique utilise
+le gradient et le Hessien analytiques du temps de Fermat déjà employés pour les
+réflexions. Le contrôle porte sur visibilité, sens de propagation, minimum de temps
+et résidu de Snell. Les canaux de transmission P/SV et les fractions d’énergie
+proviennent du solveur élastique d’interface existant, si le matériau complet du
+sabot est fourni explicitement. Aucun cT ni masse volumique de Rexolite n’est déduit
+de son seul nom.
+
+Le Green transmis haute fréquence conserve phase complexe, polarisations et
+étalement géométrique via le Hessien bidimensionnel du temps. En matériaux
+identiques, sur contact plan et courbe, il retrouve le Green radiatif longitudinal
+direct. Il rejette les Hessiennes non positives ; caustiques, film de couplant,
+réverbérations du sabot et jonction du nozzle restent exclus de cette brique.
+Ce Green de rayon n’est pas le Green exact de deux solides et ne remplace pas
+encore le champ incident du calcul RF de fissure finie.
+
+Commande : `python -m acoustics.benchmark_wedge_paths` ; résultats dans
+`WEDGE_PATHS_BENCHMARK.json`. Les données élastiques de sabot complètes de ce
+benchmark sont un exemple déclaré (ρ=1050 kg/m³, cL=2362,2 m/s, cT=1100 m/s),
+**pas des caractéristiques certifiées de Rexolite ou d’une sonde MWB**.
+
+La comparaison plan/cylindre utilise un exemple centré sur une réfraction T de
+45°, hauteur source 8 mm, cible à 10 mm de profondeur, décalage source latéral
+4 mm. Les écarts d’angle réfracté sont d’environ 0,21° pour R=200 mm et 0,49°
+pour R=80 mm. Les écarts de temps aller sont d’environ 2,65 et 6,50 ns. Ils sont
+faibles géométriquement mais conservés dans le calcul : en aller-retour à 5 MHz,
+cela représente environ 9,5° et 23,4° de phase. Ce sont les résultats de cet exemple,
+pas une borne pour toutes les empreintes de sabot ou toutes les orientations.
+
+The blade-root Snell relation is reused with explicit velocities. Two-point
+refraction now handles planar or cylindrical contact and local elastic P/SV
+transmission. The stationary-phase Green spreading recovers direct longitudinal
+radiation when both materials are identical. These verified ray/interface pieces
+are not yet coupled to the finite-crack broadband RF or live operator. Actual
+wedge geometry/material data, coupling and received-field normalization must stay
+explicit through that integration.

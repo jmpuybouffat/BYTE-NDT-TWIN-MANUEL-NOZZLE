@@ -133,3 +133,24 @@ the current RF; `streamPose` queues the latest pose and reports pending status.
 current RF. 3D state events do not expose scalar events as physical RF. Use
 `setRFDisplayRangePm` for the mechanical display, not the legacy percent scale.
 No remote transport, headset or VR tracking accuracy has been tested.
+
+### Loi de gain élastique / Elastic gain law
+
+`acoustics/elastic_calibration.py` fournit une loi numérique séparée du RF brut :
+interpolation en dB selon un parcours modèle explicitement fourni, transfert
+signé et masque des échantillons hors domaine (aucune extrapolation). Les
+références exigent un contexte sonde/matériaux/spectre/normalisation/famille de
+trajet identique et une révision du solveur. La réponse corrigée reste en mètres,
+sans conversion artificielle en pourcentage de hauteur d'écran. Les tests de
+cette loi utilisent des références analytiques de test, pas des captures SDH
+nouvellement calculées. Ce module n'est pas encore branché au poste opérateur :
+les réponses élastiques des réflecteurs d'étalonnage restent à raccorder.
+
+The module provides a numerical gain law distinct from raw RF: dB interpolation
+against explicitly supplied model paths, signed transfer and unsupported-sample
+masking without extrapolation. References require matching probe/materials/
+spectrum/normalization/path-family context and a solver revision. Corrected
+outputs retain metre units, with no artificial screen-height percentage mapping.
+Tests use analytic fixtures, not newly computed SDH captures. This module is not
+yet connected to the operator desk; elastic calibration-reflector responses
+still need to be connected. Metadata alone does not validate reference physics.

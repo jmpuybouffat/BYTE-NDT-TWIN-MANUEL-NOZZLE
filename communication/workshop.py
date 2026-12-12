@@ -1,0 +1,40 @@
+"""Bilingual learner worksheet, instructor key and engineering review sheet."""
+from pathlib import Path
+from reportlab.platypus import SimpleDocTemplate,Paragraph,Spacer,PageBreak,Table,TableStyle
+from reportlab.lib.styles import getSampleStyleSheet,ParagraphStyle
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.colors import HexColor
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+import html
+BASE=Path('/workspace/exports/BYTE_NDT_TWIN_PACKAGE_FR_EN_2026-12-12')
+pdfmetrics.registerFont(TTFont('WorkSans','/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'));pdfmetrics.registerFont(TTFont('WorkBold','/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'))
+styles=getSampleStyleSheet();styles.add(ParagraphStyle('WT',fontName='WorkBold',fontSize=22,leading=27,spaceAfter=18,textColor=HexColor('#0b2936')));styles.add(ParagraphStyle('WH',fontName='WorkBold',fontSize=12,leading=17,spaceAfter=7,textColor=HexColor('#087f82')));styles.add(ParagraphStyle('WB',fontName='WorkSans',fontSize=10.5,leading=16,spaceAfter=12,textColor=HexColor('#18343f')))
+def p(text,style='WB'):return Paragraph(html.escape(text),styles[style])
+def build(lang):
+ fr=lang=='FR';story=[]
+ story+=[p('BYTE NDT · '+('Fiche d’exercice — apprenant' if fr else 'Learner worksheet'),'WT'),p('Cas synthétique · version de préparation · A-scan direct scalaire' if fr else 'Synthetic case · preparation edition · direct scalar A-scan'),p(('Nom / date : ' if fr else 'Name / date: ')+'____________________________________________')]
+ tasks=[
+ ('1 · Identifier le cas','Noter géométrie, sonde, fréquence, modèle et état du profil. Distinguer profil numérique et étalonnage mesuré sur appareil.','1 · Identify the case','Record geometry, probe, frequency, model and profile state. Distinguish a numerical profile from measured instrument calibration.'),
+ ('2 · Suivre le signal','À Az −50° et orientation 0°, déplacer Z entre −105 et −95 mm. Comparer temps de vol et amplitude. Enregistrer trois poses après stabilisation.','2 · Follow the signal','At Az −50°, heading 0°, move Z between −105 and −95 mm. Compare travel time and amplitude. Record three settled poses.'),
+ ('3 · Une variante contrôlée','Depuis le maximum des six captures fournies, figer la référence. Comparer longueur 6 → 8 mm sans changer pose, gain ni porte. Restaurer ensuite la référence.','3 · One controlled variant','From the maximum among the six supplied captures, freeze the reference. Compare length 6 → 8 mm at fixed pose, gain and gate. Restore the reference.'),
+ ('4 · Relire et expliquer','Afficher RF signé puis enveloppe du même point. Dire ce que chaque vue montre. Sauvegarder le JSON et le rouvrir ; vérifier les captures.','4 · Replay and explain','Display signed RF then envelope for the same point. Explain each view. Save and reopen the JSON; verify the captures.'),
+ ('5 · Interpréter avec prudence','Calculer λT à 4 MHz pour VT=3240 m/s. Expliquer pourquoi une fissure opaque peut être détectée. Citer une limite du signal actuel.','5 · Interpret carefully','Calculate λT at 4 MHz for VT=3240 m/s. Explain how an opaque crack can be detected. State one current signal limitation.')]
+ for title,body,et,eb in tasks:
+  story+=[p(title if fr else et,'WH'),p(body if fr else eb),p('__________________________________________________________________')]
+ story+=[PageBreak(),p('BYTE NDT · '+('Corrigé et critères formateur' if fr else 'Instructor key and assessment'),'WT')]
+ answers=[
+ ('Cas','Ø400 / épaisseur20 ; piquage Ø160 / épaisseur12 ; axes63°. MWB équivalente45° / 4MHz ; modèle direct scalaire large bande. V1/CAD/transfert sont ici des exercices numériques.','Case','OD400 / wall20; branch OD160 / wall12; axes63°. Equivalent MWB45° / 4MHz; direct scalar broadband model. V1/DAC/transfer are numerical exercises.'),
+ ('Comparaison','Le maximum parmi les six poses fournies est à Z −98 mm. Pour longueur6→8mm : variation du pic +1,035dB dans ce modèle. Cela ne démontre ni maximum global ni validité d’un modèle élastique complet.','Comparison','The maximum among the six supplied poses is at Z −98 mm. Length6→8mm gives +1.035dB peak change in this model. It proves neither a global maximum nor full elastic-model validity.'),
+ ('Lecture','Le RF conserve signe et phase ; l’enveloppe représente l’amplitude analytique du même signal. Garder une échelle commune, ne pas renormaliser chaque courbe.','Reading','RF retains sign and phase; the envelope represents the analytic amplitude of the same signal. Keep one common scale, not separate curve normalization.'),
+ ('Physique','λT=c/f=0,81mm. Réflexion et diffraction autour des bords peuvent produire des signaux sans transmission directe à travers l’ouverture. Born n’est pas appliqué à cette fissure opaque.','Physics','λT=c/f=0.81mm. Reflection and edge diffraction can produce signals without direct transmission through the opening. Born is not applied to this opaque crack.'),
+ ('Limites','L’A-scan opérateur ne contient pas encore la chaîne complète réfléchie/convertie du nozzle. Références de recherche séparées ; aucune qualification industrielle annoncée.','Limits','Operator A-scan does not yet include the full reflected/converted nozzle chain. Research references are separate; industrial qualification is not claimed.')]
+ for title,body,et,eb in answers:story+=[p(title if fr else et,'WH'),p(body if fr else eb)]
+ story+=[p('Évaluation proposée /20' if fr else 'Suggested assessment /20','WH'),p('Identification et traçabilité 4 · geste et capture 4 · variante à un paramètre 4 · lecture RF 4 · limites et sauvegarde 4.' if fr else 'Identification/traceability 4 · motion/capture 4 · single-parameter variant 4 · RF reading 4 · limits/archive 4.')]
+ story+=[PageBreak(),p('BYTE NDT · '+('Revue d’étude d’ingénierie' if fr else 'Engineering-study review'),'WT'),p('Compléter avant de conclure à partir d’un calcul. / Complete before drawing a conclusion from a calculation.')]
+ checks=[('Pièce et accès','Géométrie, matériaux, épaisseurs, zones accessibles et hypothèses.','Specimen/access','Geometry, materials, thicknesses, accessible zones and assumptions.'),('Moteur','Modèle et version ; modes et trajets inclus ; effets exclus.','Engine','Model/version; retained modes and paths; excluded effects.'),('Indication','Faces libres ou contact ; dimensions ; repère et angles ; rapport aux longueurs d’onde.','Indication','Free faces or contact; dimensions; axes/angles; wavelength ratios.'),('Profil','Sonde et moteur compatibles ; références ; porte ; retard ; gain ; transfert et justification.','Profile','Probe/engine compatibility; references; gate; delay; gain; transfer and justification.'),('Numérique','Maillage, bande, pas temporel, convergence complexe et domaines GTD.','Numerics','Mesh, bandwidth, time step, complex convergence and GTD domains.'),('Vérification','Référence analytique ; réciprocité ; énergie ; comparaison indépendante disponible ou absente.','Verification','Analytical reference; reciprocity; energy; independent comparison available or absent.'),('Traçabilité','JSON, RF, pose, réglages, observations, version et rapport.','Traceability','JSON, RF, pose, settings, observations, version and report.'),('Décision','Usage de formation / étude exploratoire / validation supplémentaire requise.','Decision','Training use / exploratory study / further validation required.')]
+ for title,body,et,eb in checks:story+=[p(('□ '+title) if fr else ('□ '+et),'WH'),p(body if fr else eb),p('Notes : __________________________________________________________')]
+ def footer(c,doc):c.setFont('WorkSans',8);c.setFillColor(HexColor('#58717b'));c.drawString(40,25,'BYTE NDT · '+('Préparation — pas une certification' if fr else 'Preparation — not certification'));c.drawRightString(A4[0]-40,25,str(doc.page))
+ SimpleDocTemplate(str(BASE/lang/f'BYTE_NDT_WORKSHOP_{lang}.pdf'),pagesize=A4,leftMargin=42,rightMargin=42,topMargin=36,bottomMargin=45).build(story,onFirstPage=footer,onLaterPages=footer)
+for lang in ('FR','EN'):build(lang)
+print('Built learner sheets, instructor keys and engineering review in FR/EN')

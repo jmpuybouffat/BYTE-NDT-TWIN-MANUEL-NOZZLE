@@ -696,8 +696,8 @@ Le Green transmis haute fréquence conserve phase complexe, polarisations et
 identiques, sur contact plan et courbe, il retrouve le Green radiatif longitudinal
 direct. Il rejette les Hessiennes non positives ; caustiques, film de couplant,
 réverbérations du sabot et jonction du nozzle restent exclus de cette brique.
-Ce Green de rayon n’est pas le Green exact de deux solides et ne remplace pas
-encore le champ incident du calcul RF de fissure finie.
+Ce Green de rayon n’est pas le Green exact de deux solides. Son raccordement
+au calcul RF de fissure finie est décrit ci-dessous ; le palpage opérateur reste séparé.
 
 Commande : `python -m acoustics.benchmark_wedge_paths` ; résultats dans
 `WEDGE_PATHS_BENCHMARK.json`. Les données élastiques de sabot complètes de ce
@@ -716,6 +716,92 @@ The blade-root Snell relation is reused with explicit velocities. Two-point
 refraction now handles planar or cylindrical contact and local elastic P/SV
 transmission. The stationary-phase Green spreading recovers direct longitudinal
 radiation when both materials are identical. These verified ray/interface pieces
-are not yet coupled to the finite-crack broadband RF or live operator. Actual
+feed the finite-crack research port described below; live operator coupling remains pending. Actual
 wedge geometry/material data, coupling and received-field normalization must stay
 explicit through that integration.
+
+
+## Sabot → fissure finie → réception / Wedge-coupled finite-crack RF
+
+`wedge_crack_port.py` raccorde le champ transmis précédent à l’équation intégrale
+3D de fissure. Il calcule la géométrie des rayons sur tous les points de quadrature
+avant la série fréquentielle. La normale locale de la pièce au point d’entrée
+commande Snell et la transmission ; elle n’est pas remplacée par la normale du
+plan PA. La normale du plan de fissure sert séparément à calculer sa traction.
+Les sources dans le sabot représentent leurs composantes longitudinales de forces
+mécaniques internes, avec poids cohérents et retards d’émission explicites.
+
+La traction incidente utilise le terme radiatif dominant iω t/ω, avec phases,
+polarisations et étalement géométrique des trajets. Les dérivées des amplitudes et
+polarisations du champ transmis sont négligées : c’est une approximation haute
+fréquence, contrairement au Green homogène exact du port sans sabot. Le diagnostic
+`minimum_leg_wavelengths` permet d’inspecter ce domaine sans constituer une borne
+globale d’erreur.
+
+La charge est −∫φ t_inc dS, puis le saut est résolu par la matrice de fissure finie.
+La réception utilise le produit réciproque bilinéaire avec la traction du champ
+récepteur, sans conjugaison. Entrée et sortie du sabot sont ainsi incluses dans
+le transfert : il ne s’agit pas d’un décalage temporel ou d’un gain scalaire ajouté
+à un ancien RF. P/P, P/T, T/P et T/T désignent les modes sur les deux trajets dans
+l’acier. Leurs amplitudes complexes sont sommées avant le calcul de l’enveloppe.
+En monostatique réciproque, P/T et T/P sont identiques et leurs phases sont conservées.
+
+Les tests contrôlent la réciprocité bistatique, la somme cohérente des modes, la
+phase d’un retard d’émission aller-retour connu, la convergence de quadrature et
+la limite homogène longitudinale comparée à une intégration radiative indépendante.
+`crack_operator_cache.py` conserve les facteurs fréquentiels compacts dans un cache
+atomique identifié par matériau, dimensions, fréquence, paramètres numériques et
+empreinte des sources de l’opérateur. Une pose ou un contact différent ne change
+pas la matrice homogène de fissure ; une nouvelle illumination reste nécessaire.
+Les tests relisent les facteurs à l’identique et vérifient la reprise d’un cache
+incomplet. Les fichiers de cache temporaires ne sont pas publiés dans le dépôt.
+
+### Référence calculée / Computed reference
+
+Commande :
+`OPENBLAS_NUM_THREADS=1 python -m acoustics.benchmark_wedge_crack_port --jobs 2`.
+Artefact : `WEDGE_FINITE_CRACK_GATED_RF_BENCHMARK.json` ; figure lue par
+`plot_wedge_crack_port.py` dans `WEDGE_FINITE_CRACK_GATED_RF.png`.
+
+Le cas utilise une fissure 6 × 3 mm centrée à 10 mm sous un cylindre R=200 mm,
+une visée centrale T à 45°, une source mécanique dans le sabot à 8 mm du contact,
+33 fréquences entre 3 et 5 MHz et une excitation déclarée centrée à 4 MHz, FWHM
+1 MHz. Les données de sabot (ρ=1050 kg/m³, cL=2362,2 m/s, cT=1100 m/s) sont des
+**exemples explicites, pas des propriétés certifiées d’une sonde MWB/Rexolite**.
+La géométrie exacte d’un sabot commercial et le transducteur piézoélectrique ne
+sont pas déduits de ces nombres.
+
+L’affinement de la projection du champ incident (48 × 36 → 64 × 48 points) change
+le transfert mécanique de référence à 4 MHz d’environ 4,94e−12 en valeur relative.
+Ce contrôle porte sur cette projection, pas sur l’erreur totale du modèle.
+Les maxima de référence sont proches de 12,48 µs pour P/P, 14,58 µs pour les
+contributions mixtes, et 16,68 µs pour T/T. Déplacer la source de −0,5 ou +0,5 mm
+suivant Z déplace le maximum T/T vers 16,89 ou 16,45 µs. Les niveaux restent des
+déplacements mécaniques pour la force analytique déclarée de 1 N, sans étalonnage
+électrique ni conversion en %FSH.
+
+La figure montre une **porte absolue 11–18,5 µs**, choisie avec les temps de rayons ;
+ce n’est pas une trace brute complète depuis zéro. Le raffinement fréquentiel de
+ce nouveau cas reste à vérifier. L’exécution a demandé environ 373 s hors ligne ;
+l’évaluation des 33 transferts, géométrie et matrices déjà préparées, a demandé
+environ 0,4–0,5 s par pose dans cette mesure, hors préparation géométrique et interface.
+Ce chiffre ne démontre donc pas une cadence de palpage interactive.
+
+### Limites conservées / Retained limits
+
+Le contact local est parfaitement lié entre deux solides. Film de couplant,
+atténuation, frontières finies du sabot, électronique et étalonnage de la sonde
+ne sont pas modélisés. La fissure utilise encore son opérateur homogène : son
+propre champ réfléchi par l’interface et revenant sur elle n’est pas réinjecté.
+Les rebonds sur les parois du tube et la jonction du nozzle restent absents.
+Aucun de ces effets n’est représenté par un coefficient heuristique caché.
+Ces RF restent calculés hors du palpage opérateur, dont les captures existantes
+et le moteur scalaire ne sont pas modifiés par ce raccordement de recherche.
+
+The wedge-transmitted field now drives the full finite-crack equation and its
+reciprocal received mechanical port. Local entry-surface normals determine
+refraction, separately from crack normals and the PA plane. Both steel modes
+and their coherent cross terms are retained. The field traction is radiative,
+the contact is locally bonded, and the crack operator still excludes interface
+self-interaction and wall returns. The new 4 MHz result is an absolute gated
+research RF, not a calibrated instrument trace or completed live operator.

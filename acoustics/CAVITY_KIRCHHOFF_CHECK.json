@@ -1,0 +1,91 @@
+{
+  "purpose": "Independent check before using a local Kirchhoff SDH calibration kernel",
+  "independent_measurements": false,
+  "operator_calibration_connected": false,
+  "cases": [
+    {
+      "incident_mode": "P",
+      "radius_mm": 1.5,
+      "frequency_hz": 4000000.0,
+      "exact_amplitude_sqrt_m": [
+        -0.02757995313139734,
+        0.00523724653972541
+      ],
+      "kirchhoff_amplitude_sqrt_m": [
+        -0.026541397563847016,
+        0.00509091342038716
+      ],
+      "amplitude_difference_db": -0.3303284684874125,
+      "phase_difference_deg": -0.1059794122118493,
+      "relative_complex_error": 0.03736049860347264,
+      "relative_quadrature_change": 3.3972028868006727e-06,
+      "exact_modal_boundary_residual": 7.229418938344153e-15,
+      "circumference_nodes": 2048,
+      "connected_to_operator_calibration": false,
+      "scope": "INFINITE_CIRCULAR_CAVITY_PLANE_INCIDENCE_NO_WEDGE_NO_FINITE_ENDS"
+    },
+    {
+      "incident_mode": "SV",
+      "radius_mm": 1.5,
+      "frequency_hz": 4000000.0,
+      "exact_amplitude_sqrt_m": [
+        -0.0010452131391499792,
+        -0.022701534896474033
+      ],
+      "kirchhoff_amplitude_sqrt_m": [
+        0.007570429953146725,
+        -0.026504657931480977
+      ],
+      "amplitude_difference_db": 1.6767393862596358,
+      "phase_difference_deg": 18.576863240044524,
+      "relative_complex_error": 0.41440954395136015,
+      "relative_quadrature_change": 4.509262291883126e-06,
+      "exact_modal_boundary_residual": 1.1337585846333754e-14,
+      "circumference_nodes": 2048,
+      "connected_to_operator_calibration": false,
+      "scope": "INFINITE_CIRCULAR_CAVITY_PLANE_INCIDENCE_NO_WEDGE_NO_FINITE_ENDS"
+    },
+    {
+      "incident_mode": "P",
+      "radius_mm": 1.5,
+      "frequency_hz": 5000000.0,
+      "exact_amplitude_sqrt_m": [
+        0.02620041860963339,
+        -0.006533841561465577
+      ],
+      "kirchhoff_amplitude_sqrt_m": [
+        0.026888498329009487,
+        -0.006642756889547985
+      ],
+      "amplitude_difference_db": 0.22043245674699494,
+      "phase_difference_deg": 0.12580634916039032,
+      "relative_complex_error": 0.025799012111326246,
+      "relative_quadrature_change": 3.707474080149066e-06,
+      "exact_modal_boundary_residual": 7.997292091057297e-15,
+      "circumference_nodes": 2048,
+      "connected_to_operator_calibration": false,
+      "scope": "INFINITE_CIRCULAR_CAVITY_PLANE_INCIDENCE_NO_WEDGE_NO_FINITE_ENDS"
+    },
+    {
+      "incident_mode": "SV",
+      "radius_mm": 1.5,
+      "frequency_hz": 5000000.0,
+      "exact_amplitude_sqrt_m": [
+        0.02294281390354296,
+        -0.019887160701569862
+      ],
+      "kirchhoff_amplitude_sqrt_m": [
+        0.018637492241278468,
+        -0.02026300994484959
+      ],
+      "amplitude_difference_db": -0.8503247620495284,
+      "phase_difference_deg": -6.4735852293842475,
+      "relative_complex_error": 0.14233737213933673,
+      "relative_quadrature_change": 5.054032316103466e-06,
+      "exact_modal_boundary_residual": 4.865707910577187e-15,
+      "circumference_nodes": 2048,
+      "connected_to_operator_calibration": false,
+      "scope": "INFINITE_CIRCULAR_CAVITY_PLANE_INCIDENCE_NO_WEDGE_NO_FINITE_ENDS"
+    }
+  ]
+}

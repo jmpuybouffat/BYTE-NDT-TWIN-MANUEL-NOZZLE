@@ -183,3 +183,21 @@ analytic Fraunhofer directivity and coherent wedge-field superposition; they
 are not complete validation of distributed-aperture RF captures. Old JSON files
 without explicit aperture selection restore POINT. Calibration-reflector
 connection and application qualification remain incomplete.
+
+### Vérification indépendante du noyau SDH proposé / Independent proposed SDH kernel check
+
+`CAVITY_KIRCHHOFF_CHECK.json` compare la représentation intégrale de Kirchhoff
+locale à la solution élastique par ondes cylindriques d'une cavité infinie Ø3 mm.
+À 4 MHz, l'écart SV est +1,677 dB et +18,577° (erreur complexe relative 0,4144),
+alors que doubler les points de circonférence de 1024 à 2048 change la réponse
+d'environ 4,51e-6. Cet écart relève du modèle local, pas de la quadrature.
+À 5 MHz : -0,850 dB et -6,474°. Ce noyau n'est donc pas raccordé à l'étalonnage
+opérateur. Ces résultats ne sont pas un essai du nozzle complet ni une mesure.
+
+The local Kirchhoff boundary integral is independently compared with the elastic
+partial-wave solution of an infinite Ø3 mm cylindrical cavity. At 4 MHz, SV
+backscatter differs by +1.677 dB and +18.577 degrees (relative complex error
+0.4144), while doubling circumference nodes from 1024 to 2048 changes the result
+by about 4.51e-6. This is model error, not quadrature error. At 5 MHz: -0.850 dB
+and -6.474 degrees. This proposed kernel is NOT connected to operator calibration.
+These are numerical reference checks, not complete nozzle tests or measurements.

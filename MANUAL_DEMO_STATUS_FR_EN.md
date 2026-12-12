@@ -88,3 +88,32 @@ restent dans le JSON. Les légendes et le rapport identifient le mode RF 3D.
 HTML export includes signed total RF and the selected reviewed path family,
 with explicit pm scales. Plots are images of saved data; full values remain in
 the JSON. Labels and reports identify the 3D RF model.
+
+
+## Commandes de contrôleur / Controller commands
+
+L’adaptateur JavaScript fonctionne dans la même page, y compris si la vue de
+palpage est masquée. `setPose` attend le RF courant ; `streamPose` renvoie un
+état d’attente et conserve la dernière pose demandée. `getRF()` renvoie une copie
+du RF courant ou refuse une réponse périmée. `record()` attend une réponse
+courante avant de l’enregistrer. L’événement `bytendt:manual-vr-state` identifie
+le mode 3D et n’annonce pas une réponse scalaire comme prête pour le 3D.
+
+```javascript
+const api = BYTE_NDT.manualExam;
+await api.setPose({azimuth_deg: -50, z_mm: -100, heading_deg: 0});
+const rf = api.getRF(); // time_us en µs ; rf_displacement_m en mètres
+api.setRFDisplayRangePm(5); // affichage seulement, sans gain acoustique
+await api.record();
+```
+
+Ces commandes et leur conservation des données sont testées dans le navigateur.
+Le transport distant, le casque et la précision du suivi RV ne sont pas testés.
+La cadence reste celle du calcul physique mesuré, pas celle d’un rendu RV.
+
+The same-page JavaScript adapter supports hidden scan views. `setPose` waits for
+the current RF; `streamPose` queues the latest pose and reports pending status.
+`getRF()` returns a defensive copy or rejects stale data. `record()` waits for
+current RF. 3D state events do not expose scalar events as physical RF. Use
+`setRFDisplayRangePm` for the mechanical display, not the legacy percent scale.
+No remote transport, headset or VR tracking accuracy has been tested.

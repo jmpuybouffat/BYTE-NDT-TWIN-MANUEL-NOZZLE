@@ -8,7 +8,7 @@ const ElasticTransaction=(()=>{
    receive(message){if(!flight||message.request_id!==flight.request_id)return false;flight=null;if(message.fingerprint!==wanted?.fingerprint)return false;if(message.error){error=message.error;result=null;return false;}if(!message.rf)return false;result=clone(message);error=null;return true;},
    retry(){flight=null;last=null;error=null;result=null;},
    cancel(){wanted=null;flight=null;result=null;error=null;last=null;},
-   get ready(){return !!result&&result.fingerprint===wanted?.fingerprint;},get pending(){return !!flight;},get error(){return error;},get fingerprint(){return wanted?.fingerprint;},
+   get ready(){return !!result&&result.fingerprint===wanted?.fingerprint;},get pending(){return !!flight;},get error(){return error;},get fingerprint(){return wanted?.fingerprint;},get evaluationSeconds(){return result?.rf?.evaluation_seconds??null;},
    snapshot(){if(!this.ready)throw Error('RF_NOT_CURRENT');return clone(result.rf);}
   };
  }

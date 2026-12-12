@@ -66,6 +66,10 @@ def render(document):
     waves=result['results'];reference=waves['reference'];time=reference['time_us']
     rf={name:wave['rf_displacement_m'] for name,wave in waves.items()}
     env={name:wave['envelope_displacement_m'] for name,wave in waves.items()}
+    domain=reference['model_domain']
+    st.markdown('**Hypothèse : fissure ouverte à faces libres, transmission directe négligeable. / Assumption: open traction-free crack, negligible direct transmission.**')
+    st.dataframe([dict(mode=mode,**values) for mode,values in domain['waves'].items()],hide_index=True)
+    st.caption('Dimensions / longueur d’onde à la fréquence centrale. Vérifier également la bande, les angles et les bords. Born est exclu pour cette hypothèse de fissure opaque. La diffraction GTD canonique SH est vérifiée séparément ; aucune correction GTD P/SV de bord n’est ajoutée à ce signal. / Size/wavelength at centre frequency. Bandwidth, angles and edges also matter. Born is excluded for this opaque-crack model. Canonical SH GTD is verified separately; no P/SV GTD edge correction is added to this signal.')
     st.markdown('**RF signé / Signed RF — m**')
     st.line_chart(pd.DataFrame(rf,index=pd.Index(time,name='µs')))
     st.markdown('**Enveloppe / Envelope — m**')

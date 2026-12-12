@@ -84,6 +84,34 @@ def transfer(port,frequency_hz,components=False):
         scope=port['scope'],reflections=port['reflections'])
 
 
+
+def spectrum(port,frequencies_hz):
+    """Batched coherent surface integral, same physics as transfer().
+
+    Limit temporary phase storage to roughly 200k complex values per chunk.
+    No pose interpolation, dropped mode or changed quadrature/normalization.
+    """
+    f=np.asarray(frequencies_hz,float)
+    if f.ndim!=1 or not len(f) or not np.isfinite(f).all() or np.any(f<=0):
+        raise ValueError('Positive finite frequency array required')
+    nodes=port['nodes'];count=len(nodes)
+    terms=max((len(node['terms']) for node in nodes),default=0)
+    if not count or not terms:raise ValueError('Prepared nonempty crack surface required')
+    opening=np.zeros((count,terms,3),complex);traction=np.zeros_like(opening)
+    delay=np.zeros((count,terms));area=np.array([node['area_m2'] for node in nodes])
+    for i,node in enumerate(nodes):
+        for j,term in enumerate(node['terms']):
+            opening[i,j]=term['opening'];traction[i,j]=term['traction'];delay[i,j]=term['delay_s']
+    chunk=max(1,min(32,200000//(count*terms)));result=np.empty(len(f),complex)
+    for start in range(0,len(f),chunk):
+        omega=2*math.pi*f[start:start+chunk]
+        phase=np.exp(1j*omega[:,None,None]*delay[None,:,:])
+        op=np.einsum('fnt,ntc->fnc',phase,opening,optimize=False)
+        tr=np.einsum('fnt,ntc->fnc',phase,traction,optimize=False)
+        result[start:start+chunk]=1j*omega*np.einsum('fnc,fnc,n->f',op,tr,area,optimize=False)
+    return result
+
+
 def synthesize(port,frequencies_hz,weights,time_us):
     f=np.asarray(frequencies_hz,float);weights=np.asarray(weights,float);time=np.asarray(time_us,float)
     if f.ndim!=1 or weights.shape!=f.shape or len(f)<3 or not np.isfinite(f).all() or np.any(np.diff(f)<=0) or np.any(f<=0):raise ValueError('Increasing positive frequency array required')
@@ -91,9 +119,9 @@ def synthesize(port,frequencies_hz,weights,time_us):
     if time.ndim!=1 or len(time)<2 or not np.isfinite(time).all() or np.any(np.diff(time)<=0):raise ValueError('Increasing time array required')
     if np.max(np.diff(time))*1e-6*f[-1]>.125:raise ValueError('At least 8 samples per highest frequency period required')
     if not np.allclose(np.diff(f),np.diff(f)[0]) or (time[-1]-time[0])*1e-6>=.5/np.diff(f)[0]:raise ValueError('Frequency grid too coarse/nonuniform for time window')
-    weights=weights/weights.sum();spectrum=np.array([transfer(port,float(v))['displacement_per_force_m_N'] for v in f])
-    analytic=np.exp(-2j*np.pi*np.outer(time*1e-6,f))@(weights*spectrum)
+    weights=weights/weights.sum();values=spectrum(port,f)
+    analytic=np.exp(-2j*np.pi*np.outer(time*1e-6,f))@(weights*values)
     return dict(frequency_hz=f.tolist(),time_us=time.tolist(),rf_displacement_m=analytic.real.tolist(),
-        envelope_displacement_m=abs(analytic).tolist(),transfer_real_m_N=spectrum.real.tolist(),transfer_imag_m_N=spectrum.imag.tolist(),
+        envelope_displacement_m=abs(analytic).tolist(),transfer_real_m_N=values.real.tolist(),transfer_imag_m_N=values.imag.tolist(),
         source='UNIT_ANALYTIC_FORCE_PULSE_1_N',scope=port['scope'],reflections=port['reflections'],
         minimum_leg_wavelengths=port['minimum_leg_time_s']*float(f[0]),operator_connected=False)

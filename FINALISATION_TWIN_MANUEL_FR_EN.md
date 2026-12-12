@@ -24,6 +24,8 @@ Mathematical verification and physical validation remain distinct.
 | Référence SDH élastique | Solution cylindrique P/SV idéale, traction, énergie et convergence vérifiées | Couplage faisceau et géométrie SDH finie avant usage comme signal d'examen |
 | Green et chaîne de réception | Contrôle indépendant sur une petite inclusion de densité faible | Ce cas ne remplace pas le manque de fusion/fissure |
 | Indication finie MF1 | Kirchhoff élastique réciproque pour fissure ouverte ; lien en lecture seule avec le JSON, RF mécanique et variantes à pose fixe | Sonde/sabot réels, étalonnage compatible, correction uniforme de bord et raccordement au poste opérateur |
+| Diffraction GTD | Référence SH 2D vérifiée contre Sommerfeld uniforme ; zones d’ombre visualisées | Coefficients de bord couplés P/SV et correction de recouvrement Kirchhoff pour fissure finie 3D |
+| Hypothèse d’indication | Fissure ouverte à faces libres, transmission directe négligeable ; Born exclu de ce cas | Contraste faible Born conservé pour une autre famille d’inclusions |
 | A-scan complet réfléchi/converti | Non raccordé | Réponse de l'indication → retour → ouverture de réception → synthèse cohérente |
 | RV | Interface JS et guide d'essais fournis | Recalage, transport, matériel et latence à tester avec Fabien |
 

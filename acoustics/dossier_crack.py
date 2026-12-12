@@ -6,6 +6,7 @@ import math
 import numpy as np
 from .elastic_interface import Solid
 from .crack_port import prepare, synthesize
+from .scattering_domains import assess
 
 MODEL = 'RECIPROCAL_ELASTIC_KIRCHHOFF_OPEN_PLANAR_CRACK_EFFECTIVE_FORCE_PORT'
 FIELDS = ('azimuth_deg','z_mm','depth_mm','length_mm','width_mm','orientation_deg','normal_tilt_deg','roll_deg')
@@ -96,7 +97,7 @@ def calculate(dossier, indication_id, pose, *, density, longitudinal_speed,
     for label,flaw,port in ports:
         result=synthesize(port,f,weights,time)
         peak=int(np.argmax(result['envelope_displacement_m']))
-        result.update(indication=flaw,peak_displacement_m=result['envelope_displacement_m'][peak],peak_time_us=float(time[peak]),surface_quadrature=list(counts))
+        result.update(indication=flaw,model_domain=assess(freq,solid.longitudinal,solid.shear,flaw['length_mm'],flaw['width_mm']),peak_displacement_m=result['envelope_displacement_m'][peak],peak_time_us=float(time[peak]),surface_quadrature=list(counts))
         results[label]=result
     reference=results['reference']['peak_displacement_m'];change=None
     if variant is not None and reference>0:

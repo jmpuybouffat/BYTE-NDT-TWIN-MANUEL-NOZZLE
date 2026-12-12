@@ -2,7 +2,7 @@ import math
 import unittest
 import numpy as np
 from elastic_interface import Solid
-from crack_port import prepare,transfer
+from crack_port import prepare,transfer,spectrum
 S=Solid(7850,5920,3240)
 
 class CrackPort(unittest.TestCase):
@@ -23,11 +23,20 @@ class CrackPort(unittest.TestCase):
         self.assertLess(abs(va-vb)/abs(vb),.005)
         self.assertLess(abs(vb-vc)/abs(vb),1e-12)
 
+    def test_batched_frequency_integral_preserves_complex_phase(self):
+        p=prepare(S,[[199.9,0,-100],[199.8,0,-99.8]],[[2**-.5,0,2**-.5],[0,1,0]],[.6,.4],
+                  [190,0,-90],[2**-.5,0,-2**-.5],[0,1,0],2,1,(12,8),(200,20),False)
+        frequencies=np.linspace(2e6,6e6,73)
+        expected=np.array([transfer(p,float(f))['displacement_per_force_m_N'] for f in frequencies])
+        actual=spectrum(p,frequencies)
+        np.testing.assert_allclose(actual,expected,rtol=2e-12,atol=1e-24)
+
     def test_reflected_terms_and_pair_sum(self):
         p=prepare(S,[[199.9,0,-100]],[[2**-.5,0,2**-.5]],[1],[190,0,-90],[2**-.5,0,-2**-.5],[0,1,0],2,1,(4,4),(200,20),True)
         value=transfer(p,4e6,components=True)
         self.assertIn('R_TP|R_PT',value['components'])
         self.assertLess(abs(sum(value['components'].values())-value['displacement_per_force_m_N']),1e-25)
         self.assertGreater(value['minimum_leg_wavelengths'],3)
+        np.testing.assert_allclose(spectrum(p,[3e6,4e6,5e6]),[transfer(p,f)['displacement_per_force_m_N'] for f in [3e6,4e6,5e6]],rtol=2e-12,atol=1e-24)
 
 if __name__=='__main__':unittest.main()

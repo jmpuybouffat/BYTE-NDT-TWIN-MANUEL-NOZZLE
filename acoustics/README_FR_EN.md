@@ -372,3 +372,105 @@ preserves the input, uses declared material assumptions and an internal point
 force rather than a physical MWB aperture/wedge. It provides common-clock,
 common-scale signed RF and envelope comparisons with downloadable provenance.
 Scalar calibration is not applied; operator captures and runtime remain separate.
+
+## Hypothèse opaque et diffraction de bord / Opaque-crack hypothesis and edge diffraction
+
+Pour le cas demandé, l'indication est représentée comme une fissure ouverte à
+faces libres : transmission directe à travers l'ouverture négligeable. L'énergie
+réfléchie et l'énergie contournant ses bords restent détectables. Cela ne signifie
+pas que tous les manques de fusion réels sont ouverts ; un contact partiel ou une
+interface faiblement liée demanderait une autre loi.
+
+`scattering_domains.py` associe les approches aux hypothèses physiques et expose
+λL, λT, L/λ, W/λ, kL et kW. Ces rapports utilisent les dimensions complètes indiquées
+et la fréquence centrale, pas un rayon implicite. La bande fréquentielle compte
+également. La petitesse seule ne transforme pas une fissure opaque en inclusion
+Born : le contrôle Born actuel exige aussi un faible contraste de densité, à
+modules de Lamé inchangés. Pour la fissure, Born est explicitement exclu ;
+Kirchhoff et diffraction de bord sont les familles compatibles, avec des domaines
+à vérifier. Un grand kL ne garantit pas la précision près d'un bord ou d'une
+transition.
+
+`gtd_halfplane.py` implémente la référence canonique de Sommerfeld : demi-plan
+infini à faces libres, bord droit, onde SH (déplacement parallèle au bord,
+invariance suivant le bord). L'élasticité anti-plane se réduit à Helmholtz
+scalaire avec condition de Neumann. Angles source φ0 et observation φ dans le
+plan perpendiculaire au bord ; faces à φ=0 et 2π ; r en mètres, k=ω/cT.
+Convention harmonique exp(−iωt), onde incidente exp(−ikr cos(φ−φ0)).
+
+La solution uniforme exacte de cette géométrie est
+
+u = exp[−ikr cos(φ−φ0)] F(x−) + exp[−ikr cos(φ+φ0)] F(x+),
+
+x± = sqrt(2kr) cos[(φ±φ0)/2],
+F(x) = erfc[−exp(−iπ/4)x]/2.
+
+Le champ géométrique remplace F par H(x), avec H(0)=1/2. Le résidu exact moins
+le champ géométrique est la contribution uniforme diffractée. Hors des
+transitions, son premier terme asymptotique est
+
+u_diff ≈ D exp(ikr)/sqrt(r),
+D = −exp(iπ/4) {sec[(φ−φ0)/2]+sec[(φ+φ0)/2]} / {2 sqrt(2πk)}.
+
+D est en sqrt(m), pas en mètres comme l'amplitude de diffusion 3D d'une fissure.
+Le calcul contrôle kr≥50 et |x±|≥3 avant usage du terme non uniforme. Ces seuils
+sont un filtre de domaine, pas une borne globale d'erreur. Aucune amplitude n'est
+écrêtée pour cacher les pôles de la GTD. La solution uniforme reste finie aux
+transitions et au voisinage des frontières géométriques.
+
+Contrôles : résidu Helmholtz par différences finies cartésiennes, traction nulle
+sur les deux faces, réciprocité et échelle du coefficient, convergence du résidu
+uniforme vers la GTD quand kr augmente. À kr=10000, les cinq directions testées
+présentent moins de 0,5 % d'écart relatif entre GTD et résidu uniforme ; il s'agit
+de ce contrôle canonique, pas d'une précision du nozzle. Le générateur
+`benchmark_gtd_halfplane.py` fournit le JSON et la figure interactive pré-calculée
+**Recherche acoustique → Ombre et GTD — SH**. SciPy sert à la référence uniforme
+lors de la génération ; l'application affiche l'artefact sans dépendance SciPy.
+
+### Condition de raccordement au signal de fissure finie
+
+La référence SH n'est pas un coefficient GTD couplé P/SV de fissure 3D finie.
+Sa dimension et sa géométrie interdisent de l'ajouter directement au transfert
+mécanique m/N du dossier. La surface finie Kirchhoff contient déjà une diffraction
+par troncature ; une correction de bord doit retirer sa contribution asymptotique
+recouvrante avant ajout de la GTD, traiter les transitions et conserver la phase.
+Le signal opérateur n'annonce donc pas encore ce raccordement. Aucun coefficient
+heuristique « GTD-like » des anciens démonstrateurs n'a été réutilisé comme
+solution élastique vérifiée. L'archive Springer fournie contient `A_crack.m`
+(Kirchhoff) mais aucun coefficient GTD identifié lors de l'inspection de ses
+sources MATLAB ; cette archive ne justifie pas à elle seule une loi de bord P/SV.
+
+### English
+
+The requested opaque open-crack assumption has negligible direct transmission,
+while reflection and edge diffraction still permit detection. Model routing
+reports L/T wavelengths and finite-size ratios; weak-density Born is excluded
+for that crack, regardless of size. The new SH half-plane GTD reference is checked
+against the exact uniform Sommerfeld solution, Helmholtz and free-face boundary
+conditions. It visualizes shadow transitions without hiding nonuniform GTD poles.
+It is an infinite-edge, anti-plane reference, not a coupled P/SV finite-crack
+correction. Its sqrt(m) coefficient must not be added directly to a 3D mechanical
+m/N port. Finite-crack coupling requires compatible polarization/normalization,
+subtraction of overlapping Kirchhoff edge asymptotics and uniform transitions.
+Operator GTD coupling remains pending; no earlier heuristic GTD-like weights are
+claimed as verified elastic coefficients.
+
+## Coût numérique / Computational cost
+
+`spectrum()` dans `crack_port.py` calcule par lots le même produit bilinéaire
+complexe que `transfer()`, sans supprimer de mode, sans changer la surface ou
+son échantillonnage et sans interpolation entre poses. Le stockage temporaire des
+phases est limité par la taille des lots. Des contrôles comparent le transfert
+complexe fréquentiel pour des sources multiples et des trajets réfléchis.
+
+Commande reproductible : `python acoustics/benchmark_crack_performance.py`.
+Sur une exécution locale : 512 facettes, 257 fréquences, source effective
+ponctuelle, intégrale spectrale préparée 0,879 s → 0,0321 s (environ ×27), écart
+relatif L2 des spectres 1,5e−15. Les durées dépendent de la machine ; le benchmark
+n'impose pas de seuil de vitesse. Cette mesure exclut préparation géométrique,
+synthèse RF, interface, ouverture physique finie et moteur complet réfléchi/
+converti. Elle ne constitue donc pas une cadence de palpage RV démontrée.
+
+Batch evaluation preserves the complex surface integral and its quadrature.
+The reported speedup applies only to a prepared effective-point-force spectrum;
+full probe/path/VR runtime must be measured separately.

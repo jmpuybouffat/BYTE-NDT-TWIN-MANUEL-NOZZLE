@@ -1,0 +1,97 @@
+{
+  "model": "FINITE_3D_CRACK_WEDGE_DIRECT_PLUS_ONE_INNER_REFLECTION_PER_LEG_V1",
+  "frequency_hz": 4000000.0,
+  "length_mm": 6,
+  "width_mm": 3,
+  "surface_counts": [
+    48,
+    36
+  ],
+  "refined_surface_counts": [
+    64,
+    48
+  ],
+  "orders": [
+    40,
+    30
+  ],
+  "tail": 55,
+  "cache_hit": true,
+  "field_preparation_seconds": 9.761535979996552,
+  "components": {
+    "DD": {
+      "real": -6.452731125673771e-11,
+      "imag": -7.275182685265573e-12
+    },
+    "DR": {
+      "real": 7.132873374108472e-14,
+      "imag": 1.2648882838153018e-12
+    },
+    "RD": {
+      "real": 7.132873374108454e-14,
+      "imag": 1.2648882838153016e-12
+    },
+    "RR": {
+      "real": -6.021571572039024e-15,
+      "imag": 4.447890045731203e-13
+    }
+  },
+  "checks": {
+    "direct_unchanged_relative_error": 0.0,
+    "surface_refinement_relative_error": 7.51601815329248e-12,
+    "DR_RD_relative_error": 4.158149989445781e-18
+  },
+  "scope": "RAY_BACKGROUND_ONE_INNER_REFLECTION_PER_CRACK_LEG_NO_BARE_WALL_ECHO_NO_INTERFACE_SELF_INTERACTION_NO_JUNCTION",
+  "operator_connected": false,
+  "calibration_applied": false,
+  "geometry": {
+    "length_mm": 6,
+    "width_mm": 3,
+    "center_mm": [
+      122.12964584044248,
+      -145.5484441926058,
+      -90.0
+    ],
+    "normal": [
+      0.45451947767204376,
+      -0.5416752204197018,
+      -0.7071067811865475
+    ],
+    "length_axis": [
+      -0.766044443118978,
+      -0.6427876096865394,
+      0.0
+    ],
+    "sources_mm": [
+      [
+        133.6998228148002,
+        -159.33724416874742,
+        -104.81317789060958
+      ]
+    ],
+    "polarizations": [
+      [
+        -0.5507851566905766,
+        0.6564001892335595,
+        0.515533221765081
+      ]
+    ],
+    "weights": [
+      1
+    ],
+    "contact_geometry": "cylinder",
+    "outer_radius_mm": 200.0,
+    "thickness_mm": 20.0
+  },
+  "steel": {
+    "density": 7850,
+    "longitudinal": 5920,
+    "shear": 3240
+  },
+  "wedge": {
+    "density": 1050,
+    "longitudinal": 2362.2,
+    "shear": 1100
+  },
+  "checks_passed": true
+}

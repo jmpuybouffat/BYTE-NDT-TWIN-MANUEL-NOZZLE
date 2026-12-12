@@ -35,6 +35,26 @@ def stationary_terms(parameters,source,target,velocities_mm_us,geometry='cylinde
     return q,r,float(np.sum(lengths/velocities_mm_us)),np.r_[jq.T@gq,jr.T@gr],h
 
 
+def _record(source,target,speeds,mode_in,mode_out,geometry,outer,thickness_mm,q,r,time,g,h,iterations):
+    inner=outer-thickness_mm
+    delta=np.array([q-source,r-q,target-r]);lengths=np.linalg.norm(delta,axis=1);di,dm,do=delta/lengths[:,None]
+    entry_normal=np.array([0.,0.,1.]) if geometry=='plane' else -np.r_[q[:2]/outer,0.]
+    reflection_normal=np.array([0.,0.,1.]) if geometry=='plane' else -np.r_[r[:2]/inner,0.]
+    if min(di@entry_normal,dm@entry_normal,dm@reflection_normal,-do@reflection_normal)<=1e-8:return None
+    if geometry=='cylinder' and (not segment_in_wall(q,r,outer,inner) or not segment_in_wall(r,target,outer,inner)):return None
+    snell_entry=np.linalg.norm((di-(di@entry_normal)*entry_normal)/speeds[0]-(dm-(dm@entry_normal)*entry_normal)/speeds[1])
+    snell_reflection=np.linalg.norm((dm-(dm@reflection_normal)*reflection_normal)/speeds[1]-(do-(do@reflection_normal)*reflection_normal)/speeds[2])
+    if max(snell_entry,snell_reflection)>1e-8:return None
+    return dict(source_mm=source.tolist(),target_mm=target.tolist(),entry_mm=q.tolist(),reflection_mm=r.tolist(),
+        directions=[di.tolist(),dm.tolist(),do.tolist()],inward_normal=entry_normal.tolist(),normal=reflection_normal.tolist(),
+        lengths_mm=lengths.tolist(),velocities_m_s=(speeds*1000).tolist(),modes=['P',mode_in,mode_out],time_us=time,
+        incidence_deg=math.degrees(math.acos(np.clip(di@entry_normal,-1,1))),
+        reflection_incidence_deg=math.degrees(math.acos(np.clip(dm@reflection_normal,-1,1))),
+        stationarity_residual_us_per_mm=float(np.linalg.norm(g)),snell_residuals_us_per_mm=[float(snell_entry),float(snell_reflection)],
+        travel_time_hessian_s_per_m2=h.tolist(),contact_geometry=geometry,wall='inner',iterations=iterations,
+        scope='SINGLE_TRANSMISSION_SINGLE_FREE_INNER_WALL_REFLECTION_NO_JUNCTION')
+
+
 def solve_paths(steel,wedge,source_mm,target_mm,mode_in='T',mode_out='T',*,geometry='cylinder',outer_radius_mm=200.,thickness_mm=20.):
     """Find isolated non-grazing transmitted/reflected rays, not all wave fields.
 
@@ -77,23 +97,8 @@ def solve_paths(steel,wedge,source_mm,target_mm,mode_in='T',mode_out='T',*,geome
                 if np.linalg.norm(new[3])<residual:p=trial;accepted=True;break
             if not accepted:break
         if not converged:continue
-        delta=np.array([q-source,r-q,target-r]);lengths=np.linalg.norm(delta,axis=1);di,dm,do=delta/lengths[:,None]
-        entry_normal=np.array([0.,0.,1.]) if geometry=='plane' else -np.r_[q[:2]/outer,0.]
-        reflection_normal=np.array([0.,0.,1.]) if geometry=='plane' else -np.r_[r[:2]/inner,0.]
-        if min(di@entry_normal,dm@entry_normal,dm@reflection_normal,-do@reflection_normal)<=1e-8:continue
-        if geometry=='cylinder' and (not segment_in_wall(q,r,outer,inner) or not segment_in_wall(r,target,outer,inner)):continue
-        if any(np.linalg.norm(q-np.array(item['entry_mm']))+np.linalg.norm(r-np.array(item['reflection_mm']))<1e-5 for item in results):continue
-        snell_entry=np.linalg.norm((di-(di@entry_normal)*entry_normal)/speeds[0]-(dm-(dm@entry_normal)*entry_normal)/speeds[1])
-        snell_reflection=np.linalg.norm((dm-(dm@reflection_normal)*reflection_normal)/speeds[1]-(do-(do@reflection_normal)*reflection_normal)/speeds[2])
-        if max(snell_entry,snell_reflection)>1e-8:continue
-        results.append(dict(source_mm=source.tolist(),target_mm=target.tolist(),entry_mm=q.tolist(),reflection_mm=r.tolist(),
-            directions=[di.tolist(),dm.tolist(),do.tolist()],inward_normal=entry_normal.tolist(),normal=reflection_normal.tolist(),
-            lengths_mm=lengths.tolist(),velocities_m_s=(speeds*1000).tolist(),modes=['P',mode_in,mode_out],time_us=time,
-            incidence_deg=math.degrees(math.acos(np.clip(di@entry_normal,-1,1))),
-            reflection_incidence_deg=math.degrees(math.acos(np.clip(dm@reflection_normal,-1,1))),
-            stationarity_residual_us_per_mm=float(residual),snell_residuals_us_per_mm=[float(snell_entry),float(snell_reflection)],
-            travel_time_hessian_s_per_m2=h.tolist(),contact_geometry=geometry,wall='inner',iterations=iteration+1,
-            scope='SINGLE_TRANSMISSION_SINGLE_FREE_INNER_WALL_REFLECTION_NO_JUNCTION'))
+        record=_record(source,target,speeds,mode_in,mode_out,geometry,outer,thickness_mm,q,r,time,g,h,iteration+1)
+        if record and not any(np.linalg.norm(q-np.array(item['entry_mm']))+np.linalg.norm(r-np.array(item['reflection_mm']))<1e-5 for item in results):results.append(record)
     return sorted(results,key=lambda p:p['time_us'])
 
 

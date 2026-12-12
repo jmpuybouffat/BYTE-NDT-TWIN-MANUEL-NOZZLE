@@ -2,20 +2,89 @@
 
 ## Français
 
-Dans l’application, ouvrir **Moteur 3D avec sabot — validation**, puis activer **RF 3D direct avec sabot**. À l’étape **7 · Palpage**, déplacer la sonde à gauche ; le RF bleu et son enveloppe orange apparaissent à droite après calcul. Attendre **Enregistrable** avant d’enregistrer. L’étape **8 · Relecture / rapport** relit le RF enregistré sans le recalculer.
+Dans l’application, ouvrir **Moteur 3D avec sabot — validation**, puis activer **Activer le RF 3D avec sabot**. À l’étape **7 · Palpage**, déplacer la sonde à gauche ; le RF bleu et son enveloppe orange apparaissent à droite après calcul. Attendre **Enregistrable** avant d’enregistrer. L’étape **8 · Relecture / rapport** relit le RF enregistré sans le recalculer.
 
 Le bouton **JSON de démonstration** fournit quatre captures synthétiques calculées pour une fissure plane 6 × 3 mm à 4 MHz. Charger ce fichier dans **Reprendre un dossier JSON** puis ouvrir l’étape 8 pour une lecture immédiate. Les échantillons RF sont conservés dans le JSON. Le HTML autonome relit ces captures ; un nouveau calcul 3D nécessite le serveur de l’application.
 
 Le modèle utilise une source mécanique effective dans un sabot d’exemple, un contact parfaitement lié, une transmission par rayons et une fissure finie 3D dans un acier homogène. Les contributions P/P, P/T, T/P et T/T sont cohérentes. Les propriétés du sabot sont des hypothèses affichées, pas une identification certifiée de la sonde MWB. Les retours de paroi, le couplant, l’électronique et l’étalonnage instrument ne sont pas inclus. Le mode scalaire historique reste distinct.
 
-Ce livrable constitue une démonstration de recherche vérifiée analytiquement et numériquement, sans qualification industrielle ni comparaison expérimentale indépendante. Sur l’environnement Cloud de développement, le dernier contrôle mesurait environ 4,8 s du geste à l’affichage avec opérateurs numériques déjà préparés. Le premier calcul peut nécessiter plusieurs minutes. La fluidité continue reste à améliorer ; la latence dépend aussi du code, du cache, du serveur et des communications.
+Ce livrable constitue une démonstration de recherche vérifiée analytiquement et numériquement, sans qualification industrielle ni comparaison expérimentale indépendante. Sur l’environnement Cloud de développement, les contrôles du mode direct ont mesuré environ 4–9 s du geste à l’affichage avec opérateurs numériques déjà préparés. Le premier calcul peut nécessiter plusieurs minutes. La fluidité continue reste à améliorer ; la latence dépend aussi du code, du cache, du serveur et des communications.
 
 ## English
 
-Open **3D wedge engine — validation** and enable **Direct 3D RF with wedge**. In **7 · Scanning**, move the probe on the left; computed blue RF and orange envelope appear on the right. Wait for **Recordable** before recording. **8 · Review / report** replays saved RF without recomputing it.
+Open **3D wedge engine — validation** and enable **Enable wedge-coupled 3D RF**. In **7 · Scanning**, move the probe on the left; computed blue RF and orange envelope appear on the right. Wait for **Recordable** before recording. **8 · Review / report** replays saved RF without recomputing it.
 
 The **Demo JSON** download contains four synthetic 3D RF records for a 6 × 3 mm planar crack at 4 MHz. Load it through **Resume an examination JSON**, then open step 8 for immediate review. RF samples are retained in the JSON. Standalone HTML can replay the archive; new 3D calculations require the application server.
 
 Scope: effective mechanical source in an example wedge, perfectly bonded contact, ray transmission and a finite 3D crack in homogeneous steel. P/P, P/T, T/P and T/T contributions are coherent. Wedge properties are declared assumptions, not certified MWB probe data. Wall returns, couplant, electronics and instrument calibration are excluded. The legacy scalar mode remains separate.
 
-This is an analytically and numerically checked research demonstration, without industrial qualification or independent experimental comparison. The latest development Cloud check measured approximately 4.8 s from gesture to display with prepared numerical operators. Cold preparation can take several minutes. Continuous interaction still requires optimisation; latency depends on code, cache, server and communication as well as hardware.
+This is an analytically and numerically checked research demonstration, without industrial qualification or independent experimental comparison. Development Cloud checks of the direct mode measured approximately 4–9 s from gesture to display with prepared numerical operators. Cold preparation can take several minutes. Continuous interaction still requires optimisation; latency depends on code, cache, server and communication as well as hardware.
+
+
+## Extension avec réflexion intérieure / Inner reflection extension
+
+L’option **Inclure les trajets réfléchis sur la paroi intérieure (validation)**
+ajoute une réflexion par trajet entre sonde et indication, sur le cylindre
+principal. Choisir Total, DD, DR, RD ou RR pour examiner les contributions avec
+la même échelle physique en pm. Les enveloppes ne s’additionnent pas : le total
+provient des amplitudes complexes cohérentes. Le RF de chaque famille reste
+conservé dans les captures et le JSON ; la relecture permet de choisir une autre
+échelle d’affichage sans modifier ces valeurs. Un dossier contenant des points
+s’ouvre directement sur la relecture.
+
+Le **JSON avec réflexions — indication 1 × 0,75 mm** contient quatre captures
+synthétiques à 4 MHz, immédiatement lisibles à l’étape 8. Son cas diffère du JSON
+direct de 6 × 3 mm ; pour isoler l’effet des réflexions, comparer DD et Total
+**dans le même dossier avec réflexions**. La première préparation hors ligne sur
+le petit cas a demandé environ 4,5 minutes ; les essais navigateur avec cache
+préparé ont mesuré environ 10 s du geste à l’affichage. Une grande indication
+peut demander plusieurs dizaines de minutes de préparation. Ce mode reste lent.
+Il exclut l’écho de fond seul, la jonction du piquage et l’interaction répétée
+entre fissure et parois. Le contrôle 6 × 3 mm avec réflexion est effectué à
+4 MHz, pas encore sur tout le spectre.
+
+**Include inner-wall reflected paths (validation)** adds one main-cylinder inner
+reflection per probe–flaw leg. Total/DD/DR/RD/RR and their saved RF arrays can be
+reviewed at fixed physical display scales without altering the calculation.
+The reflected-path demo JSON contains four synthetic 1 × 0.75 mm flaw captures
+at 4 MHz. Compare DD with Total within this dossier to isolate reflected paths;
+the separate direct demo uses a different, 6 × 3 mm flaw. Saved records open in
+review immediately. Warm browser latency is approximately 10 s; cold small-case
+preparation took about 4.5 minutes. Large flaws can require tens of minutes.
+This remains a slow validation mode, excluding the bare backwall echo, branch
+junction and repeated crack–wall interaction. The full-size reflected check is
+at 4 MHz only, not over the entire band.
+
+
+La comparaison automatique des variantes (longueur et rotations) reste raccordée
+au moteur scalaire ; ses commandes sont désactivées en mode RF 3D. Ne pas
+présenter ces courbes scalaires comme des variantes du nouveau calcul 3D.
+Le B-scan 3D de relecture utilise les enveloppes effectivement sauvegardées,
+à échelle mécanique fixe et par ordre des points, sans preuve de couverture.
+
+Automatic length/rotation variant comparison remains scalar and its controls
+are disabled in 3D RF mode. The 3D review B-scan uses the actual saved envelopes
+at a fixed mechanical scale, in record order, without a coverage claim.
+
+
+Le rapport d’examen HTML exporte désormais les RF 3D enregistrés, le modèle et
+le contexte de chaque point (géométrie, indication, matériau et vitesses). Il
+n’effectue aucun nouveau calcul. La version du code chargée en mémoire est
+contrôlée avant une nouvelle réponse RF ; si le serveur garde une ancienne
+version après une mise à jour, son redémarrage est nécessaire. Les anciennes
+captures restent lisibles.
+
+The examination HTML report includes the saved 3D RF and each point’s own
+model, material velocities and geometry. No new acoustic calculation is made.
+The loaded engine revision is checked before computing: a server retaining old
+code after an update must be restarted. Saved records remain readable.
+
+
+L’export HTML inclut les A-scans signés du total et, si elle est sélectionnée,
+de la famille de trajets relue, avec leurs échelles explicites en pm. Les
+courbes sont des images des données sauvegardées ; les valeurs complètes
+restent dans le JSON. Les légendes et le rapport identifient le mode RF 3D.
+
+HTML export includes signed total RF and the selected reviewed path family,
+with explicit pm scales. Plots are images of saved data; full values remain in
+the JSON. Labels and reports identify the 3D RF model.

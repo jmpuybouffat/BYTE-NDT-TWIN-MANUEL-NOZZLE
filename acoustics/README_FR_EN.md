@@ -3,12 +3,12 @@
 > État actuel (12 décembre 2026) : le RF 3D direct avec sabot est raccordé au
 > poste opérateur dans le mode optionnel de validation. Les nouvelles réponses
 > sur indication avec une réflexion intérieure par trajet sont calculées et
-> vérifiées dans `wedge_wall_crack_port.py`, mais ne sont pas encore activées dans
+> vérifiées dans `wedge_wall_crack_port.py`, et sont accessibles en option de validation lente dans
 > ce poste. Elles ne comprennent pas l’écho de fond sans indication.
 >
 > Current status: optional direct wedge-coupled 3D RF is connected to the operator.
 > The one-inner-wall-reflection-per-crack-leg extension is a checked research
-> calculation, not yet enabled in that operator and not a bare backwall echo.
+> calculation, available as a slow optional operator mode, not a bare backwall echo.
 
 ## Français
 
@@ -855,8 +855,28 @@ principal idéal. Pas d’écho de fond en l’absence d’indication, pas de s�
 rebonds, ni interaction répétée fissure–paroi, jonction du piquage, onde de
 surface, champ uniforme près d’une caustique, couplant ou étalonnage instrument.
 La recherche par graines n’est pas une preuve d’exhaustivité des trajets.
-Cette extension n’est pas encore sélectionnable au poste opérateur : son coût
-sur le cas 6 × 3 mm et son raccordement interactif restent à vérifier.
+Cette extension est sélectionnable au poste opérateur par « Inclure les trajets
+réfléchis sur la paroi intérieure (validation) ». Le total et les familles DD,
+DR, RD, RR sont enregistrés avec leur RF et relus sans recalcul. Le JSON chargé
+ouvre directement la relecture lorsqu’il contient des points.
+
+`benchmark_wall_fullsize.py` vérifie le cas 6 × 3 mm à 4 MHz et affine la
+projection 48 × 36 → 64 × 48 : variation relative 7,52e−12 du transfert total,
+avec un DD inchangé. Résultat dans `WEDGE_WALL_FULLSIZE_CHECK.json`. Ce contrôle
+ne constitue pas un contrôle large bande sur cette grande indication.
+
+Le contrôle dans le navigateur utilise une indication 1 × 0,75 mm, 129 fréquences,
+quatre captures, des événements souris, FR/EN et une réouverture JSON native.
+Le dernier essai mesurait environ 9,9 s du geste à l’affichage après préparation
+des opérateurs, et 4,5 minutes lors de leur première préparation hors ligne.
+Ce mode ne démontre pas une cadence continue de palpage ou de RV. La préparation
+sur une grande indication peut prendre plusieurs dizaines de minutes. La réserve
+d’espace disque est protégée : un opérateur calculé reste utilisable même si sa
+mise en cache est impossible. Il pourra alors devoir être recalculé.
+
+La recherche vectorisée conserve toutes les graines, contrôles et équations du
+calcul scalaire ; les branches incomplètement convergées reviennent au calcul
+scalaire. Aucun RF interpolé ni coefficient de gain ajouté ne remplace le champ.
 
 The reflected extension solves entry and inner-wall reflection together and
 uses their coupled four-coordinate Fermat Hessian for spreading and phase.
@@ -867,4 +887,23 @@ analytic derivatives, supercritical phase and finite-crack coherent DD/DR/RD/RR
 composition are also checked. The stored benchmark is a 1 × 0.75 mm crack at
 4 MHz centre frequency. This remains a one-bounce-per-crack-leg ray background
 approximation, excludes the bare wall echo and crack–wall self-interaction,
-and is not yet enabled in the live operator.
+and is available as a slow optional validation mode in the live operator.
+The full-size 6 × 3 mm check is at 4 MHz only. The live broadband browser check
+uses a 1 × 0.75 mm flaw and preserves all four recorded path-family waveforms
+through native JSON restore. Warm motion-to-display latency remains around
+9.9 s; this is not continuous or VR-rate scanning.
+
+
+Le rapport HTML des points RF 3D utilise les courbes sauvegardées et leur
+contexte acoustique propre, dont les vitesses et la masse volumique réellement
+utilisées. Il ne substitue pas les événements du moteur scalaire. Le B-scan 3D
+relit les enveloppes sauvegardées, à échelle mécanique fixe et par ordre des
+points ; les fenêtres/familles absentes sont grises. La sélection d’une colonne
+relit le point correspondant. Le chargement JSON natif ouvre directement cette
+relecture. Les comparaisons automatiques de variantes encore scalaires sont
+désactivées dans le mode 3D.
+
+The 3D HTML report draws saved RF and its own recorded material/geometry/context,
+without substituting scalar echoes or recomputing acoustics. The 3D review B-scan
+uses saved envelopes at fixed mechanical scale, in record order, with grey for
+unavailable windows/families. Scalar variant comparison is disabled in 3D mode.

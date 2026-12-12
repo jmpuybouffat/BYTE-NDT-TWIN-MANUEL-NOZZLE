@@ -10,6 +10,7 @@ import streamlit as st
 import streamlit.components.v1 as components
 from front_ui import operator_front
 from guide_view import embedded_guide
+import elastic_operator as acoustic_engine
 
 ROOT = Path(__file__).parent
 st.set_page_config(page_title='BYTE NDT · Twin manuel nozzle', layout='wide')
@@ -43,6 +44,8 @@ def compose(lang, payload=None):
         html, replacements = re.subn(r'/\*CONFIG_START\*/.*?/\*CONFIG_END\*/', lambda _: '/*CONFIG_START*/' + encoded + '/*CONFIG_END*/', html, count=1, flags=re.S)
         if replacements != 1:
             raise ValueError('Application configuration marker missing')
+        if isinstance(data.get('manual_scan'),dict) and data['manual_scan'].get('samples'):
+            html=html.replace('</body>',"<script>window.addEventListener('load',()=>BYTE_NDT.manualWorkflow.show('report'));</script></body>")
     return html
 
 # Optional shared access password configured by the account owner, never in Git.
@@ -78,7 +81,7 @@ elif st.session_state.get('manual_asset_revision') != asset_revision:
     st.session_state.manual_html = refresh_document(st.session_state.manual_html, asset_documents[st.session_state.manual_lang])
 st.session_state.manual_asset_revision = asset_revision
 st.title('BYTE NDT · Twin manuel nozzle / Manual nozzle twin')
-st.caption(('RF 3D direct avec sabot — validation / Direct 3D wedge RF — validation · ' if st.session_state.get('elastic_operator_active') else 'Version du moteur / Engine version : RF direct R01 · ') + asset_revision[:8])
+st.caption(('RF 3D avec sabot — validation / Wedge-coupled 3D RF — validation · ' if st.session_state.get('elastic_operator_active') else 'Version du moteur / Engine version : RF direct R01 · ') + asset_revision[:8])
 # Direct browser download, outside the ChatGPT document preview.
 @st.cache_resource(show_spinner=False)
 def preparation_package_bytes(path, modified_ns):
@@ -113,6 +116,8 @@ with st.expander('Reprendre un dossier JSON / Resume an examination JSON'):
             language = language if language in ['FR','EN'] else 'FR'
             rendered = compose(language, payload)
             saved_physical=payload.get('elastic_3d_configuration',{}) if isinstance(payload,dict) else {}
+            if not isinstance(saved_physical,dict) or not isinstance(saved_physical.get('active',False),bool):
+                raise ValueError('Configuration 3D invalide / Invalid 3D configuration')
             if saved_physical.get('active'):
                 restored_settings={}
                 for name,key,lower,upper in [('steel_density','elastic_steel_rho',100,30000),('steel_longitudinal','elastic_steel_vl',500,20000),('wedge_density','elastic_wedge_rho',100,30000),('wedge_longitudinal','elastic_wedge_vl',500,15000),('wedge_shear','elastic_wedge_vt',100,10000),('wedge_source_height','elastic_wedge_height',.5,100)]:
@@ -120,8 +125,14 @@ with st.expander('Reprendre un dossier JSON / Resume an examination JSON'):
                     if not isinstance(value,(int,float)) or isinstance(value,bool) or not math.isfinite(value) or not lower<=value<=upper:
                         raise ValueError('Configuration 3D invalide / Invalid 3D configuration: '+name)
                     restored_settings[key]=float(value)
+                include_wall=saved_physical.get('inner_wall_reflection',False)
+                if not isinstance(include_wall,bool):raise ValueError('Sélection de réflexion invalide / Invalid reflection selection')
+                restored_settings['elastic_inner_wall_reflection']=include_wall
                 st.session_state.update(restored_settings)
                 st.session_state.elastic_operator_active=True
+            else:
+                st.session_state.elastic_operator_active=False
+                st.session_state.elastic_inner_wall_reflection=False
             st.session_state.manual_lang = language
             st.session_state.manual_html = rendered
             st.rerun()
@@ -129,11 +140,17 @@ with st.expander('Reprendre un dossier JSON / Resume an examination JSON'):
             st.error(str(exc))
 manual_text = (ROOT / 'assets' / 'MANUEL_TWIN_MANUEL_FR_EN.html').read_text(encoding='utf-8')
 with st.expander('Moteur 3D avec sabot — validation / 3D wedge engine — validation'):
-    elastic_active=st.checkbox('RF 3D direct avec sabot / Direct 3D RF with wedge',value=False,key='elastic_operator_active')
-    st.caption('Source mécanique effective et contact idéal. Retours de paroi et étalonnage instrument non appliqués. / Effective mechanical source and ideal contact. Wall returns and instrument calibration are not applied.')
+    elastic_active=st.checkbox('Activer le RF 3D avec sabot / Enable wedge-coupled 3D RF',value=False,key='elastic_operator_active')
+    inner_wall_reflection=st.checkbox('Inclure les trajets réfléchis sur la paroi intérieure (validation) / Include inner-wall reflected paths (validation)',value=False,key='elastic_inner_wall_reflection',disabled=not elastic_active)
+    st.caption('Source mécanique effective, contact idéal, sans étalonnage instrument. / Effective mechanical source, ideal contact, no instrument calibration.')
+    if inner_wall_reflection:
+        st.caption('Une réflexion par trajet entre sonde et indication, sur le cylindre principal. Sans écho de fond seul ni jonction du piquage. Calcul de validation lent : davantage de fréquences sont nécessaires ; la première préparation peut prendre plusieurs dizaines de minutes sur une grande indication. / One reflection per probe–flaw leg on the main cylinder. No bare backwall echo or branch junction. Slow validation calculation: more frequencies are required; cold preparation for a large flaw can take tens of minutes.')
     demo_path=ROOT/'assets'/'BYTE_NDT_MANUAL_3D_DEMO.json'
     if demo_path.exists():
         st.download_button('JSON de démonstration — 4 captures RF 3D / Demo JSON — 4 saved 3D RF records',demo_path.read_bytes(),file_name=demo_path.name,mime='application/json')
+    wall_demo_path=ROOT/'assets'/'BYTE_NDT_MANUAL_WALL_3D_DEMO.json'
+    if wall_demo_path.exists():
+        st.download_button('JSON avec réflexions — indication 1 × 0,75 mm / Reflected-path JSON — 1 × 0.75 mm flaw',wall_demo_path.read_bytes(),file_name=wall_demo_path.name,mime='application/json')
     col1,col2=st.columns(2)
     with col1:
         steel_density=st.number_input('Acier ρ / Steel density (kg/m³)',min_value=100.,max_value=30000.,value=7850.,key='elastic_steel_rho')
@@ -144,10 +161,17 @@ with st.expander('Moteur 3D avec sabot — validation / 3D wedge engine — vali
         wedge_vl=st.number_input('Sabot VL — hypothèse / Wedge VL — hypothesis (m/s)',min_value=500.,max_value=15000.,value=2362.2,key='elastic_wedge_vl')
         wedge_vt=st.number_input('Sabot VT — exemple / Wedge VT — example (m/s)',min_value=100.,max_value=10000.,value=1100.,key='elastic_wedge_vt')
 elastic_configuration=dict(active=elastic_active,steel_density=steel_density,steel_longitudinal=steel_vl,
-                           wedge_density=wedge_density,wedge_longitudinal=wedge_vl,wedge_shear=wedge_vt,wedge_source_height=wedge_height)
+                           wedge_density=wedge_density,wedge_longitudinal=wedge_vl,wedge_shear=wedge_vt,wedge_source_height=wedge_height,inner_wall_reflection=inner_wall_reflection)
 elastic_configuration['front_revision']=hashlib.sha256((ROOT/'front_ui.py').read_bytes()+(ROOT/'engine'/'elastic_operator_ui.js').read_bytes()+(ROOT/'engine'/'elastic_transaction.js').read_bytes()).hexdigest()
 elastic_configuration['engine_revision']=hashlib.sha256((ROOT/'elastic_operator.py').read_bytes()+b''.join(p.read_bytes() for p in sorted((ROOT/'acoustics').glob('*.py')))).hexdigest()
 physical_operator=components.declare_component('byte_ndt_physical_operator',path=str(ROOT/'elastic_component'))
+def rerun_physical_operator():
+    try:
+        st.rerun(scope='fragment')
+    except st.errors.StreamlitAPIException:
+        st.rerun()
+
+
 @st.fragment
 def render_physical_operator(html,configuration):
     revision=hashlib.sha256(html.encode()).hexdigest()
@@ -158,11 +182,11 @@ def render_physical_operator(html,configuration):
     if isinstance(request,dict) and request.get('kind')=='document_needed' and request.get('token')!=st.session_state.get('physical_document_token'):
         st.session_state.physical_document_token=request['token']
         st.session_state.physical_force_document=True
-        st.rerun(scope='fragment')
+        rerun_physical_operator()
     if configuration['active'] and isinstance(request,dict) and request.get('request_id') and request['request_id']!=st.session_state.get('elastic_operator_processed'):
-        st.session_state.elastic_operator_processed=request['request_id']
         try:
-            from elastic_operator import calculate as calculate_operator_rf
+            if getattr(acoustic_engine,'SOURCE_REVISION_AT_IMPORT',None)!=configuration['engine_revision']:
+                raise RuntimeError('Le code du moteur a changé : redémarrer le serveur de l’application avant de recalculer. / Engine code changed: restart the application server before recalculating.')
             progress_bar=st.progress(0,text='Calcul du RF 3D / Computing 3D RF')
             def physical_progress(done,total,text):progress_bar.progress(min(done/total,1.),text=text+' · '+str(done)+'/'+str(total))
             result_cache=st.session_state.setdefault('elastic_operator_result_cache',{})
@@ -173,14 +197,15 @@ def render_physical_operator(html,configuration):
                 rf['evaluation_seconds']=0.
                 response=dict(request_id=request['request_id'],fingerprint=request['fingerprint'],rf=rf)
             else:
-                response=calculate_operator_rf(request,configuration,physical_progress)
+                response=acoustic_engine.calculate(request,configuration,physical_progress)
                 result_cache[request['fingerprint']]=response['rf']
                 while len(result_cache)>4:del result_cache[next(iter(result_cache))]
             progress_bar.empty()
         except Exception as error:
             response=dict(request_id=request['request_id'],fingerprint=request.get('fingerprint'),error=str(error))
+        st.session_state.elastic_operator_processed=request['request_id']
         st.session_state.elastic_operator_response=response
-        st.rerun(scope='fragment')
+        rerun_physical_operator()
 
 render_physical_operator(operator_front(st.session_state.manual_html,manual_text,(ROOT/'assets'/'FICHES_ACOUSTIQUE_FR_EN.html').read_text()),elastic_configuration)
 with st.expander('Recherche acoustique — références et signal RF / Acoustic research — references and RF signal'):

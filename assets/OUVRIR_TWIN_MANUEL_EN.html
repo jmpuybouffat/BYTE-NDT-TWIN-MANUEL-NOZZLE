@@ -1788,7 +1788,7 @@ function adoptV1Distance(){v1Bench.distanceFit=deriveV1Distance();v1Bench.studen
 (function(){
  const shell=document.createElement('main');shell.id='manualWorkflow';document.body.prepend(shell);
  const nav=document.createElement('nav');nav.id='workflowNav';shell.append(nav);
- const title=document.createElement('strong');title.textContent=T('BYTE NDT · Twin contrôle manuel · RF direct R01','BYTE NDT · Manual UT twin · Direct RF R01');nav.append(title);
+ const title=document.createElement('strong');title.id='workflowEngineTitle';title.textContent=T('BYTE NDT · Twin contrôle manuel · RF direct R01','BYTE NDT · Manual UT twin · Direct RF R01');nav.append(title);
  const summary=document.createElement('p');summary.id='workflowSummary';nav.append(summary);
  const pages=document.createElement('div');pages.id='workflowPages';shell.append(pages);
  const stages=[['case','1 · Nozzle','1 · Nozzle',[]],['prepare','2 · Préparer','2 · Prepare',['manualExamPlan']],['flaws','3 · Indications / variantes','3 · Indications / variants',['livingEditor']],['v1','4 · Sonde / V1','4 · Probe / V1',['manualProbeLibrary','v1Workbench']],['dac','5 · CAD / TCG','5 · DAC / TCG',['sdhBlockWorkbench','calibrationPanel']],['transfer','6 · Transfert','6 · Transfer',['materialTransferPanel','manualCalibrationLink']],['scan','7 · Palpage','7 · Scan',[]],['report','8 · Relecture / rapport','8 · Review / report',['recordReview','scanComparison','examinationDossier','examinationJournal']]];
@@ -1938,20 +1938,21 @@ window.addEventListener('load',()=>{
 });
 </script><script>/* Read-only display of saved synthetic waveforms. No acoustic recomputation. */
 const ArchivedRF=(()=>{
- function drawPhysical(canvas,sample,mode,windowMode,T){
+ function drawPhysical(canvas,sample,mode,windowMode,T,pathFamily,physicalRange){
   const rf=sample.elastic_3d_rf,g=canvas.getContext('2d'),W=canvas.width,H=canvas.height,t=rf.time_us;
   const start=windowMode==='gate'?(sample.gate_bounds?.start??t[0]):t[0],end=windowMode==='gate'?(sample.gate_bounds?.end??t.at(-1)):t.at(-1);
-  const range=rf.display_scale_pm||100,max=range*1e-12,signed=mode==='rf',base=signed?H/2:H-45,height=signed?H/2-50:H-90;
+  const range=physicalRange>0?physicalRange:(rf.display_scale_pm||100),max=range*1e-12,signed=mode==='rf',base=signed?H/2:H-45,height=signed?H/2-50:H-90;
   g.fillStyle='#071f29';g.fillRect(0,0,W,H);g.font='13px Arial';g.fillStyle='#d5e7ee';
-  g.fillText(T('RF 3D sauvegardé · pm · sans étalonnage','Saved 3D RF · pm · uncalibrated'),18,22);
+  g.fillText(T('RF 3D sauvegardé · pm · sans étalonnage','Saved 3D RF · pm · uncalibrated')+' · '+pathFamily,18,22);
   g.fillText(start.toFixed(2)+' → '+end.toFixed(2)+' µs · '+(signed?'±':'0–')+range+' pm',35,H-16);
-  const values=mode==='envelope'?rf.envelope_displacement_m:rf.rf_displacement_m;
+  const selected=rf.components_rf?.[pathFamily]||rf;
+  const values=mode==='envelope'?selected.envelope_displacement_m:selected.rf_displacement_m;
   g.strokeStyle=mode==='envelope'?'#ffbf63':'#62d7fa';g.beginPath();let drawing=false;
   values.forEach((value,i)=>{if(t[i]<start||t[i]>end)return;const v=mode==='rectified'?Math.abs(value):value,x=52+(W-78)*(t[i]-start)/(end-start),y=base-Math.max(signed?-1:0,Math.min(1,v/max))*height;drawing?g.lineTo(x,y):g.moveTo(x,y);drawing=true;});g.stroke();
   return {start_us:start,end_us:end,mode,display_max_pm:range};
  }
- function draw(canvas,sample,{mode='envelope',range=20,windowMode='echo'}={},T=(a,b)=>a){
-  if(sample?.elastic_3d_rf)return drawPhysical(canvas,sample,mode,windowMode,T);
+ function draw(canvas,sample,{mode='envelope',range=20,windowMode='echo',pathFamily='TOTAL',physicalRange=0}={},T=(a,b)=>a){
+  if(sample?.elastic_3d_rf)return drawPhysical(canvas,sample,mode,windowMode,T,pathFamily,physicalRange);
   const g=canvas.getContext('2d'),W=canvas.width,H=canvas.height,events=sample?.echo_events||[],waves=events.filter(e=>e.waveform),gain=10**((sample?.gain_db||0)/20);
   g.fillStyle='#071f29';g.fillRect(0,0,W,H);g.font='13px Arial';g.fillStyle='#d5e7ee';
   if(!sample){g.fillText(T('Choisir un point enregistré','Select a recorded point'),30,45);return;}
@@ -1968,26 +1969,99 @@ const ArchivedRF=(()=>{
   g.stroke();g.fillStyle='#d5e7ee';g.fillText(T('Signal calculé sauvegardé · gain enregistré ','Saved computed signal · recorded gain ')+(sample.gain_db||0)+' dB · µs',20,22);
   return {start_us:start,end_us:end,mode,display_max_percent:range};
  }
- function controls(parent,canvas,getSample,T=(a,b)=>a){
+ function drawBscan(canvas,samples,selected,{pathFamily='TOTAL',physicalRange=100}={},T=(a,b)=>a){
+  const records=samples.filter(s=>s.elastic_3d_rf?.time_us?.length>1);
+  if(!records.length)return false;
+  const first=Math.min(...records.map(s=>s.elastic_3d_rf.time_us[0])),last=Math.max(...records.map(s=>s.elastic_3d_rf.time_us.at(-1)));
+  const g=canvas.getContext('2d'),W=canvas.width,H=canvas.height,left=W*40/720,width=W*650/720,top=40,height=H-95;
+  const range=Number.isFinite(physicalRange)&&physicalRange>0?physicalRange:100;
+  g.fillStyle='#071f29';g.fillRect(0,0,W,H);g.font='13px Arial';g.fillStyle='#d5e7ee';
+  g.fillText(T('B-scan RF 3D · enveloppe','3D RF B-scan · envelope')+' · '+pathFamily+' · 0–'+range+' pm',20,22);
+  const nearest=(times,t)=>{let lo=0,hi=times.length-1;while(hi-lo>1){const mid=(lo+hi)>>1;if(times[mid]<t)lo=mid;else hi=mid;}return Math.abs(times[lo]-t)<=Math.abs(times[hi]-t)?lo:hi;};
+  samples.forEach((sample,column)=>{
+   const rf=sample.elastic_3d_rf,part=pathFamily==='TOTAL'?rf:rf?.components_rf?.[pathFamily];
+   for(let row=0;row<height;row++){
+    const time=first+(last-first)*(row+.5)/height;
+    let color='#283e49';
+    if(part?.envelope_displacement_m&&rf.time_us[0]<=time&&time<=rf.time_us.at(-1)){
+     const value=part.envelope_displacement_m[nearest(rf.time_us,time)];
+     if(Number.isFinite(value)){
+      const a=Math.max(0,Math.min(1,value*1e12/range));
+      color='rgb('+Math.round(7+248*a)+','+Math.round(31+180*Math.sqrt(a))+','+Math.round(41+150*Math.sin(a*Math.PI))+')';
+     }
+    }
+    g.fillStyle=color;g.fillRect(left+column*width/samples.length,top+row,width/samples.length,1);
+   }
+   if(column===selected){g.strokeStyle='#ffcd57';g.lineWidth=2;g.strokeRect(left+column*width/samples.length,top,width/samples.length,height);}
+  });
+  g.fillStyle='#d5e7ee';g.fillText(first.toFixed(2)+' → '+last.toFixed(2)+' µs · '+T('Colonnes = points enregistrés ; gris = données absentes.','Columns = recorded points; grey = unavailable data.'),20,H-15);
+  return {start_us:first,end_us:last,path_family:pathFamily,display_max_pm:range};
+ }
+ function controls(parent,canvas,getSample,T=(a,b)=>a,context={}){
   const row=document.createElement('div');row.style.cssText='display:flex;flex-wrap:wrap;gap:12px;padding:12px 0;align-items:center';
   const make=(id,label,options,value)=>{const l=document.createElement('label');l.textContent=label+' ';const s=document.createElement('select');s.id=id;for(const [v,text] of options){const o=document.createElement('option');o.value=v;o.textContent=text;s.append(o);}s.value=value;l.append(s);row.append(l);return s;};
   const mode=make('archivedRFMode',T('A-scan','A-scan'),[['envelope',T('Enveloppe','Envelope')],['rf',T('RF signé','Signed RF')],['rectified',T('RF redressé','Rectified RF')]],'envelope');
   const range=make('archivedRFRange',T('Échelle','Scale'),[10,20,50,100,200,400,800].map(v=>[String(v),v+' %']),'20');
   const windowMode=make('archivedRFWindow',T('Temps','Time'),[['echo',T('Zoom sur les échos','Echo zoom')],['gate',T('Porte enregistrée','Recorded gate')]],'echo');
-  const render=()=>{range.parentElement.hidden=!!getSample()?.elastic_3d_rf;return draw(canvas,getSample(),{mode:mode.value,range:Number(range.value),windowMode:windowMode.value},T);};
-  for(const select of [mode,range,windowMode])select.onchange=render;
+  const family=make('archivedRFFamily',T('Trajets (aller/retour)','Legs (transmit/receive)'),[['TOTAL','Total'],['DD','DD'],['DR','DR'],['RD','RD'],['RR','RR']],'TOTAL');
+  const physicalRange=make('archivedRFPhysicalRange',T('Échelle mécanique','Mechanical scale'),[.01,.02,.05,.1,.2,.5,1,2,5,10,20,50,100,200,500,1000].map(v=>[String(v),v+' pm']),'100');let lastSample=null;
+  const render=()=>{const sample=getSample(),physical=sample?.elastic_3d_rf;range.parentElement.hidden=!!physical;physicalRange.parentElement.hidden=!physical;family.parentElement.hidden=!physical?.components_rf;if(sample!==lastSample){lastSample=sample;const saved=Number(physical?.display_scale_pm||100);physicalRange.value=Number.isFinite(saved)&&saved>0&&Array.from(physicalRange.options).some(o=>Number(o.value)===saved)?String(saved):'100';}if(!physical?.components_rf)family.value='TOTAL';const options={mode:mode.value,range:Number(range.value),windowMode:windowMode.value,pathFamily:family.value,physicalRange:Number(physicalRange.value)};const result=draw(canvas,sample,options,T);if(physical&&context.bscan){drawBscan(context.bscan,context.getSamples(),context.getIndex(),options,T);if(context.scope)context.scope.textContent=T('RF 3D calculés et sauvegardés, sans nouveau calcul ni étalonnage instrument. Carte et colonnes B-scan : ordre des points enregistrés, sans interpolation ni preuve de couverture. B-scan : enveloppe à échelle mécanique fixe ; gris = fenêtre ou famille non enregistrée.','Saved computed 3D RF, without new calculation or instrument calibration. Map and B-scan columns: recorded points, without interpolation or coverage proof. B-scan: envelope at fixed mechanical scale; grey means an unavailable time window or path family.');}return result;};
+  for(const select of [mode,range,windowMode,family,physicalRange])select.onchange=render;
   parent.append(row);return {render,row};
  }
- return {draw,controls};
+ return {draw,drawBscan,controls};
 })();
 if(typeof module!=='undefined')module.exports=ArchivedRF;
 
 (function(){
  const point=document.getElementById('reviewPoint'),canvas=document.getElementById('reviewAscan');if(!point||!canvas)return;
  const holder=document.createElement('div');point.after(holder);
- const view=ArchivedRF.controls(holder,canvas,()=>samples[Number(point.value)],T);
+ const view=ArchivedRF.controls(holder,canvas,()=>samples[Number(point.value)],T,{bscan:document.getElementById('reviewBscan'),getSamples:()=>samples,getIndex:()=>Number(point.value),scope:document.getElementById('reviewScope')});
  const previous=drawRecordedReview;drawRecordedReview=function(){previous();view.render();};
  point.onchange=()=>drawRecordedReview();drawRecordedReview();
+})();
+
+/* Readable export of immutable 3D captures; never recomputes acoustic fields. */
+(function(){
+ const originalSummary=standardReport;
+ standardReport=function(){
+  const report=originalSummary(),models=[...new Set(samples.map(s=>s.signal_model).filter(Boolean))];
+  if(samples.some(s=>s.elastic_3d_rf)||C.elastic_3d_configuration?.active){
+   report.model=models.length===1?models[0]:(models.length?'MIXED_RECORDED_SIGNAL_MODELS':(C.elastic_3d_configuration?.inner_wall_reflection?'FINITE_3D_CRACK_WEDGE_DIRECT_PLUS_ONE_INNER_REFLECTION_PER_LEG_V1':'FINITE_3D_CRACK_WEDGE_SINGLE_TRANSMISSION_RADIATIVE_PORT_V1'));
+   report.recorded_signal_models=models;report.instrument_calibration_applied_to_3d_rf=false;
+  }
+  return report;
+ };
+ const escape=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const section=(title,value)=>'<h2>'+escape(title)+'</h2><pre>'+escape(JSON.stringify(value,null,2))+'</pre>';
+ function physicalReport(){
+  let html='<!doctype html><meta charset="utf-8"><title>BYTE NDT · RF 3D</title><style>body{font:15px system-ui;margin:30px;max-width:1100px}pre{white-space:pre-wrap;overflow-wrap:anywhere}img{width:100%;max-width:900px}article{break-inside:avoid}h2{margin-top:30px}</style>';
+  html+='<h1>'+escape(T('Compte rendu du twin manuel · RF 3D sauvegardés','Manual twin report · saved 3D RF'))+'</h1><p>'+escape(T('Calcul mécanique de recherche, sans étalonnage instrument ni validation de couverture ou d’acceptation. Les images proviennent des RF enregistrés ; aucun nouveau calcul acoustique. Conserver le JSON complet pour reprendre les données.','Research mechanical calculation, without instrument calibration, coverage or acceptance validation. Images use recorded RF; no new acoustic calculation. Keep the complete JSON to restore the data.'))+'</p>';
+  html+=section(T('Opérateur, procédure et observations','Operator, procedure and observations'),standardReport());
+  const selectedFamily=document.getElementById('archivedRFFamily')?.value||'TOTAL';
+  const selectedRange=Number(document.getElementById('archivedRFPhysicalRange')?.value||100);
+  for(const [index,sample] of samples.entries()){
+   html+='<article><h2>'+escape(T('Point enregistré ','Recorded point ')+(index+1))+'</h2>';
+   html+=section(T('Position et réglages enregistrés','Recorded pose and settings'),{azimuth_deg:sample.azimuth_deg,z_mm:sample.z_mm,heading_deg:sample.heading_deg,probe:sample.probe,signal_model:sample.signal_model,gate:sample.gate_bounds});
+   const rf=sample.elastic_3d_rf;
+   if(rf){
+    html+=section(T('Contexte acoustique enregistré','Recorded acoustic context'),{model:rf.model,scope:rf.scope,indication:rf.indication,geometry:rf.geometry,material:rf.material||{status:'NOT_STORED_PER_POINT_IN_THIS_OLDER_RECORD'},configuration:rf.configuration,source:rf.source,source_positions_mm:rf.source_positions_mm,analytic_force_peak_N:rf.analytic_force_peak_N,frequency_min_hz:rf.frequency_hz[0],frequency_max_hz:rf.frequency_hz.at(-1),frequency_count:rf.frequency_hz.length,time_window_us:[rf.time_us[0],rf.time_us.at(-1)],calibration_applied:rf.calibration_applied,runtime:rf.runtime,evaluation_seconds:rf.evaluation_seconds});
+    const views=[['TOTAL',rf.display_scale_pm||100]];
+    if(selectedFamily!=='TOTAL'&&rf.components_rf?.[selectedFamily])views.push([selectedFamily,selectedRange]);
+    for(const [family,range] of views){
+     const canvas=document.createElement('canvas');canvas.width=900;canvas.height=330;
+     ArchivedRF.draw(canvas,sample,{mode:'rf',windowMode:'echo',pathFamily:family,physicalRange:range},T);
+     html+='<p>'+escape(T('RF signé · famille ','Signed RF · family ')+family+' · ±'+range+' pm')+'</p><img alt="'+escape(family)+'" src="'+canvas.toDataURL('image/png')+'">';
+    }
+   }else html+=section(T('Réponses archivées du modèle précédent','Archived responses from the previous model'),{events:sample.echo_events,correction:sample.calibration_analysis});
+   html+='</article>';
+  }
+  journalDownload(html,'BYTE_NDT_RAPPORT_MANUEL_'+C.language+'.html','text/html');
+ }
+ for(const id of ['reportExport','exportDetailedManualReport']){
+  const button=document.getElementById(id);if(!button)continue;const original=button.onclick;
+  button.onclick=function(){if(samples.some(s=>s.elastic_3d_rf)||C.elastic_3d_configuration?.active)return physicalReport();return original?.apply(this,arguments);};
+ }
 })();
 </script><script>/* Explicitly resume a compatible recorded pose, then compare one flaw parameter. */
 (function(){
@@ -2039,6 +2113,7 @@ if(typeof module!=='undefined')module.exports=ArchivedRF;
 </script><script id="elasticOfflineGuard">/* An exported HTML can review saved 3D RF; server-side recomputation needs the hosted app. */
 window.addEventListener('load',()=>{
  if(!C.elastic_3d_configuration?.active||window.BYTE_NDT?.elasticOperator)return;
+ const engineTitle=document.getElementById('workflowEngineTitle');if(engineTitle)engineTitle.textContent=T('BYTE NDT · Twin manuel · RF 3D archivé','BYTE NDT · Manual twin · Archived 3D RF');
  const panel=document.getElementById('broadbandLivePanel');
  const text=T('Dossier RF 3D : les captures restent lisibles à l’étape 8. Le nouveau calcul avec sabot demande l’application hébergée.','3D RF dossier: saved captures remain readable at step 8. New wedge-coupled calculations require the hosted application.');
  panel.replaceChildren(Object.assign(document.createElement('p'),{textContent:text}));

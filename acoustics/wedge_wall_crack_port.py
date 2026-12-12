@@ -8,6 +8,7 @@ wall/crack self-interaction, junction scattering and surface/creeping waves.
 from dataclasses import dataclass,replace
 import numpy as np
 from .wedge_reflected_paths import solve_paths,transmitted_reflected_green
+from .wedge_reflected_paths_batch import solve_paths_batch
 from .elastic_crack import traction_per_omega
 
 MODEL='FINITE_3D_CRACK_WEDGE_DIRECT_PLUS_ONE_INNER_REFLECTION_PER_LEG_V1'
@@ -21,7 +22,7 @@ class WallIllumination:
     statistics: object
 
 
-def prepare(direct,*,thickness_mm=None):
+def prepare(direct,*,thickness_mm=None,batched_paths=True):
     """Prepare one inner-wall reflection in each illuminating P/T branch.
 
     The direct Illumination supplies the immutable crack quadrature, aperture
@@ -44,12 +45,19 @@ def prepare(direct,*,thickness_mm=None):
         if np.any(np.r_[points[:,2],corners[:,2]]>=thickness):raise ValueError('Complete crack must lie inside the slab')
     nodes=[];modes=[];coefficients=[];travel=[];minimum=[];frequency=4e6
     counts={a+b:0 for a in ('P','T') for b in ('P','T')};missing=dict.fromkeys(counts,0)
+    bundles={}
+    if direct.contact_geometry=='cylinder' and batched_paths:
+        for source_index,(source,weight) in enumerate(zip(direct.sources_mm,direct.force_weights)):
+            if weight==0:continue
+            for mi in ('P','T'):
+                for mo in ('P','T'):
+                    bundles[source_index,mi,mo]=solve_paths_batch(direct.steel,direct.wedge,source,points,mi,mo,outer_radius_mm=outer,thickness_mm=thickness)
     for node,target in enumerate(points):
-        for source,pol,weight,emission in zip(direct.sources_mm,direct.polarizations,direct.force_weights,direct.excitation_delays_us):
+        for source_index,(source,pol,weight,emission) in enumerate(zip(direct.sources_mm,direct.polarizations,direct.force_weights,direct.excitation_delays_us)):
             if weight==0:continue
             for mi in ('P','T'):
                 for mode_index,mo in enumerate(('P','T')):
-                    paths=solve_paths(direct.steel,direct.wedge,source,target,mi,mo,geometry=direct.contact_geometry,outer_radius_mm=outer,thickness_mm=thickness)
+                    paths=(bundles[source_index,mi,mo][node] if bundles else solve_paths(direct.steel,direct.wedge,source,target,mi,mo,geometry=direct.contact_geometry,outer_radius_mm=outer,thickness_mm=thickness))
                     if not paths:missing[mi+mo]+=1
                     for path in paths:
                         field=transmitted_reflected_green(direct.wedge,direct.steel,path,frequency)

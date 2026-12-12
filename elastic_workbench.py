@@ -3,7 +3,7 @@ import hashlib
 import json
 import re
 import streamlit as st
-from acoustics.dossier_crack import calculate, FIELDS
+from acoustics.dossier_crack import calculate, FIELDS, MODEL
 
 
 def configuration(document):
@@ -60,6 +60,9 @@ def render(document):
     saved=st.session_state.get('elastic_dossier_result')
     if not saved or saved[0]!=revision or saved[1]['dossier_indication_id']!=flaw['id']:return
     result=saved[1]
+    if result.get('model')!=MODEL:
+        st.info('Modèle de phase mis à jour : relancer le calcul. / Phase model updated: calculate again.')
+        return
     st.warning('Étalonnage non appliqué à ce calcul mécanique : les références V1/CAD du moteur scalaire ne sont pas transférées. / Calibration is not applied to this mechanical calculation: scalar-engine V1/DAC references are not transferred.')
     st.caption('Résultat au clic Calculer, selon les paramètres exportés ci-dessous. / Result from the last Calculate click, with parameters in the export below.')
     import pandas as pd

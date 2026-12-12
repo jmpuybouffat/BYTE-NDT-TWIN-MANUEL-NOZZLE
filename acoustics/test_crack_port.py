@@ -12,8 +12,24 @@ class CrackPort(unittest.TestCase):
             p=prepare(S,[[0,0,-distance_mm]],[pol],[1],[0,0,0],[0,0,1],[1,0,0],length,width,(16,8))
             value=transfer(p,frequency)['displacement_per_force_m_N']
             k=2*math.pi*frequency/speed
-            expected=1j*k*(length*width*1e-6)*np.exp(2j*k*distance)/(8*math.pi**2*S.density*speed**2*distance**2)
+            expected=-1j*k*(length*width*1e-6)*np.exp(2j*k*distance)/(8*math.pi**2*S.density*speed**2*distance**2)
             self.assertLess(abs(value-expected)/abs(expected),.001)
+
+    def test_free_plane_image_phase_with_gaussian_taper(self):
+        # Independent physical sign check: stationary-phase limit of the
+        # traction-free half-space image Green response, fixed Tx/Rx force axis.
+        # The taper gives an analytic Fresnel integral with negligible edges.
+        distance_mm=1e5;width_mm=600.;f=1e6
+        port=prepare(S,[[0,0,-distance_mm]],[[1,0,0]],[1],[0,0,0],[0,0,1],[1,0,0],6000,6000,(80,80))
+        for node in port['nodes']:
+            rho2=float(np.sum(node['point_mm'][:2]**2))
+            node['area_m2']*=math.exp(-rho2/(width_mm*width_mm))
+        actual=transfer(port,f)['displacement_per_force_m_N']
+        r=distance_mm*.001;w=width_mm*.001;k=2*math.pi*f/S.shear;mu=S.density*S.shear**2
+        image=np.exp(2j*k*r)/(8*math.pi*mu*r)
+        expected=image/(1+1j*r/(k*w*w))
+        self.assertLess(abs(actual-expected)/abs(expected),.01)
+        self.assertGreater((actual/expected).real,.99)
 
     def test_finite_source_convergence_and_normal_invariance(self):
         args=(S,[[199.9,0,-100]],[[2**-.5,0,2**-.5]],[1],[190,0,-90])

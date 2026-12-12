@@ -11,7 +11,7 @@ class ElasticCrack(unittest.TestCase):
         for mode,pol,speed in [('P',[0,0,1],S.longitudinal),('T',[1,0,0],S.shear),('T',[0,1,0],S.shear)]:
             value=plane_wave_amplitude(S,4e6,mode,[0,0,1],pol,mode,[0,0,-1],pol,[0,0,1],[1,0,0],6,3)
             k=2*math.pi*4e6/(1000*speed)
-            self.assertAlmostEqual(abs(value-1j*k*area/(2*math.pi)),0,places=11)
+            self.assertAlmostEqual(abs(value+1j*k*area/(2*math.pi)),0,places=11)
 
     def test_reciprocal_bistatic_pair(self):
         di=np.array([.3,0,math.sqrt(.91)]);do=np.array([.5,0,-math.sqrt(.75)])

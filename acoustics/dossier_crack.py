@@ -8,7 +8,7 @@ from .elastic_interface import Solid
 from .crack_port import prepare, synthesize
 from .scattering_domains import assess
 
-MODEL = 'RECIPROCAL_ELASTIC_KIRCHHOFF_OPEN_PLANAR_CRACK_EFFECTIVE_FORCE_PORT'
+MODEL = 'RECIPROCAL_ELASTIC_KIRCHHOFF_OPEN_PLANAR_CRACK_EFFECTIVE_FORCE_PORT_V2'
 FIELDS = ('azimuth_deg','z_mm','depth_mm','length_mm','width_mm','orientation_deg','normal_tilt_deg','roll_deg')
 
 

@@ -57,7 +57,7 @@ def prepare(solid,sources_mm,polarizations,weights,center_mm,normal,axis,length_
             terms.append(dict(label=label,opening=opening,traction=traction,delay_s=delay));labels.add(label)
         prepared.append(dict(point_mm=q,area_m2=float(area),terms=terms))
     return dict(solid=solid,nodes=prepared,labels=sorted(labels),minimum_leg_time_s=min(minimum_time_length),
-        counts=counts,scope='RECIPROCAL_ELASTIC_KIRCHHOFF_OPEN_PLANAR_CRACK_EFFECTIVE_FORCE_PORT',
+        counts=counts,scope='RECIPROCAL_ELASTIC_KIRCHHOFF_OPEN_PLANAR_CRACK_EFFECTIVE_FORCE_PORT_V2',
         reflections=reflections,area_m2=float(sum(areas)))
 
 
@@ -72,13 +72,14 @@ def transfer(port,frequency_hz,components=False):
             if components:
                 groups.setdefault(term['label'],[np.zeros(3,complex),np.zeros(3,complex)])
                 groups[term['label']][0]+=o;groups[term['label']][1]+=t
-        total+=1j*w*node['area_m2']*np.dot(opening,traction)
+        # local_opening is minus the physical upper-minus-lower jump.
+        total-=1j*w*node['area_m2']*np.dot(opening,traction)
         if components:
             for a,(oa,ta) in groups.items():
                 for b,(ob,tb) in groups.items():
                     # Symmetric partition; sum over all ordered pairs equals total.
                     key=a+'|'+b
-                    parts[key]=parts.get(key,0j)+.5j*w*node['area_m2']*(np.dot(oa,tb)+np.dot(ob,ta))
+                    parts[key]=parts.get(key,0j)-.5j*w*node['area_m2']*(np.dot(oa,tb)+np.dot(ob,ta))
     return dict(displacement_per_force_m_N=complex(total),components=parts,
         minimum_leg_wavelengths=port['minimum_leg_time_s']*frequency_hz,
         scope=port['scope'],reflections=port['reflections'])
@@ -108,7 +109,7 @@ def spectrum(port,frequencies_hz):
         phase=np.exp(1j*omega[:,None,None]*delay[None,:,:])
         op=np.einsum('fnt,ntc->fnc',phase,opening,optimize=False)
         tr=np.einsum('fnt,ntc->fnc',phase,traction,optimize=False)
-        result[start:start+chunk]=1j*omega*np.einsum('fnc,fnc,n->f',op,tr,area,optimize=False)
+        result[start:start+chunk]=-1j*omega*np.einsum('fnc,fnc,n->f',op,tr,area,optimize=False)
     return result
 
 

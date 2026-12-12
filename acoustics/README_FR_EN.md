@@ -301,7 +301,7 @@ solution exacte de fissure finie et ne comprend pas une correction GTD uniforme
 aux bords, le contact d'une fissure fermée ou la diffraction en zone d'ombre.
 
 La convention exp(i k·x − i ωt) est conservée. À incidence normale, l'amplitude
-pulse-écho, projetée sur la polarisation incidente, vaut i k S/(2π), en unités de
+pulse-écho, projetée sur l’axe fixe de réception déclaré, vaut −i k S/(2π), en unités de
 longueur. Inverser la normale géométrique ne change pas la réponse. Les amplitudes
 bistatiques respectent la réciprocité avec leur pondération par c² et leurs bases
 de polarisation déclarées.
@@ -474,3 +474,42 @@ converti. Elle ne constitue donc pas une cadence de palpage RV démontrée.
 Batch evaluation preserves the complex surface integral and its quadrature.
 The reported speedup applies only to a prepared effective-point-force spectrum;
 full probe/path/VR runtime must be measured separately.
+
+
+## Fissure P/SV spectrale convergée / Converged spectral P/SV crack
+
+`spectral_crack_2d.py` résout une fissure finie à faces libres dans un milieu
+isotrope 2D. La base sqrt(1−(x/a)²) U_n(x/a) impose le comportement aux pointes.
+Le symbole spectral traction/ouverture est séparé en une partie statique intégrée
+exactement et une correction dynamique dont la quadrature résout les seuils P/SV.
+Réflexion, conversion et interaction avec les pointes appartiennent à cette même
+solution : aucune seconde contribution Kirchhoff ou GTD n’est ajoutée.
+
+Les tests contrôlent la convergence en ordre et en troncature spectrale, le résidu
+de traction reconstruit sur les faces, le bilan énergétique par théorème optique,
+la réciprocité et les changements d’échelle. À 4 MHz, fissure de 6 mm et matériaux
+exemples déclarés dans les tests, les ordres 36 et 44 diffèrent d’environ 5,4e−8
+sur les quatre coefficients complexes testés (troncature 50). Ce résultat est un
+contrôle numérique de ce cas, pas une précision garantie du nozzle.
+
+La géométrie est invariante dans la troisième direction. La largeur et la longueur
+de la fissure rectangulaire 3D du dossier ne peuvent donc pas être remplacées
+silencieusement par cette longueur 2D. Ce solveur dépend de SciPy, reste séparé
+du moteur opérateur et ne constitue pas un raccordement 3D terminé. Le noyau
+historique `finite_crack_2d.py` reste conservé pour reproduire ses références ;
+sa convergence insuffisante ne devient pas validée par ces nouveaux résultats.
+
+La réponse mécanique de recherche `crack_port.py` porte maintenant l’identifiant
+V2 : son signe utilise le saut physique de déplacement. Un contrôle indépendant
+par limite de réflexion sur un plan libre et fonction de Green image vérifie la
+phase. Les résultats V1 doivent être recalculés ; le panneau de recherche refuse
+de présenter un ancien résultat comme V2. Les captures RF opérateur archivées
+et leur modèle scalaire ne sont pas modifiés.
+
+The spectral solver enforces crack-tip behaviour and checks convergence,
+free-face traction, reciprocity, scaling and the elastic optical theorem.
+It is a finite **2D** P/SV crack, not the finite rectangular 3D nozzle flaw.
+The research mechanical force port now uses the physical displacement-jump sign
+(model V2), checked independently against a free-plane image Green function.
+Existing operator archives are unchanged. Independent experimental validation
+and full 3D operator coupling remain pending.

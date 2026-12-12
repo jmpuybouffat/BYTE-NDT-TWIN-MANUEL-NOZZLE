@@ -71,6 +71,7 @@ def plane_wave_amplitude(solid,frequency_hz,incident_mode,incident_direction,inc
                          normal,axis,length_mm,width_mm):
     """Bistatic far-field displacement amplitude along chosen Rx axis, in mm.
 
+    The negative sign converts minus-opening to physical displacement jump.
     Symmetrized local-opening/traction pairing enforces reciprocal force-port
     normalization. Not an exact crack solution away from PO validity regimes.
     """
@@ -84,7 +85,7 @@ def plane_wave_amplitude(solid,frequency_hz,incident_mode,incident_direction,inc
     tr=traction_per_omega(solid,-do,er,normal,outgoing_mode)
     pairing=.5*(np.dot(oi,tr)+np.dot(orx,ti))*1j*w
     area=rectangular_fourier(normal,axis,length_mm,width_mm,w*(di/ci-do/co))
-    return complex(1000*pairing*area/(4*math.pi*solid.density*co**2))
+    return complex(-1000*pairing*area/(4*math.pi*solid.density*co**2))
 
 
 def rectangle_nodes(center_mm,normal,axis,length_mm,width_mm,counts=(16,8)):

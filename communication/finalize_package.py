@@ -36,7 +36,9 @@ def main():
   subprocess.run(['ffmpeg','-hide_banner','-v','error','-i',str(movie),'-map','0:v:0','-f','null','-'],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
   timing=json.loads((out/'sources_video/capture_timing.json').read_text());raw=out/'sources_video'/timing['raw_file']
   sources=BASE/'VIDEO_SOURCES'/lang;sources.mkdir(parents=True,exist_ok=True)
-  shutil.copyfile(raw,sources/'ACTUAL_PROBE_RF_CAPTURE.webm');shutil.copyfile(out/'sources_video/capture_timing.json',sources/'CAPTURE_TIMING.json')
+  shutil.copyfile(raw,sources/'ACTUAL_PROBE_RF_CAPTURE.webm')
+  timing['original_capture_filename']=timing['raw_file'];timing['raw_file']='ACTUAL_PROBE_RF_CAPTURE.webm'
+  (sources/'CAPTURE_TIMING.json').write_text(json.dumps(timing,indent=2))
   for file in (out/'sources_video/edit').glob('*.png'):shutil.copyfile(file,sources/file.name)
   for htmlfile in [out/'START.html',out/f'APERÇU_SLIDES_{lang}.html']:
    parser=Links();parser.feed(htmlfile.read_text())

@@ -79,6 +79,20 @@ elif st.session_state.get('manual_asset_revision') != asset_revision:
 st.session_state.manual_asset_revision = asset_revision
 st.title('BYTE NDT · Twin manuel nozzle / Manual nozzle twin')
 st.caption('Version du moteur / Engine version : RF direct R01 · ' + asset_revision[:8])
+# Direct browser download, outside the ChatGPT document preview.
+@st.cache_resource(show_spinner=False)
+def preparation_package_bytes(path, modified_ns):
+    return Path(path).read_bytes()
+
+package_path = ROOT / 'assets' / 'BYTE_NDT_PACKAGE_PREPARATION_FR_EN.zip'
+if package_path.is_file():
+    st.download_button(
+        'Télécharger le package FR/EN — ZIP / Download FR/EN package',
+        preparation_package_bytes(str(package_path), package_path.stat().st_mtime_ns),
+        file_name='BYTE_NDT_TWIN_PACKAGE_FR_EN_2026-12-12.zip',
+        mime='application/zip', on_click='ignore', key='download_preparation_package',
+    )
+    st.caption('Version de préparation · PDF, PowerPoint, vidéos et cas synthétique. Après téléchargement : Extraire tout → START_FR_EN.html. / Preparation edition: PDF, PowerPoint, videos and synthetic case. Extract all → START_FR_EN.html.')
 st.markdown('**Formation et étude d’un cas de contrôle manuel ultrasonore d’un piquage (nozzle).** Préparer l’examen, faire varier les indications, apprendre le geste de palpage, relire les relevés et établir le rapport.  \n**Training and case study of manual ultrasonic nozzle inspection.** Prepare the examination, vary indications, practise probe motion, review recorded points and produce the report.')
 with st.expander('Pour les formateurs : création de twins adaptés à vos thèmes / For trainers: tailored training twins'):
     st.markdown('**Un service de création de cas de formation sur demande.** À partir de vos pièces, plans et objectifs pédagogiques, nous étudions un twin avec scénarios, indications et variantes, gestes à travailler, relecture et rapport. Le périmètre acoustique et le raccordement RV sont précisés avec vous.  \n**A service for developing training cases on request.** Starting from your specimens, drawings and learning objectives, we scope a twin with scenarios, indications and variants, practical probe exercises, review and reporting. Acoustic scope and VR integration are agreed with you.')

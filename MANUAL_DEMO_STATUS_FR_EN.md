@@ -154,3 +154,32 @@ outputs retain metre units, with no artificial screen-height percentage mapping.
 Tests use analytic fixtures, not newly computed SDH captures. This module is not
 yet connected to the operator desk; elastic calibration-reflector responses
 still need to be connected. Metadata alone does not validate reference physics.
+
+### Ouverture mécanique distribuée / Distributed mechanical aperture
+
+Le moteur hébergé propose désormais POINT ou RECTANGULAR (ouverture de forces
+internes longitudinales cohérentes), avec dimensions explicites et quadrature
+3×3, 5×5 ou 9×9. La force totale reste 1 N. Chaque source possède ses propres
+trajets réfractés et phases ; le calcul additionne les contributions avant la
+réponse de la fissure et utilise cette même ouverture en réception. Les sources
+qui traversent le contact sont refusées. Ce n'est pas un modèle de piston
+piézoélectrique ni une expansion multi-gaussienne. Une étude de convergence de
+l'ouverture est nécessaire pour chaque taille/bande/pose ; les quatre tests du
+module vérifient normalisation, géométrie, limite ponctuelle, directivité de
+Fraunhofer et superposition cohérente au travers du sabot. Ils ne constituent
+pas une validation complète des nouvelles captures RF distribuées. Le choix
+POINT conserve le comportement précédent. Les anciens JSON sans choix
+explicite sont repris en POINT. La nouvelle source n'achève pas le raccordement
+des réflecteurs d'étalonnage ni la qualification de l'application.
+
+The hosted engine now offers POINT or RECTANGULAR coherent longitudinal
+internal-force apertures, explicit dimensions and 3×3, 5×5 or 9×9 quadrature.
+Total force stays 1 N. Every source has independent refracted paths and phases;
+contributions are summed before crack response, using the same receive aperture.
+Sources crossing the contact are rejected. This is neither a piezoelectric
+piston nor a multi-Gaussian expansion. Aperture convergence must be established
+for each size/band/pose. Module tests check normalization, geometry, point limit,
+analytic Fraunhofer directivity and coherent wedge-field superposition; they
+are not complete validation of distributed-aperture RF captures. Old JSON files
+without explicit aperture selection restore POINT. Calibration-reflector
+connection and application qualification remain incomplete.

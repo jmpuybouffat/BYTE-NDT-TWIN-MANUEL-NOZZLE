@@ -128,6 +128,16 @@ with st.expander('Reprendre un dossier JSON / Resume an examination JSON'):
                 include_wall=saved_physical.get('inner_wall_reflection',False)
                 if not isinstance(include_wall,bool):raise ValueError('Sélection de réflexion invalide / Invalid reflection selection')
                 restored_settings['elastic_inner_wall_reflection']=include_wall
+                aperture=saved_physical.get('source_aperture','POINT')
+                if aperture not in ('POINT','RECTANGULAR'):raise ValueError('Invalid source aperture')
+                restored_settings['elastic_source_aperture']=aperture
+                for name,key in [('aperture_width_mm','elastic_aperture_width'),('aperture_height_mm','elastic_aperture_height')]:
+                    value=saved_physical.get(name,6.)
+                    if isinstance(value,bool) or not isinstance(value,(int,float)) or not math.isfinite(value) or not .1<=value<=30:raise ValueError('Invalid aperture size')
+                    restored_settings[key]=float(value)
+                order=saved_physical.get('aperture_order',5)
+                if type(order) is not int or order not in (3,5,9):raise ValueError('Invalid aperture quadrature')
+                restored_settings['elastic_aperture_order']=order
                 st.session_state.update(restored_settings)
                 st.session_state.elastic_operator_active=True
             else:
@@ -143,6 +153,12 @@ with st.expander('Moteur 3D avec sabot — validation / 3D wedge engine — vali
     elastic_active=st.checkbox('Activer le RF 3D avec sabot / Enable wedge-coupled 3D RF',value=False,key='elastic_operator_active')
     inner_wall_reflection=st.checkbox('Inclure les trajets réfléchis sur la paroi intérieure (validation) / Include inner-wall reflected paths (validation)',value=False,key='elastic_inner_wall_reflection',disabled=not elastic_active)
     st.caption('Source mécanique effective, contact idéal, sans étalonnage instrument. / Effective mechanical source, ideal contact, no instrument calibration.')
+    source_aperture=st.selectbox('Source mécanique / Mechanical source',options=['POINT','RECTANGULAR'],key='elastic_source_aperture')
+    aperture_width=st.number_input('Largeur ouverture mécanique / Mechanical aperture width (mm)',min_value=.1,max_value=30.,value=6.,key='elastic_aperture_width')
+    aperture_height=st.number_input('Hauteur ouverture mécanique / Mechanical aperture height (mm)',min_value=.1,max_value=30.,value=6.,key='elastic_aperture_height')
+    aperture_order=st.selectbox('Quadrature par axe / Quadrature per axis',options=[3,5,9],index=1,key='elastic_aperture_order')
+    if source_aperture=='RECTANGULAR':
+        st.caption('Ouverture uniforme de forces internes cohérentes, force totale 1 N. Ni piston piézoélectrique ni modèle multi-gaussien. Contrôler la convergence 3/5/9 ; davantage de trajets augmentent le temps de calcul. / Uniform coherent internal-force aperture, total force 1 N. Neither a piezoelectric piston nor a multi-Gaussian model. Check 3/5/9 convergence; additional rays increase calculation time.')
     if inner_wall_reflection:
         st.caption('Une réflexion par trajet entre sonde et indication, sur le cylindre principal. Sans écho de fond seul ni jonction du piquage. Calcul de validation lent : davantage de fréquences sont nécessaires ; la première préparation peut prendre plusieurs dizaines de minutes sur une grande indication. / One reflection per probe–flaw leg on the main cylinder. No bare backwall echo or branch junction. Slow validation calculation: more frequencies are required; cold preparation for a large flaw can take tens of minutes.')
     demo_path=ROOT/'assets'/'BYTE_NDT_MANUAL_3D_DEMO.json'
@@ -162,6 +178,7 @@ with st.expander('Moteur 3D avec sabot — validation / 3D wedge engine — vali
         wedge_vt=st.number_input('Sabot VT — exemple / Wedge VT — example (m/s)',min_value=100.,max_value=10000.,value=1100.,key='elastic_wedge_vt')
 elastic_configuration=dict(active=elastic_active,steel_density=steel_density,steel_longitudinal=steel_vl,
                            wedge_density=wedge_density,wedge_longitudinal=wedge_vl,wedge_shear=wedge_vt,wedge_source_height=wedge_height,inner_wall_reflection=inner_wall_reflection)
+elastic_configuration.update(source_aperture=source_aperture,aperture_width_mm=aperture_width,aperture_height_mm=aperture_height,aperture_order=aperture_order)
 elastic_configuration['front_revision']=hashlib.sha256((ROOT/'front_ui.py').read_bytes()+(ROOT/'engine'/'elastic_operator_ui.js').read_bytes()+(ROOT/'engine'/'elastic_transaction.js').read_bytes()).hexdigest()
 elastic_configuration['engine_revision']=hashlib.sha256((ROOT/'elastic_operator.py').read_bytes()+b''.join(p.read_bytes() for p in sorted((ROOT/'acoustics').glob('*.py')))).hexdigest()
 physical_operator=components.declare_component('byte_ndt_physical_operator',path=str(ROOT/'elastic_component'))

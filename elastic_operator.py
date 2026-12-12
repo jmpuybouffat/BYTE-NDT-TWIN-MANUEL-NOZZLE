@@ -14,6 +14,7 @@ import numpy as np
 from acoustics.elastic_interface import Solid
 from acoustics.dossier_crack import frame,number
 from acoustics.wedge_paths import incident_angle_deg
+from acoustics.source_aperture import rectangular_aperture
 from acoustics.wedge_crack_port import prepare as prepare_field,transfer,MODEL
 from acoustics.crack_operator_cache import get_or_prepare
 from acoustics.crack_broadband_3d import synthesize
@@ -49,6 +50,16 @@ def _calculate(request,configuration,progress=None):
     # Operator pose denotes acoustic entry at the OD, not the transducer centre.
     source=(radius+height)*radial+np.array([0.,0.,z])-height*np.tan(alpha)*along
     polarization=-np.cos(alpha)*radial+np.sin(alpha)*along
+    aperture=configuration.get('source_aperture','POINT')
+    if aperture=='POINT':
+        sources,polarizations,force_weights=np.array([source]),np.array([polarization]),np.array([1.])
+    elif aperture=='RECTANGULAR':
+        sources,polarizations,force_weights=rectangular_aperture(
+            source,polarization,np.cross(polarization,along)/np.linalg.norm(np.cross(polarization,along)),
+            number(configuration['aperture_width_mm'],'aperture width'),
+            number(configuration['aperture_height_mm'],'aperture height'),
+            configuration.get('aperture_order',5))
+    else:raise ValueError('Unknown mechanical source aperture')
     fa=math.radians(number(flaw['azimuth_deg'],'flaw azimuth'));depth=number(flaw['depth_mm'],'flaw depth')
     center=np.array([(radius-depth)*np.cos(fa),(radius-depth)*np.sin(fa),number(flaw['z_mm'],'flaw Z')])
     n,u=frame(flaw['azimuth_deg'],number(flaw.get('orientation_deg',0),'flaw orientation'),number(flaw.get('normal_tilt_deg',45),'flaw tilt'),number(flaw.get('roll_deg',0),'flaw roll'))
@@ -56,7 +67,7 @@ def _calculate(request,configuration,progress=None):
     maximum_orders=tuple(2*math.ceil((2*np.pi*(frequency*1.25)/steel.shear*size*.0005+extra)/2) for size,extra in ((length,15),(width,17)))
     if max(maximum_orders)>48:raise ValueError('Cas trop grand pour le mode 3D actuel / Case exceeds current 3D solver size')
     if progress:progress(0,1,'Trajets dans le sabot et la pièce / Wedge and specimen rays')
-    field=prepare_field(steel,wedge,length,width,center,n,u,[source],[polarization],[1.],counts=(48,36),contact_geometry='cylinder',outer_radius_mm=radius,thickness_mm=wall)
+    field=prepare_field(steel,wedge,length,width,center,n,u,sources,polarizations,force_weights,counts=(48,36),contact_geometry='cylinder',outer_radius_mm=radius,thickness_mm=wall)
     include_wall=configuration.get('inner_wall_reflection',False)
     if not isinstance(include_wall,bool):raise ValueError('Boolean inner-wall reflection selection required')
     wall_field=None
@@ -92,7 +103,8 @@ def _calculate(request,configuration,progress=None):
                   scope=WALL_SCOPE if include_wall else 'SINGLE_TRANSMISSION_RAY_WEDGE_FIELD_HOMOGENEOUS_FINITE_CRACK_NO_INTERFACE_SELF_INTERACTION_NO_WALL_RETURNS',
                   pose=dict(pose),indication=dict(flaw),configuration=dict(configuration),geometry=dict(geometry),probe=dict(probe),
                   material=dict(name=data['material'].get('name'),density_kg_m3=steel.density,longitudinal_m_s=steel.longitudinal,shear_m_s=steel.shear),
-                  source_positions_mm=[source.tolist()],force_polarizations=[polarization.tolist()],frequency_controls=controls,
+                  source_positions_mm=sources.tolist(),force_polarizations=polarizations.tolist(),force_weights=force_weights.tolist(),frequency_controls=controls,
+                  aperture_metadata=dict(kind=aperture,quadrature_points=len(sources),total_force_N=1.,model='COHERENT_INTERNAL_LONGITUDINAL_FORCE_APERTURE_NOT_PIEZOELECTRIC_PISTON'),
                   position_reference='PROBE_ACOUSTIC_ENTRY_ON_PIPE_OUTER_SURFACE',
                   source='LONGITUDINAL_COMPONENT_OF_INTERNAL_FORCE_IN_WEDGE',
                   evaluation_seconds=perf_counter()-start,

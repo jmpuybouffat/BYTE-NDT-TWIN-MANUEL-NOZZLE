@@ -513,3 +513,22 @@ The research mechanical force port now uses the physical displacement-jump sign
 (model V2), checked independently against a free-plane image Green function.
 Existing operator archives are unchanged. Independent experimental validation
 and full 3D operator coupling remain pending.
+
+
+## Opérateur de fissure plane 3D / 3D planar crack operator
+
+`crack_traction_3d.py` fournit le symbole de Fourier qui relie le saut physique
+de déplacement à la traction, avec les branches sortantes P/SV/SH. Il conserve
+les composantes tangentielles couplées pour une direction quelconque dans le plan.
+Un calcul indépendant résout les six amplitudes d’ondes des deux demi-espaces
+par continuité de traction et saut de déplacement prescrit. Les tests comparent
+ces deux constructions dans les domaines propagatifs et évanescents, puis
+vérifient incidence normale, réduction 2D, rotation, réciprocité et limite statique.
+
+Ce symbole est une brique de l’équation intégrale de fissure finie, **pas sa
+solution**, ni un signal de sonde complet. Aucun A-scan opérateur n’est remplacé.
+
+The 3D traction/jump Fourier symbol is checked against an independent six-wave
+boundary system, including evanescent waves, and against 2D and static limits.
+A converged finite-surface integral-equation solve and probe coupling remain
+necessary before this operator can supply the nozzle A-scan.

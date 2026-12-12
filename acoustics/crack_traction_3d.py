@@ -25,6 +25,12 @@ def symbol(solid, frequency_hz, tangential_wavevectors):
     if np.any(abs(sp)<1e-13) or np.any(abs(st)<1e-13):
         raise ValueError('Resolve grazing branch points by split quadrature')
     rayleigh=-(beta**2-.5)**2+beta**2*sp*st
+    # Rationalized secular polynomial avoids cancellation of O(beta**4)
+    # terms in the quasi-static, large tangential-wavenumber regime.
+    large=beta>2
+    u=beta[large]**2
+    rayleigh=np.asarray(rayleigh)
+    rayleigh[large]=(((1-xi**2)*u+(xi**2-1.5))*u*u+.5*u-.0625)/(u*sp[large]*st[large]+(u-.5)**2)
     mu=solid.density*solid.shear**2
     parallel=-2*mu*kT*rayleigh/st
     normal=-2*mu*kT*rayleigh/sp

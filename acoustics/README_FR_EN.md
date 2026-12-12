@@ -532,3 +532,84 @@ The 3D traction/jump Fourier symbol is checked against an independent six-wave
 boundary system, including evanescent waves, and against 2D and static limits.
 A converged finite-surface integral-equation solve and probe coupling remain
 necessary before this operator can supply the nozzle A-scan.
+
+
+## Fissure rectangulaire finie 3D / Finite rectangular 3D crack
+
+`finite_crack_3d.py` résout maintenant l’équation intégrale de la fissure ouverte
+rectangulaire dans un solide isotrope homogène **sans frontières extérieures**.
+Il utilise les trois composantes du saut physique de déplacement ; les ondes
+P/SV/SH et leur conversion ne sont pas ajoutées par des poids empiriques.
+Le comportement aux quatre bords est approché par une base produit
+sqrt(1−(x/a)²) U_m(x/a) sqrt(1−(y/b)²) U_n(y/b). Le comportement aux coins
+reste à contrôler par raffinement ; cette base n’en impose pas une solution exacte.
+La réflexion et la diffraction de la fissure sont contenues dans cette résolution.
+Aucun second terme Kirchhoff, Born ou GTD n’y est additionné.
+
+La matrice est l’intégrale de Φ_m(−q) T(q) Φ_n(q)/(2π)² dans le plan spectral.
+Les seuils P/S sont résolus par changement de variable. Des termes statiques
+séparables |qx| et |qy| sont intégrés exactement ; la correction restante conserve
+le symbole 3D complet. Les parités de réflexion séparent huit systèmes linéaires
+sans modifier l’équation. `retain_matrix=False` conserve seulement leurs facteurs
+pour réutiliser la même fissure à plusieurs poses. Une modification de dimensions
+ou de fréquence demande une nouvelle préparation. Une rotation de la fissure se
+traite dans son repère local avec positions **et** polarisations transformées.
+
+`green_traction.py` fournit le gradient analytique de la fonction de Green 3D
+complète, champs proches inclus. Il est contrôlé par différences finies sur le
+Green indépendant, de la limite statique à 5 MHz. `finite_crack_force_port.py`
+projette la traction d’une source ou ouverture de forces internes sur la base de
+fissure, résout le saut, puis calcule le déplacement reçu par réciprocité sans
+conjugaison. La réponse est en **m/N**, pour une excitation mécanique déclarée.
+La phase reçue est également contrôlée contre la limite de rayonnement lointain,
+avec réduction de l’erreur lorsque la distance augmente.
+
+Les contrôles portent sur : équation de traction projetée, traction reconstruite
+sur des points intérieurs, énergie rayonnée L/T calculée indépendamment sur la
+sphère, réciprocité mécanique, covariance par rotation, support fini, changement
+d’échelle, raffinement de base, quadrature et troncature spectrale. Une faible
+résiduelle sur quelques points n’est pas une borne d’erreur globale.
+
+### Cas étudié à 4–5 MHz
+
+Commande reproductible :
+`OPENBLAS_NUM_THREADS=1 python -m acoustics.benchmark_finite_crack_3d --application`.
+`FINITE_CRACK_3D_BENCHMARK.json` conserve les résultats complexes, poses locales,
+contrôles et durées pour une fissure **6 × 3 mm**, avec propriétés exemples
+ρ=7850 kg/m³, cL=5920 m/s, cT=3240 m/s. La direction incidente est déclarée dans
+le JSON ; il ne s’agit pas de l’ensemble des angles d’examen du nozzle.
+
+À 4 MHz, les ordres (32,24) → (36,28), troncature 60, changent les vecteurs
+rétrodiffusés L et T d’environ 9,4e−6 et 9,2e−6 en norme complexe relative.
+À 5 MHz, ordres (44,32), les troncatures 55 → 75 changent la réception mécanique
+des deux poses testées d’environ 2,9e−4 et 1,4e−4. Le faible lobe L testé change
+en revanche encore d’environ 1,7 % : une précision universelle n’est pas revendiquée.
+La traction résiduelle maximale sur les quatre points intérieurs testés est
+respectivement d’environ 0,11 % à 4 MHz et 0,094 % à 5 MHz aux raffinements retenus.
+Ces valeurs sont des diagnostics de ces cas, pas une validation expérimentale.
+
+La préparation mesurée est de l’ordre de dizaines de secondes par fréquence ;
+les facteurs occupent environ 20 à 40 Mo pour les raffinements retenus. Après
+préparation, le port ponctuel testé prend environ 10–25 ms **par fréquence**.
+Cela exclut préparation de toute la bande, ouverture de sonde réelle, synthèse RF,
+interface et murs du tube : aucune cadence RV complète n’est ainsi démontrée.
+
+### Périmètre du raccordement restant / Remaining operator coupling
+
+Ce nouveau port ne remplace pas encore le signal de palpage opérateur. Il reste
+à préparer et vérifier la bande fréquentielle, traiter la sonde/sabot et ses
+références d’étalonnage compatibles, puis le couplage aux frontières du nozzle.
+La réflexion de la fissure ne doit pas être confondue avec les rebonds sur les
+parois : ces derniers ne sont pas inclus dans le solveur homogène présent.
+Les composites anisotropes et atténuants demandent également un autre opérateur
+matériau ; baisser la fréquence du modèle isotrope ne les représente pas.
+
+The finite rectangular 3D crack equation and its exact homogeneous Green
+mechanical force port are implemented and tested, including coherent elastic
+conversion and finite-edge radiation. A separate far-field energy integral,
+pointwise face traction and received-phase limit check the normalization.
+The 4–5 MHz benchmark documents both convergence and remaining tail sensitivity
+near a weak L backscatter lobe. It is not a calibrated nozzle/probe simulation:
+full-band RF preparation, wedge/contact, compatible calibration, wall/junction
+coupling and live operator integration remain pending. Existing recorded operator
+RF and the public preparation package are unchanged.

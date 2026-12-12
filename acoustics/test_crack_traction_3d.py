@@ -55,7 +55,7 @@ class Traction3DTests(unittest.TestCase):
         np.testing.assert_allclose(t,symbol(s,f,-q))
         a=.7;rotation=np.array([[np.cos(a),-np.sin(a),0],[np.sin(a),np.cos(a),0],[0,0,1]])
         np.testing.assert_allclose(symbol(s,f,rotation[:2,:2]@q),rotation@t@rotation.T,rtol=1e-13,atol=1.)
-        q=np.array([3.,4.])*k*100
+        q=np.array([3.,4.])*k*10000
         r=np.linalg.norm(q);h=q/r
         expected=np.zeros((3,3));expected[:2,:2]=-mu*r*(.5*np.eye(2)+(.5-xi**2)*np.outer(h,h));expected[2,2]=-mu*r*(1-xi**2)
         np.testing.assert_allclose(symbol(s,f,q),expected,rtol=2e-5,atol=1.)

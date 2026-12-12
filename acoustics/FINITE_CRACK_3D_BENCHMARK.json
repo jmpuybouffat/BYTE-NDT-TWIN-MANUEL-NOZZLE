@@ -1,0 +1,459 @@
+{
+  "model": "FINITE_3D_RECTANGULAR_TRACTION_FREE_CRACK",
+  "geometry_mm": {
+    "length": 6,
+    "width": 3
+  },
+  "material_example": {
+    "density_kg_m3": 7850,
+    "longitudinal_m_s": 5920,
+    "shear_m_s": 3240
+  },
+  "incident_unit_displacement_direction": [
+    0.2,
+    0.1,
+    -0.9746794344808963
+  ],
+  "quadrature_scale": 1.0,
+  "records": [
+    {
+      "frequency_hz": 4000000.0,
+      "orders": [
+        32,
+        24
+      ],
+      "tail": 60,
+      "preparation_seconds": 13.32889855400208,
+      "prepared_single_frequency_force_port_seconds": 0.010170835997996619,
+      "factor_storage_bytes": 11824128,
+      "backscatter_L_vector_real_imag": [
+        [
+          1.3284540976500248e-06,
+          0.0003369965113186417
+        ],
+        [
+          6.642270488250124e-07,
+          0.00016849825565932086
+        ],
+        [
+          -6.474084443156778e-06,
+          -0.0016423178453704435
+        ]
+      ],
+      "backscatter_T_vector_real_imag": [
+        [
+          -5.6930282596786906e-05,
+          0.00024038867623729087
+        ],
+        [
+          -4.655972367584664e-06,
+          0.0001368254960617011
+        ],
+        [
+          -1.2159540190183573e-05,
+          6.336471527843559e-05
+        ]
+      ],
+      "interior_face_relative_max": 0.0016127757808815704,
+      "interior_face_relative_l2": 0.0010552390622805773,
+      "effective_force_port_fixed_m_per_N": [
+        [
+          -1.2256758670932425e-11,
+          -3.2223369504295285e-12
+        ]
+      ],
+      "effective_force_port_moved_m_per_N": [
+        [
+          -2.2631137503135736e-11,
+          -8.940068838956693e-12
+        ]
+      ]
+    },
+    {
+      "frequency_hz": 4000000.0,
+      "orders": [
+        36,
+        28
+      ],
+      "tail": 60,
+      "preparation_seconds": 18.224505881997175,
+      "prepared_single_frequency_force_port_seconds": 0.01270834999741055,
+      "factor_storage_bytes": 20357568,
+      "backscatter_L_vector_real_imag": [
+        [
+          1.325692887888567e-06,
+          0.0003369980493000567
+        ],
+        [
+          6.628464439442835e-07,
+          0.00016849902465002834
+        ],
+        [
+          -6.460627971312874e-06,
+          -0.0016423253405647223
+        ]
+      ],
+      "backscatter_T_vector_real_imag": [
+        [
+          -5.6931208756185e-05,
+          0.0002403864681674084
+        ],
+        [
+          -4.656487193226995e-06,
+          0.000136824611641156
+        ],
+        [
+          -1.2159783054078595e-05,
+          6.336417145242268e-05
+        ]
+      ],
+      "interior_face_relative_max": 0.001101773251246743,
+      "interior_face_relative_l2": 0.0008470446770078131,
+      "effective_force_port_fixed_m_per_N": [
+        [
+          -1.2256721927830982e-11,
+          -3.2223040677983435e-12
+        ]
+      ],
+      "effective_force_port_moved_m_per_N": [
+        [
+          -2.2631132420889982e-11,
+          -8.94002835023599e-12
+        ]
+      ]
+    },
+    {
+      "frequency_hz": 5000000.0,
+      "orders": [
+        40,
+        32
+      ],
+      "tail": 40,
+      "preparation_seconds": 12.613926115998765,
+      "prepared_single_frequency_force_port_seconds": 0.01527762100158725,
+      "factor_storage_bytes": 32814080,
+      "backscatter_L_vector_real_imag": [
+        [
+          -1.4907518699217783e-06,
+          -5.129388721060541e-06
+        ],
+        [
+          -7.453759349608891e-07,
+          -2.5646943605302706e-06
+        ],
+        [
+          7.265025947633487e-06,
+          2.499754848937988e-05
+        ]
+      ],
+      "backscatter_T_vector_real_imag": [
+        [
+          5.338235652064671e-05,
+          7.708673431485222e-05
+        ],
+        [
+          2.118224384151888e-05,
+          5.0575618044112487e-05
+        ],
+        [
+          1.3127080797693802e-05,
+          2.1006813053654474e-05
+        ]
+      ],
+      "interior_face_relative_max": 0.004522813108520594,
+      "interior_face_relative_l2": 0.0031320144913994097,
+      "effective_force_port_fixed_m_per_N": [
+        [
+          2.7479005382534352e-11,
+          9.34756456892448e-13
+        ]
+      ],
+      "effective_force_port_moved_m_per_N": [
+        [
+          2.8377788914959264e-11,
+          1.6041625580397795e-11
+        ]
+      ]
+    },
+    {
+      "frequency_hz": 5000000.0,
+      "orders": [
+        44,
+        32
+      ],
+      "tail": 40,
+      "preparation_seconds": 15.377734349000093,
+      "prepared_single_frequency_force_port_seconds": 0.02398777800044627,
+      "factor_storage_bytes": 39699968,
+      "backscatter_L_vector_real_imag": [
+        [
+          -1.4926218324115597e-06,
+          -5.128818741489405e-06
+        ],
+        [
+          -7.463109162057798e-07,
+          -2.5644093707447023e-06
+        ],
+        [
+          7.27413901754369e-06,
+          2.4994770752549574e-05
+        ]
+      ],
+      "backscatter_T_vector_real_imag": [
+        [
+          5.3378132192429085e-05,
+          7.708848131089217e-05
+        ],
+        [
+          2.1179769519869953e-05,
+          5.057644997477296e-05
+        ],
+        [
+          1.312596012378833e-05,
+          2.100725688396292e-05
+        ]
+      ],
+      "interior_face_relative_max": 0.0035588150284289887,
+      "interior_face_relative_l2": 0.002543758653447911,
+      "effective_force_port_fixed_m_per_N": [
+        [
+          2.7479011472221598e-11,
+          9.34748695512873e-13
+        ]
+      ],
+      "effective_force_port_moved_m_per_N": [
+        [
+          2.8377784983722857e-11,
+          1.6041647798457054e-11
+        ]
+      ]
+    },
+    {
+      "frequency_hz": 5000000.0,
+      "orders": [
+        44,
+        32
+      ],
+      "tail": 55,
+      "preparation_seconds": 25.294063000997994,
+      "prepared_single_frequency_force_port_seconds": 0.017099331998906564,
+      "factor_storage_bytes": 39699968,
+      "backscatter_L_vector_real_imag": [
+        [
+          -1.6690941175467786e-06,
+          -5.0041039567783534e-06
+        ],
+        [
+          -8.345470587733893e-07,
+          -2.5020519783891767e-06
+        ],
+        [
+          8.134158552929424e-06,
+          2.4386986073381704e-05
+        ]
+      ],
+      "backscatter_T_vector_real_imag": [
+        [
+          5.327430040942388e-05,
+          7.79383682769854e-05
+        ],
+        [
+          2.104778557323326e-05,
+          5.10440458646394e-05
+        ],
+        [
+          1.3091113024256784e-05,
+          2.122962433580167e-05
+        ]
+      ],
+      "interior_face_relative_max": 0.0012697545262862005,
+      "interior_face_relative_l2": 0.001015954883570799,
+      "effective_force_port_fixed_m_per_N": [
+        [
+          2.749458619125077e-11,
+          9.43236320570503e-13
+        ]
+      ],
+      "effective_force_port_moved_m_per_N": [
+        [
+          2.8369247048896746e-11,
+          1.6047673567464486e-11
+        ]
+      ]
+    },
+    {
+      "frequency_hz": 5000000.0,
+      "orders": [
+        44,
+        32
+      ],
+      "tail": 75,
+      "preparation_seconds": 43.797881638001854,
+      "prepared_single_frequency_force_port_seconds": 0.0188021479989402,
+      "factor_storage_bytes": 39699968,
+      "backscatter_L_vector_real_imag": [
+        [
+          -1.736642261171741e-06,
+          -4.944705547891391e-06
+        ],
+        [
+          -8.683211305858705e-07,
+          -2.4723527739456957e-06
+        ],
+        [
+          8.463347485072487e-06,
+          2.409751403546666e-05
+        ]
+      ],
+      "backscatter_T_vector_real_imag": [
+        [
+          5.324234072580425e-05,
+          7.832231380665721e-05
+        ],
+        [
+          2.0999463727342818e-05,
+          5.125227582219458e-05
+        ],
+        [
+          1.3079597318768504e-05,
+          2.1329772239037184e-05
+        ]
+      ],
+      "interior_face_relative_max": 0.0009379001913354697,
+      "interior_face_relative_l2": 0.0007022703057372088,
+      "effective_force_port_fixed_m_per_N": [
+        [
+          2.7501718400458593e-11,
+          9.470597634365244e-13
+        ]
+      ],
+      "effective_force_port_moved_m_per_N": [
+        [
+          2.8365400801820007e-11,
+          1.6049932866694467e-11
+        ]
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "frequency_hz": 4000000.0,
+      "previous_orders": [
+        32,
+        24
+      ],
+      "current_orders": [
+        36,
+        28
+      ],
+      "previous_tail": 60,
+      "current_tail": 60,
+      "relative_complex_vector_changes": {
+        "L": 9.378745273733234e-06,
+        "T": 9.220234923679173e-06,
+        "mechanical_port_fixed": 3.8907595233048504e-06,
+        "mechanical_port_moved": 1.677003770742409e-06
+      }
+    },
+    {
+      "frequency_hz": 5000000.0,
+      "previous_orders": [
+        40,
+        32
+      ],
+      "current_orders": [
+        44,
+        32
+      ],
+      "previous_tail": 40,
+      "current_tail": 40,
+      "relative_complex_vector_changes": {
+        "L": 0.0003659765311514434,
+        "T": 4.847345910749726e-05,
+        "mechanical_port_fixed": 3.5880310323150474e-07,
+        "mechanical_port_moved": 6.921631828419068e-07
+      }
+    },
+    {
+      "frequency_hz": 5000000.0,
+      "previous_orders": [
+        44,
+        32
+      ],
+      "current_orders": [
+        44,
+        32
+      ],
+      "previous_tail": 40,
+      "current_tail": 55,
+      "relative_complex_vector_changes": {
+        "L": 0.04096456232185035,
+        "T": 0.009002576208244404,
+        "mechanical_port_fixed": 0.0006447402738638141,
+        "mechanical_port_moved": 0.00032062066973812317
+      }
+    },
+    {
+      "frequency_hz": 5000000.0,
+      "previous_orders": [
+        44,
+        32
+      ],
+      "current_orders": [
+        44,
+        32
+      ],
+      "previous_tail": 55,
+      "current_tail": 75,
+      "relative_complex_vector_changes": {
+        "L": 0.017163308433175806,
+        "T": 0.00401660347486999,
+        "mechanical_port_fixed": 0.00029407680537129526,
+        "mechanical_port_moved": 0.00013686829610347895
+      }
+    }
+  ],
+  "scope": "UNBOUNDED_ISOTROPIC_SOLID_NO_WEDGE_NO_WALLS_NO_ELECTRONICS",
+  "interpretation": "Convergence at selected angles and interior points only, not a global accuracy bound.",
+  "operator_coupled": false,
+  "experimental_validation": false,
+  "local_face_points_mm": [
+    [
+      0,
+      0
+    ],
+    [
+      0.5,
+      0.4
+    ],
+    [
+      -1,
+      -0.5
+    ],
+    [
+      1.5,
+      0
+    ]
+  ],
+  "effective_force_port": {
+    "fixed_source_mm": [
+      0,
+      0,
+      -12
+    ],
+    "moved_source_mm": [
+      0.5,
+      0,
+      -12
+    ],
+    "polarization": [
+      0.7071067811865476,
+      0,
+      0.7071067811865476
+    ],
+    "force_weights": [
+      1.0
+    ],
+    "excitation_force_N": 1.0
+  }
+}

@@ -21,6 +21,28 @@ Les paramètres sont la masse volumique $\rho$ et les coefficients de Lamé
 $\lambda,\mu$. La lettre $\lambda$ désigne ici un coefficient élastique ; la
 longueur d'onde sera notée $\Lambda$ pour éviter la confusion.
 
+Le **tenseur d'élasticité** a une fonction constitutive :
+$\sigma_{ij}=C_{ijkl}\varepsilon_{kl}$. Il décrit comment les propriétés
+mécaniques d'un matériau transforment une déformation en contraintes. Dans un
+matériau anisotrope, la réponse dépend également de la direction et de la
+polarisation. Dans le modèle isotrope présent,
+$\mu=\rho c_T^2$ et $\lambda=\rho(c_L^2-2c_T^2)$.
+
+Le **sabot et la pièce possèdent chacun leur tenseur d'élasticité et leur masse
+volumique**. Leurs tenseurs ne sont pas additionnés : les champs sont reliés par
+les conditions aux limites de leur interface et sa normale locale. Les propriétés
+des deux milieux et l'incidence déterminent transmission, réflexion et conversion.
+Le contact actuel est idéal entre deux solides ; un film de couplant demanderait
+une couche et des conditions de transmission supplémentaires.
+
+Le **tenseur de Green** joue un autre rôle : il propage la réponse à une force
+entre une source et un récepteur, pour le milieu et les conditions aux limites
+retenus. En fréquence, $u_i(\mathbf x,\omega)=G_{ij}(\mathbf x,\mathbf y,\omega)
+F_j(\omega)$ pour une force ponctuelle. La pièce n'est donc pas réduite à un
+tenseur : sa géométrie, ses surfaces, les indications et les propriétés du matériau
+participent ensemble à la réponse acoustique. Les retours de toutes les parois du
+nozzle ne sont pas encore inclus dans le modèle couplé actuellement disponible.
+
 ### 2. Conservation de la quantité de mouvement : équation de Navier
 
 Sans force volumique :
@@ -182,6 +204,18 @@ it from the Lamé parameter $\lambda$.
 Harmonic time dependence converts time derivatives to $-i\omega$ and leads to
 Helmholtz equations in homogeneous regions. The outgoing scalar Green function
 is $e^{ikr}/(4\pi r)$; the elastic Green function is a tensor.
+
+The **elasticity tensor** is constitutive: $\sigma_{ij}=C_{ijkl}\varepsilon_{kl}$.
+It specifies how material stiffness converts strain into stress; anisotropic
+response also depends on direction and polarization. The wedge and specimen each
+have their own elasticity tensor and density. Their fields are coupled by interface
+conditions and the local surface normal, rather than by adding the tensors.
+The current contact is ideal between solids; a couplant film needs another layer.
+
+The **Green tensor** propagates a force response between source and receiver for
+the material and boundary conditions retained. Geometry, surfaces and indications
+also determine the response: the specimen is not just a material tensor. Complete
+nozzle-wall returns are not yet included in the currently coupled model.
 
 ### Boundary conditions and modes
 

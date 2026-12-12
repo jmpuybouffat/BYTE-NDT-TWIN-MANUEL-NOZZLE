@@ -19,4 +19,8 @@ for lang in ('FR','EN'):
     assert n==1
     text,n=re.subn(r'<script>/\* Explicitly resume a compatible recorded pose,.*?</script>',lambda m:'<script>'+(ROOT/'engine/variation_operator_ui.js').read_text()+'</script>',text,count=1,flags=re.S)
     assert n==1
+    guard='<script id="elasticOfflineGuard">'+(ROOT/'engine'/'elastic_offline_guard.js').read_text()+'</script>'
+    if '<script id="elasticOfflineGuard">' in text:
+        text=re.sub(r'<script id="elasticOfflineGuard">.*?</script>',lambda _:guard,text,count=1,flags=re.S)
+    else:text=text.replace('</body>',guard+'</body>')
     path.write_text(text)

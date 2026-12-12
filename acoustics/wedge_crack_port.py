@@ -11,6 +11,7 @@ import math
 import numpy as np
 from scipy.special import roots_chebyu,eval_chebyu
 from .wedge_paths import planar_path,cylinder_paths,transmitted_green
+from .wedge_paths_batch import cylinder_paths_batch
 from .elastic_crack import traction_per_omega
 from .crack_broadband_3d import synthesize as synthesize_rf
 
@@ -59,7 +60,7 @@ class Illumination:
 
 
 def prepare(steel,wedge,length_mm,width_mm,center_mm,normal,length_axis,sources_mm,polarizations,weights,
-            *,counts=(24,24),contact_geometry='plane',outer_radius_mm=200.,thickness_mm=20.,excitation_delays_us=None):
+            *,counts=(24,24),contact_geometry='plane',outer_radius_mm=200.,thickness_mm=20.,excitation_delays_us=None,batched_paths=True):
     """Trace the entire crack quadrature once; reuse ray geometry across frequency.
 
     Plane contact: wedge z<0, steel z>0. Cylinder contact: wedge outside radius,
@@ -92,13 +93,19 @@ def prepare(steel,wedge,length_mm,width_mm,center_mm,normal,length_axis,sources_
         if not math.isfinite(outer_radius_mm) or not math.isfinite(thickness_mm) or not 0<thickness_mm<outer_radius_mm:raise ValueError('Invalid pipe dimensions')
         radii=np.linalg.norm(np.r_[points,corners][:,:2],axis=1)
         if np.any(np.linalg.norm(sources[:,:2],axis=1)<=outer_radius_mm) or np.any(radii>=outer_radius_mm) or np.any(radii<=outer_radius_mm-thickness_mm):raise ValueError('Wedge sources outside cylinder and crack surface inside steel wall required')
+    bundles={}
+    if contact_geometry=='cylinder' and batched_paths:
+        for source_index,(source,weight) in enumerate(zip(sources,weights)):
+            if weight==0:continue
+            for mode_index,mode in enumerate(('P','T')):
+                bundles[source_index,mode_index]=cylinder_paths_batch(steel,source,points,wedge.longitudinal,mode,outer_radius_mm,thickness_mm)
     term_nodes=[];term_modes=[];coefficients=[];travel=[];minimum=[];reference_frequency=4e6
     for node,target in enumerate(points):
-        for source,pol,weight,emission in zip(sources,pols,weights,delays):
+        for source_index,(source,pol,weight,emission) in enumerate(zip(sources,pols,weights,delays)):
             if weight==0:continue
             for mode_index,mode in enumerate(('P','T')):
                 paths=([planar_path(steel,source,target,wedge.longitudinal,mode=mode)] if contact_geometry=='plane' else
-                       cylinder_paths(steel,source,target,wedge.longitudinal,mode=mode,outer_radius_mm=outer_radius_mm,thickness_mm=thickness_mm))
+                       (bundles[source_index,mode_index][node] if bundles else cylinder_paths(steel,source,target,wedge.longitudinal,mode=mode,outer_radius_mm=outer_radius_mm,thickness_mm=thickness_mm)))
                 if not paths:raise ValueError('Direct transmitted ray missing: bore-shadow/junction diffraction unsupported')
                 for path in paths:
                     green=transmitted_green(wedge,steel,path,reference_frequency)

@@ -23,30 +23,37 @@ Mathematical verification and physical validation remain distinct.
 | Tube cylindrique 3D et trajets entre deux points | Intersections, Snell, occultation, temps réciproques vérifiés | Jonction du piquage et périmètre du sabot à traiter |
 | Référence SDH élastique | Solution cylindrique P/SV idéale, traction, énergie et convergence vérifiées | Couplage faisceau et géométrie SDH finie avant usage comme signal d'examen |
 | Green et chaîne de réception | Contrôle indépendant sur une petite inclusion de densité faible | Ce cas ne remplace pas le manque de fusion/fissure |
-| Indication finie MF1 | Réponse directe scalaire existante | Loi élastique finie adaptée à la surface, polarisations, diffraction et domaine de validité |
+| Indication finie MF1 | Kirchhoff élastique réciproque pour fissure ouverte ; lien en lecture seule avec le JSON, RF mécanique et variantes à pose fixe | Sonde/sabot réels, étalonnage compatible, correction uniforme de bord et raccordement au poste opérateur |
 | A-scan complet réfléchi/converti | Non raccordé | Réponse de l'indication → retour → ouverture de réception → synthèse cohérente |
 | RV | Interface JS et guide d'essais fournis | Recalage, transport, matériel et latence à tester avec Fabien |
 
 ## Prochaine condition de passage / Next completion gate
 
-Définir et vérifier la réponse élastique d'une indication plane finie, en
-commençant par des cas analytiques comparables : incidence normale, limites
-angulaires, dimensions, symétrie et phase. Préciser si l'on utilise une
-approximation de Kirchhoff, une solution canonique de diffraction ou un
-assemblage avec domaines de validité et recouvrements contrôlés. Les effets
-ne doivent pas être ajoutés deux fois.
+La réponse de fissure ouverte finie est disponible sous une approximation de
+Kirchhoff élastique réciproque. Les contrôles incluent référence normale,
+polarisation, réciprocité, phase, zéros de diffraction et convergence de surface.
+Le nouveau lien JSON reprend dimensions, position et trois angles de l'indication,
+avec une force mécanique effective explicitement déclarée. Il fournit RF signé,
+enveloppe et comparaison sur un même axe temporel, sans renormalisation par courbe.
+Il ne modifie pas les captures et n'applique pas l'ancien étalonnage scalaire.
 
-Ensuite, effectuer la somme cohérente des contributions aller/retour avec les
-polarisations et les facteurs de réception. Un trajet ayant un temps de vol
-ne doit pas être converti en écho d'amplitude arbitraire. Les résultats doivent
-être conservés dans le même parcours de palpage, de variantes et de rapport.
+La prochaine condition est le raccordement sonde/indication/réception et la
+construction de références compatibles pour V1, CAD/TCG et transfert, avant le
+palpage élastique en direct. Le profil doit identifier le moteur, la sonde, les
+matériaux et les hypothèses. Un changement de moteur ne doit pas rendre valide
+un ancien profil par simple conservation de ses valeurs. Réflexions multiples,
+jonction du nozzle et diffraction uniforme de bord restent à traiter selon un
+périmètre publié. Ne pas ajouter deux fois les mêmes contributions.
 
-Define and check a finite-plane elastic indication response against tractable
-analytical cases: normal incidence, angular limits, dimensions, symmetry and
-phase. State whether Kirchhoff, a canonical diffraction solution or a controlled
-combination is used. Avoid double counting. Then combine outgoing/return paths,
-polarizations and receiver factors coherently. A path time alone is not an echo
-amplitude. Preserve the existing operator/replay/variation/report workflow.
+The reciprocal elastic open-crack Kirchhoff approximation is now linked read-only
+to dossier geometry and indication dimensions/angles. Signed mechanical RF,
+envelope and fixed-pose comparisons retain one common clock and absolute scale.
+This effective-force research calculation does not modify recorded captures or
+apply scalar calibration. Next: connect the actual source/reception model and
+matching V1/DAC/TCG/transfer references before live elastic scanning. Profile
+provenance must include model, probe, materials and assumptions; preserving old
+numeric settings is not sufficient compatibility. Multiple reflections, nozzle
+junction and uniform edge diffraction require further bounded work.
 
 ## Présentation / Presentation status
 

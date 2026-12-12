@@ -5,7 +5,10 @@ Units: mm, us, m/s material speeds. Junctions and aperture radiation excluded.
 """
 import math
 import numpy as np
-from elastic_interface import solve
+try:
+    from .elastic_interface import solve
+except ImportError:
+    from elastic_interface import solve
 
 
 def _speed(solid, mode):

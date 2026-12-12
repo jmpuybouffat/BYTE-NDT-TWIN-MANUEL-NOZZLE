@@ -5,9 +5,14 @@ edge-uniform/GTD correction, multiple crack scattering or nozzle junction.
 """
 import math
 import numpy as np
-from elastic_crack import local_opening, traction_per_omega, rectangle_nodes
-from elastic_green import reflected_green_geometry
-from reflected_paths import solve_paths, segment_in_wall
+try:
+    from .elastic_crack import local_opening, traction_per_omega, rectangle_nodes
+    from .elastic_green import reflected_green_geometry
+    from .reflected_paths import solve_paths, segment_in_wall
+except ImportError:
+    from elastic_crack import local_opening, traction_per_omega, rectangle_nodes
+    from elastic_green import reflected_green_geometry
+    from reflected_paths import solve_paths, segment_in_wall
 
 
 def prepare(solid,sources_mm,polarizations,weights,center_mm,normal,axis,length_mm,width_mm,

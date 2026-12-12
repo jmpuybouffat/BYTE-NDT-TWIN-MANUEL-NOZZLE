@@ -5,7 +5,10 @@ Harmonic convention exp(-i omega t); points supplied in mm, frequencies Hz.
 import cmath
 import math
 import numpy as np
-from reflected_paths import stationary_terms
+try:
+    from .reflected_paths import stationary_terms
+except ImportError:
+    from reflected_paths import stationary_terms
 
 
 def direct_green(solid, source_mm, target_mm, frequency_hz):

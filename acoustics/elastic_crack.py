@@ -6,7 +6,10 @@ Convention exp(-i omega t); SI displacement/traction, geometry inputs mm.
 """
 import math
 import numpy as np
-from elastic_interface import solve, wave
+try:
+    from .elastic_interface import solve, wave
+except ImportError:  # standalone research scripts
+    from elastic_interface import solve, wave
 
 
 def _unit(x):

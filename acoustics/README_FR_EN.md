@@ -340,3 +340,35 @@ lossless homogeneous elasticity bound its scope. Wedge/contact/electronics,
 multiple reflections, caustics and the nozzle junction are excluded. It remains
 separate from operator RF and scalar calibration. Seven added tests bring the
 acoustic suite to 43 passing checks; independent measurement validation is pending.
+
+## Lien JSON en lecture seule / Read-only JSON bridge
+
+Dans l'application : **Recherche acoustique → Indication du dossier — élastique**.
+Charger le dernier JSON exporté (les modifications dans l'iframe opérateur ne sont
+pas synchronisées automatiquement vers ce calcul serveur). Sans fichier, le
+module utilise la configuration au chargement de la page, dont l'empreinte est
+affichée. Choisir l'indication, la pose, la masse volumique et la vitesse L ;
+les valeurs absentes 7850 kg/m³ et 5920 m/s sont des hypothèses affichées, pas des
+propriétés certifiées. La vitesse T et la fréquence proviennent du dossier.
+
+Le calcul utilise une force effective ponctuelle à 0,1 mm sous le diamètre
+extérieur, avec une polarisation construite à partir de l'orientation déclarée.
+Ce n'est pas l'ouverture 8×9 mm ni une injection physique au travers du sabot.
+Les modes P/T incidents et leurs champs de surface convertis sont intégrés dans
+l'approximation radiative/Kirchhoff ; les rebonds ne sont pas activés dans cette
+interface. Les facettes hors de la paroi ou les trajets directs traversant
+l'alésage sont refusés. La jonction nozzle reste hors modèle acoustique.
+
+Une variante change un seul paramètre (dimension ou angle de normale/rotation),
+à pose, matériau, excitation, quadrature et axe temporel communs. Les amplitudes
+mécaniques sont en mètres pour une excitation analytique de 1 N ; aucune courbe
+n'est renormalisée. Export JSON : RF, enveloppe, spectre, hypothèses, paramètres
+et statut explicite d'étalonnage non appliqué. Un profil scalaire antérieur n'est
+pas transféré. Ces données de recherche ne remplacent pas les captures opérateur.
+
+UI route: Acoustic research → Dossier indication — elastic. Load the latest
+exported dossier; live iframe edits are not automatically synchronized. The bridge
+preserves the input, uses declared material assumptions and an internal point
+force rather than a physical MWB aperture/wedge. It provides common-clock,
+common-scale signed RF and envelope comparisons with downloadable provenance.
+Scalar calibration is not applied; operator captures and runtime remain separate.

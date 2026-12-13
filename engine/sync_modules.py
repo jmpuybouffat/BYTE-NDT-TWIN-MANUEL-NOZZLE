@@ -4,6 +4,13 @@ Operator integration code is maintained in the two HTML assets.
 from pathlib import Path
 import re
 ROOT=Path(__file__).resolve().parents[1]
+# Keep the trainer geometry in the dynamically read operator module. Streamlit
+# hot reload may retain an older imported front_ui function between sessions.
+ui=ROOT/'engine/elastic_operator_ui.js'
+body=ui.read_text()
+body,n=re.subn(r'// BEGIN_ELASTIC_SECTION_KERNEL.*?// END_ELASTIC_SECTION_KERNEL',lambda _: '// BEGIN_ELASTIC_SECTION_KERNEL\n'+(ROOT/'engine/elastic_section.js').read_text()+'\n// END_ELASTIC_SECTION_KERNEL',body,count=1,flags=re.S)
+assert n==1
+ui.write_text(body)
 for lang in ('FR','EN'):
     path=ROOT/f'assets/OUVRIR_TWIN_MANUEL_{lang}.html'
     text=path.read_text()

@@ -15,7 +15,7 @@
   for(const zone of C.scan_zones||[]){if(zone.access_surface!=='BRANCH'||!['INACCESSIBLE','INSUFFICIENT_CLEARANCE'].includes(zone.assessment))continue;let [lo,hi,zlo,zhi]=['azimuth_start_deg','azimuth_end_deg','z_start_mm','z_end_mm'].map(k=>zone[k]);if(![lo,hi,zlo,zhi].every(Number.isFinite))return {allowed:false,reason:'DECLARED_EXCLUDED_ZONE'};if(hi<lo)hi+=360;for(const shift of [-360,0,360])if(Math.max(p.azimuth_deg-da,lo+shift)<=Math.min(p.azimuth_deg+da,hi+shift)&&Math.max(p.z_mm-dz,zlo)<=Math.min(p.z_mm+dz,zhi))return {allowed:false,reason:'DECLARED_EXCLUDED_ZONE'};}
   return {allowed:true,reason:'NINE_POINT_FOOTPRINT_CHECK_PASSED'};
  }
- function wrapAzimuth(a,b){if(b.azimuth_end_deg-b.azimuth_start_deg<360-1e-8)return a;const lo=b.azimuth_start_deg;return lo+((a-lo)%360+360)%360;}
+ function wrapAzimuth(a,b){if(b.azimuth_end_deg-b.azimuth_start_deg<360-1e-8||(a>=b.azimuth_start_deg&&a<b.azimuth_end_deg))return a;const lo=b.azimuth_start_deg;return lo+((a-lo)%360+360)%360;}
  function worldPose(g,p,surface='MAIN'){const q=pose(g,p,surface);return {entry_mm:q.entry,normal:q.normal,along:q.along,circumferential:q.circ,axial:q.axial};}
  const api={frame,world,local,vector,pose,worldPose,bounds,footprint,wrapAzimuth};root.TubeAccess=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);

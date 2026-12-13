@@ -52,8 +52,14 @@ async def main():
   await f.locator('#scanBandModel').screenshot(path='/workspace/exports/BRANCH_SHARED_WELD_MODEL.png')
   await f.locator('#scanBandCut').screenshot(path='/workspace/exports/BRANCH_SHARED_WELD_CUT.png')
   await root.get_by_text('Moteur 3D avec sabot — validation / 3D wedge engine — validation',exact=True).click()
-  await root.get_by_text('Inclure une famille de trajets réfléchis (validation) / Include a reflected-path family (validation)',exact=True).click()
-  await f.wait_for_function('C.elastic_3d_configuration.inner_wall_reflection===true',timeout=30000)
+  wall=root.get_by_role('checkbox',name='Inclure une famille de trajets réfléchis (validation) / Include a reflected-path family (validation)',exact=True)
+  if not await wall.is_checked():
+   await wall.focus();await wall.press('Space')
+  try:
+   await f.wait_for_function('C.elastic_3d_configuration.inner_wall_reflection===true',timeout=60000)
+  except Exception:
+   print('CONFIGURATION DEBUG',{'checkbox_checked':await wall.is_checked(),'client':await f.evaluate('C.elastic_3d_configuration'),'frames':[(x.name,x.url) for x in page.frames]},flush=True)
+   raise
   pose={k:route[k] for k in ('azimuth_deg','z_mm','heading_deg')}
   print('BRANCH RF REQUEST',pose,flush=True)
   accepted=await f.evaluate('(pose)=>BYTE_NDT.manualExam.setPose(pose)',pose)

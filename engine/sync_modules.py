@@ -15,18 +15,30 @@ body=ui.read_text()
 body,n=re.subn(r'// BEGIN_SCAN_BAND_UI.*?// END_SCAN_BAND_UI',lambda _: '// BEGIN_SCAN_BAND_UI\n'+(ROOT/'engine/scan_band_ui.js').read_text()+'\n// END_SCAN_BAND_UI',body,count=1,flags=re.S)
 assert n==1
 ui.write_text(body)
-for marker,name in [('TUBE_ACCESS_KERNEL','tube_access.js'),('TUBE_ACCESS_UI','tube_access_ui.js'),('SCAN_BAND_VIEW','scan_band_view.js'),('SCAN_BAND_GUIDANCE','scan_band_guidance.js')]:
+for marker,name in [('EXAMINATION_ARCHIVE_KERNEL','examination_archive.js'),('TUBE_ACCESS_KERNEL','tube_access.js'),('TUBE_ACCESS_UI','tube_access_ui.js'),('SCAN_BAND_VIEW','scan_band_view.js'),('SCAN_BAND_GUIDANCE','scan_band_guidance.js')]:
     body=ui.read_text()
     body,n=re.subn(r'// BEGIN_'+marker+r'.*?// END_'+marker,lambda _: '// BEGIN_'+marker+'\n'+(ROOT/'engine'/name).read_text()+'\n// END_'+marker,body,count=1,flags=re.S)
     assert n==1
+    if marker=='EXAMINATION_ARCHIVE_KERNEL':body=body.replace('// END_EXAMINATION_ARCHIVE_KERNEL','ExaminationArchive.restoreInto(C);\n// END_EXAMINATION_ARCHIVE_KERNEL',1)
     ui.write_text(body)
 for lang in ('FR','EN'):
     path=ROOT/f'assets/OUVRIR_TWIN_MANUEL_{lang}.html'
     text=path.read_text()
+    archive_kernel='<script id="examinationArchiveKernel">'+(ROOT/'engine/examination_archive.js').read_text()+'</script>'
+    if '<script id="examinationArchiveKernel">' in text:text=re.sub(r'<script id="examinationArchiveKernel">.*?</script>',lambda _:archive_kernel,text,count=1,flags=re.S)
+    else:text=text.replace('<script id="broadbandScatteringKernel">',archive_kernel+'<script id="broadbandScatteringKernel">',1)
+    archive_export="<script id=\"examinationArchiveExport\">ExaminationArchive.restoreInto(C);(function(){const previous=nozzleSnapshot;nozzleSnapshot=function(){return ExaminationArchive.pack(previous(),C.manual_scan?.active_surface||'MAIN');};})();</script>"
+    if '<script id="examinationArchiveExport">' not in text:text=text.replace('</body>',archive_export+'</body>')
+    text=text.replace('JSON.stringify(nozzleSnapshot(),null,2)','JSON.stringify(nozzleSnapshot())')
+    text=text.replace('const data=nozzleSnapshot(),url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)]','const data=nozzleSnapshot(),url=URL.createObjectURL(new Blob([JSON.stringify(data)]')
     access_kernel='<script id="tubeAccessKernel">'+(ROOT/'engine/tube_access.js').read_text()+'</script>'
     if '<script id="tubeAccessKernel">' in text:
         text=re.sub(r'<script id="tubeAccessKernel">.*?</script>',lambda _:access_kernel,text,count=1,flags=re.S)
-    else:text=text.replace('</head>',access_kernel+'</head>')
+    elif '</head>' in text:text=text.replace('</head>',access_kernel+'</head>')
+    else:
+        marker='<script id="broadbandScatteringKernel">'
+        assert marker in text
+        text=text.replace(marker,access_kernel+marker,1)
     for id,name in [('broadbandScatteringKernel','broadband_scattering.js')]:
         text,n=re.subn(r'(<script id="'+id+r'">).*?(</script>)',lambda m:m[1]+(ROOT/'engine'/name).read_text()+m[2],text,count=1,flags=re.S)
         assert n==1

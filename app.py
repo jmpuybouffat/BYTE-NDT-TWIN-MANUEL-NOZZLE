@@ -4,7 +4,9 @@ import json
 import math
 import hmac
 import hashlib
+import copy
 from session_document import refresh_document
+from examination_archive import unpack as unpack_examination,pack as pack_examination
 import re
 import streamlit as st
 import streamlit.components.v1 as components
@@ -21,7 +23,7 @@ def T(fr, en):
 def compose(lang, payload=None):
     html = (ROOT / 'assets' / f'OUVRIR_TWIN_MANUEL_{lang}.html').read_text(encoding='utf-8')
     if payload is not None:
-        data = json.loads(json.dumps(payload))
+        data = unpack_examination(copy.deepcopy(payload))
         if not isinstance(data, dict) or not isinstance(data.get('geometry'), dict) or not isinstance(data.get('indications'), list) or not isinstance(data.get('scan_plan'), dict):
             raise ValueError(T('JSON complet du twin nozzle requis.', 'Complete nozzle twin JSON required.'))
         g = data['geometry']
@@ -40,7 +42,7 @@ def compose(lang, payload=None):
             raise ValueError(T('Cette application concerne le contrôle manuel, pas le PA.', 'This application is for manual UT, not PA.'))
         data['language'] = lang
         data['manual_resume'] = True
-        encoded = json.dumps(data, ensure_ascii=True, allow_nan=False).replace('<', '\\u003c')
+        encoded = json.dumps(pack_examination(data), ensure_ascii=True, allow_nan=False,separators=(',',':')).replace('<', '\\u003c')
         html, replacements = re.subn(r'/\*CONFIG_START\*/.*?/\*CONFIG_END\*/', lambda _: '/*CONFIG_START*/' + encoded + '/*CONFIG_END*/', html, count=1, flags=re.S)
         if replacements != 1:
             raise ValueError('Application configuration marker missing')
@@ -119,6 +121,7 @@ with st.expander('Reprendre un dossier JSON / Resume an examination JSON'):
                 payload = json.loads(uploaded.getvalue().decode('utf-8-sig'))
             else:
                 payload = None
+            if isinstance(payload,dict):payload=unpack_examination(payload)
             language = payload.get('language', st.session_state.manual_lang) if isinstance(payload, dict) else st.session_state.manual_lang
             language = language if language in ['FR','EN'] else 'FR'
             rendered = compose(language, payload)

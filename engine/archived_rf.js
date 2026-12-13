@@ -5,15 +5,16 @@ const ArchivedRF=(()=>{
   const start=windowMode==='gate'?(sample.gate_bounds?.start??t[0]):t[0],end=windowMode==='gate'?(sample.gate_bounds?.end??t.at(-1)):t.at(-1);
   const range=physicalRange>0?physicalRange:(rf.display_scale_pm||100),max=range*1e-12,signed=mode==='rf',base=signed?H/2:H-45,height=signed?H/2-50:H-90;
   g.fillStyle='#071f29';g.fillRect(0,0,W,H);g.font='13px Arial';g.fillStyle='#d5e7ee';
-  g.fillText(T('RF 3D sauvegardé · pm · sans étalonnage','Saved 3D RF · pm · uncalibrated')+' · '+pathFamily,18,22);
+  g.fillText(rf.corrected_display?T('RF sauvegardé · gain numérique · pm équivalents','Saved RF · numerical gain · equivalent pm'):T('RF 3D sauvegardé · brut · pm','Saved 3D RF · raw · pm')+' · '+pathFamily,18,22);
   g.fillText(start.toFixed(2)+' → '+end.toFixed(2)+' µs · '+(signed?'±':'0–')+range+' pm',35,H-16);
   const selected=rf.components_rf?.[pathFamily]||rf;
   const values=mode==='envelope'?selected.envelope_displacement_m:selected.rf_displacement_m;
   g.strokeStyle=mode==='envelope'?'#ffbf63':'#62d7fa';g.beginPath();let drawing=false;
-  values.forEach((value,i)=>{if(t[i]<start||t[i]>end)return;const v=mode==='rectified'?Math.abs(value):value,x=52+(W-78)*(t[i]-start)/(end-start),y=base-Math.max(signed?-1:0,Math.min(1,v/max))*height;drawing?g.lineTo(x,y):g.moveTo(x,y);drawing=true;});g.stroke();
+  values.forEach((value,i)=>{if(value===null||!Number.isFinite(value)||t[i]<start||t[i]>end){drawing=false;return;}const v=mode==='rectified'?Math.abs(value):value,x=52+(W-78)*(t[i]-start)/(end-start),y=base-Math.max(signed?-1:0,Math.min(1,v/max))*height;drawing?g.lineTo(x,y):g.moveTo(x,y);drawing=true;});g.stroke();
   return {start_us:start,end_us:end,mode,display_max_pm:range};
  }
- function draw(canvas,sample,{mode='envelope',range=20,windowMode='echo',pathFamily='TOTAL',physicalRange=0}={},T=(a,b)=>a){
+ function draw(canvas,sample,{mode='envelope',range=20,windowMode='echo',pathFamily='TOTAL',physicalRange=0,correction='RAW'}={},T=(a,b)=>a){
+  if(correction==='CORRECTED'&&typeof ElasticCalibration!=='undefined')sample=ElasticCalibration.view(sample);
   if(sample?.elastic_3d_rf)return drawPhysical(canvas,sample,mode,windowMode,T,pathFamily,physicalRange);
   const g=canvas.getContext('2d'),W=canvas.width,H=canvas.height,events=sample?.echo_events||[],waves=events.filter(e=>e.waveform),gain=10**((sample?.gain_db||0)/20);
   g.fillStyle='#071f29';g.fillRect(0,0,W,H);g.font='13px Arial';g.fillStyle='#d5e7ee';
@@ -31,7 +32,8 @@ const ArchivedRF=(()=>{
   g.stroke();g.fillStyle='#d5e7ee';g.fillText(T('Signal calculé sauvegardé · gain enregistré ','Saved computed signal · recorded gain ')+(sample.gain_db||0)+' dB · µs',20,22);
   return {start_us:start,end_us:end,mode,display_max_percent:range};
  }
- function drawBscan(canvas,samples,selected,{pathFamily='TOTAL',physicalRange=100}={},T=(a,b)=>a){
+ function drawBscan(canvas,samples,selected,{pathFamily='TOTAL',physicalRange=100,correction='RAW'}={},T=(a,b)=>a){
+  if(correction==='CORRECTED'&&typeof ElasticCalibration!=='undefined')samples=samples.map(s=>s.calibration_analysis?.status==='NUMERICAL_ELASTIC_GAIN_APPLIED'?ElasticCalibration.view(s):{...s,elastic_3d_rf:null});
   const records=samples.filter(s=>s.elastic_3d_rf?.time_us?.length>1);
   if(!records.length)return false;
   const first=Math.min(...records.map(s=>s.elastic_3d_rf.time_us[0])),last=Math.max(...records.map(s=>s.elastic_3d_rf.time_us.at(-1)));
@@ -63,12 +65,13 @@ const ArchivedRF=(()=>{
   const row=document.createElement('div');row.style.cssText='display:flex;flex-wrap:wrap;gap:12px;padding:12px 0;align-items:center';
   const make=(id,label,options,value)=>{const l=document.createElement('label');l.textContent=label+' ';const s=document.createElement('select');s.id=id;for(const [v,text] of options){const o=document.createElement('option');o.value=v;o.textContent=text;s.append(o);}s.value=value;l.append(s);row.append(l);return s;};
   const mode=make('archivedRFMode',T('A-scan','A-scan'),[['envelope',T('Enveloppe','Envelope')],['rf',T('RF signé','Signed RF')],['rectified',T('RF redressé','Rectified RF')]],'envelope');
+  const correction=make('archivedRFCorrection',T('Traitement','Processing'),[['RAW',T('Brut','Raw')],['CORRECTED',T('Gain enregistré','Saved gain')]],'RAW');
   const range=make('archivedRFRange',T('Échelle','Scale'),[10,20,50,100,200,400,800].map(v=>[String(v),v+' %']),'20');
   const windowMode=make('archivedRFWindow',T('Temps','Time'),[['echo',T('Zoom sur les échos','Echo zoom')],['gate',T('Porte enregistrée','Recorded gate')]],'echo');
   const family=make('archivedRFFamily',T('Trajets (aller/retour)','Legs (transmit/receive)'),[['TOTAL','Total'],['DD','DD'],['DR','DR'],['RD','RD'],['RR','RR']],'TOTAL');
   const physicalRange=make('archivedRFPhysicalRange',T('Échelle mécanique','Mechanical scale'),[.01,.02,.05,.1,.2,.5,1,2,5,10,20,50,100,200,500,1000].map(v=>[String(v),v+' pm']),'100');let lastSample=null;
-  const render=()=>{const sample=getSample(),physical=sample?.elastic_3d_rf;range.parentElement.hidden=!!physical;physicalRange.parentElement.hidden=!physical;family.parentElement.hidden=!physical?.components_rf;if(sample!==lastSample){lastSample=sample;const saved=Number(physical?.display_scale_pm||100);physicalRange.value=Number.isFinite(saved)&&saved>0&&Array.from(physicalRange.options).some(o=>Number(o.value)===saved)?String(saved):'100';}if(!physical?.components_rf)family.value='TOTAL';const options={mode:mode.value,range:Number(range.value),windowMode:windowMode.value,pathFamily:family.value,physicalRange:Number(physicalRange.value)};const result=draw(canvas,sample,options,T);if(physical&&context.bscan){drawBscan(context.bscan,context.getSamples(),context.getIndex(),options,T);if(context.scope)context.scope.textContent=T('RF 3D calculés et sauvegardés, sans nouveau calcul ni étalonnage instrument. Carte et colonnes B-scan : ordre des points enregistrés, sans interpolation ni preuve de couverture. B-scan : enveloppe à échelle mécanique fixe ; gris = fenêtre ou famille non enregistrée.','Saved computed 3D RF, without new calculation or instrument calibration. Map and B-scan columns: recorded points, without interpolation or coverage proof. B-scan: envelope at fixed mechanical scale; grey means an unavailable time window or path family.');}return result;};
-  for(const select of [mode,range,windowMode,family,physicalRange])select.onchange=render;
+  const render=()=>{const sample=getSample(),physical=sample?.elastic_3d_rf;correction.parentElement.hidden=!physical;correction.options[1].disabled=sample?.calibration_analysis?.status!=='NUMERICAL_ELASTIC_GAIN_APPLIED';if(correction.options[1].disabled)correction.value='RAW';range.parentElement.hidden=!!physical;physicalRange.parentElement.hidden=!physical;family.parentElement.hidden=!physical?.components_rf;if(sample!==lastSample){lastSample=sample;if(physical)windowMode.value='gate';correction.value=correction.options[1].disabled?'RAW':'CORRECTED';const saved=Number(physical?.display_scale_pm||100);physicalRange.value=Number.isFinite(saved)&&saved>0&&Array.from(physicalRange.options).some(o=>Number(o.value)===saved)?String(saved):'100';}if(!physical?.components_rf)family.value='TOTAL';const options={correction:correction.value,mode:mode.value,range:Number(range.value),windowMode:windowMode.value,pathFamily:family.value,physicalRange:Number(physicalRange.value)};const result=draw(canvas,sample,options,T);if(physical&&context.bscan){drawBscan(context.bscan,context.getSamples(),context.getIndex(),options,T);if(context.scope)context.scope.textContent=T('RF 3D calculés et sauvegardés, sans nouveau calcul ni étalonnage instrument. Carte et colonnes B-scan : ordre des points enregistrés, sans interpolation ni preuve de couverture. B-scan : enveloppe à échelle mécanique fixe ; gris = fenêtre ou famille non enregistrée.','Saved computed 3D RF, without new calculation or instrument calibration. Map and B-scan columns: recorded points, without interpolation or coverage proof. B-scan: envelope at fixed mechanical scale; grey means an unavailable time window or path family.');}return result;};
+  for(const select of [mode,range,windowMode,family,physicalRange,correction])select.onchange=render;
   parent.append(row);return {render,row};
  }
  return {draw,drawBscan,controls};

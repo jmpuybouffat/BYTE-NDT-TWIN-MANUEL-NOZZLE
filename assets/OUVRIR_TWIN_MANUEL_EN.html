@@ -1943,15 +1943,16 @@ const ArchivedRF=(()=>{
   const start=windowMode==='gate'?(sample.gate_bounds?.start??t[0]):t[0],end=windowMode==='gate'?(sample.gate_bounds?.end??t.at(-1)):t.at(-1);
   const range=physicalRange>0?physicalRange:(rf.display_scale_pm||100),max=range*1e-12,signed=mode==='rf',base=signed?H/2:H-45,height=signed?H/2-50:H-90;
   g.fillStyle='#071f29';g.fillRect(0,0,W,H);g.font='13px Arial';g.fillStyle='#d5e7ee';
-  g.fillText(T('RF 3D sauvegardé · pm · sans étalonnage','Saved 3D RF · pm · uncalibrated')+' · '+pathFamily,18,22);
+  g.fillText(rf.corrected_display?T('RF sauvegardé · gain numérique · pm équivalents','Saved RF · numerical gain · equivalent pm'):T('RF 3D sauvegardé · brut · pm','Saved 3D RF · raw · pm')+' · '+pathFamily,18,22);
   g.fillText(start.toFixed(2)+' → '+end.toFixed(2)+' µs · '+(signed?'±':'0–')+range+' pm',35,H-16);
   const selected=rf.components_rf?.[pathFamily]||rf;
   const values=mode==='envelope'?selected.envelope_displacement_m:selected.rf_displacement_m;
   g.strokeStyle=mode==='envelope'?'#ffbf63':'#62d7fa';g.beginPath();let drawing=false;
-  values.forEach((value,i)=>{if(t[i]<start||t[i]>end)return;const v=mode==='rectified'?Math.abs(value):value,x=52+(W-78)*(t[i]-start)/(end-start),y=base-Math.max(signed?-1:0,Math.min(1,v/max))*height;drawing?g.lineTo(x,y):g.moveTo(x,y);drawing=true;});g.stroke();
+  values.forEach((value,i)=>{if(value===null||!Number.isFinite(value)||t[i]<start||t[i]>end){drawing=false;return;}const v=mode==='rectified'?Math.abs(value):value,x=52+(W-78)*(t[i]-start)/(end-start),y=base-Math.max(signed?-1:0,Math.min(1,v/max))*height;drawing?g.lineTo(x,y):g.moveTo(x,y);drawing=true;});g.stroke();
   return {start_us:start,end_us:end,mode,display_max_pm:range};
  }
- function draw(canvas,sample,{mode='envelope',range=20,windowMode='echo',pathFamily='TOTAL',physicalRange=0}={},T=(a,b)=>a){
+ function draw(canvas,sample,{mode='envelope',range=20,windowMode='echo',pathFamily='TOTAL',physicalRange=0,correction='RAW'}={},T=(a,b)=>a){
+  if(correction==='CORRECTED'&&typeof ElasticCalibration!=='undefined')sample=ElasticCalibration.view(sample);
   if(sample?.elastic_3d_rf)return drawPhysical(canvas,sample,mode,windowMode,T,pathFamily,physicalRange);
   const g=canvas.getContext('2d'),W=canvas.width,H=canvas.height,events=sample?.echo_events||[],waves=events.filter(e=>e.waveform),gain=10**((sample?.gain_db||0)/20);
   g.fillStyle='#071f29';g.fillRect(0,0,W,H);g.font='13px Arial';g.fillStyle='#d5e7ee';
@@ -1969,7 +1970,8 @@ const ArchivedRF=(()=>{
   g.stroke();g.fillStyle='#d5e7ee';g.fillText(T('Signal calculé sauvegardé · gain enregistré ','Saved computed signal · recorded gain ')+(sample.gain_db||0)+' dB · µs',20,22);
   return {start_us:start,end_us:end,mode,display_max_percent:range};
  }
- function drawBscan(canvas,samples,selected,{pathFamily='TOTAL',physicalRange=100}={},T=(a,b)=>a){
+ function drawBscan(canvas,samples,selected,{pathFamily='TOTAL',physicalRange=100,correction='RAW'}={},T=(a,b)=>a){
+  if(correction==='CORRECTED'&&typeof ElasticCalibration!=='undefined')samples=samples.map(s=>s.calibration_analysis?.status==='NUMERICAL_ELASTIC_GAIN_APPLIED'?ElasticCalibration.view(s):{...s,elastic_3d_rf:null});
   const records=samples.filter(s=>s.elastic_3d_rf?.time_us?.length>1);
   if(!records.length)return false;
   const first=Math.min(...records.map(s=>s.elastic_3d_rf.time_us[0])),last=Math.max(...records.map(s=>s.elastic_3d_rf.time_us.at(-1)));
@@ -2001,17 +2003,74 @@ const ArchivedRF=(()=>{
   const row=document.createElement('div');row.style.cssText='display:flex;flex-wrap:wrap;gap:12px;padding:12px 0;align-items:center';
   const make=(id,label,options,value)=>{const l=document.createElement('label');l.textContent=label+' ';const s=document.createElement('select');s.id=id;for(const [v,text] of options){const o=document.createElement('option');o.value=v;o.textContent=text;s.append(o);}s.value=value;l.append(s);row.append(l);return s;};
   const mode=make('archivedRFMode',T('A-scan','A-scan'),[['envelope',T('Enveloppe','Envelope')],['rf',T('RF signé','Signed RF')],['rectified',T('RF redressé','Rectified RF')]],'envelope');
+  const correction=make('archivedRFCorrection',T('Traitement','Processing'),[['RAW',T('Brut','Raw')],['CORRECTED',T('Gain enregistré','Saved gain')]],'RAW');
   const range=make('archivedRFRange',T('Échelle','Scale'),[10,20,50,100,200,400,800].map(v=>[String(v),v+' %']),'20');
   const windowMode=make('archivedRFWindow',T('Temps','Time'),[['echo',T('Zoom sur les échos','Echo zoom')],['gate',T('Porte enregistrée','Recorded gate')]],'echo');
   const family=make('archivedRFFamily',T('Trajets (aller/retour)','Legs (transmit/receive)'),[['TOTAL','Total'],['DD','DD'],['DR','DR'],['RD','RD'],['RR','RR']],'TOTAL');
   const physicalRange=make('archivedRFPhysicalRange',T('Échelle mécanique','Mechanical scale'),[.01,.02,.05,.1,.2,.5,1,2,5,10,20,50,100,200,500,1000].map(v=>[String(v),v+' pm']),'100');let lastSample=null;
-  const render=()=>{const sample=getSample(),physical=sample?.elastic_3d_rf;range.parentElement.hidden=!!physical;physicalRange.parentElement.hidden=!physical;family.parentElement.hidden=!physical?.components_rf;if(sample!==lastSample){lastSample=sample;const saved=Number(physical?.display_scale_pm||100);physicalRange.value=Number.isFinite(saved)&&saved>0&&Array.from(physicalRange.options).some(o=>Number(o.value)===saved)?String(saved):'100';}if(!physical?.components_rf)family.value='TOTAL';const options={mode:mode.value,range:Number(range.value),windowMode:windowMode.value,pathFamily:family.value,physicalRange:Number(physicalRange.value)};const result=draw(canvas,sample,options,T);if(physical&&context.bscan){drawBscan(context.bscan,context.getSamples(),context.getIndex(),options,T);if(context.scope)context.scope.textContent=T('RF 3D calculés et sauvegardés, sans nouveau calcul ni étalonnage instrument. Carte et colonnes B-scan : ordre des points enregistrés, sans interpolation ni preuve de couverture. B-scan : enveloppe à échelle mécanique fixe ; gris = fenêtre ou famille non enregistrée.','Saved computed 3D RF, without new calculation or instrument calibration. Map and B-scan columns: recorded points, without interpolation or coverage proof. B-scan: envelope at fixed mechanical scale; grey means an unavailable time window or path family.');}return result;};
-  for(const select of [mode,range,windowMode,family,physicalRange])select.onchange=render;
+  const render=()=>{const sample=getSample(),physical=sample?.elastic_3d_rf;correction.parentElement.hidden=!physical;correction.options[1].disabled=sample?.calibration_analysis?.status!=='NUMERICAL_ELASTIC_GAIN_APPLIED';if(correction.options[1].disabled)correction.value='RAW';range.parentElement.hidden=!!physical;physicalRange.parentElement.hidden=!physical;family.parentElement.hidden=!physical?.components_rf;if(sample!==lastSample){lastSample=sample;if(physical)windowMode.value='gate';correction.value=correction.options[1].disabled?'RAW':'CORRECTED';const saved=Number(physical?.display_scale_pm||100);physicalRange.value=Number.isFinite(saved)&&saved>0&&Array.from(physicalRange.options).some(o=>Number(o.value)===saved)?String(saved):'100';}if(!physical?.components_rf)family.value='TOTAL';const options={correction:correction.value,mode:mode.value,range:Number(range.value),windowMode:windowMode.value,pathFamily:family.value,physicalRange:Number(physicalRange.value)};const result=draw(canvas,sample,options,T);if(physical&&context.bscan){drawBscan(context.bscan,context.getSamples(),context.getIndex(),options,T);if(context.scope)context.scope.textContent=T('RF 3D calculés et sauvegardés, sans nouveau calcul ni étalonnage instrument. Carte et colonnes B-scan : ordre des points enregistrés, sans interpolation ni preuve de couverture. B-scan : enveloppe à échelle mécanique fixe ; gris = fenêtre ou famille non enregistrée.','Saved computed 3D RF, without new calculation or instrument calibration. Map and B-scan columns: recorded points, without interpolation or coverage proof. B-scan: envelope at fixed mechanical scale; grey means an unavailable time window or path family.');}return result;};
+  for(const select of [mode,range,windowMode,family,physicalRange,correction])select.onchange=render;
   parent.append(row);return {render,row};
  }
  return {draw,drawBscan,controls};
 })();
 if(typeof module!=='undefined')module.exports=ArchivedRF;
+
+/* Clock-time gain for a matching mechanical RF; raw arrays are never replaced. */
+const ElasticCalibration=(()=>{
+ const clone=v=>JSON.parse(JSON.stringify(v));
+ const stable=v=>JSON.stringify(v,(_,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x);
+ const same=(a,b)=>stable(a)===stable(b);
+ const physics=config=>{const out={};for(const k of ['steel_density','steel_longitudinal','wedge_density','wedge_longitudinal','wedge_shear','wedge_source_height'])out[k]=config?.[k];out.source_aperture=config?.source_aperture||'POINT';if(out.source_aperture==='RECTANGULAR')for(const k of ['aperture_width_mm','aperture_height_mm','aperture_order'])out[k]=config[k];return out;};
+ function configurationError(profile,probe,material,configuration){
+  if(!profile||profile.schema!=='BYTE_NDT_ELASTIC_SDH_CALIBRATION_V1')return 'NO_ELASTIC_PROFILE';
+  if(!same(profile.probe,probe))return 'PROBE_MISMATCH';
+  if(!same(profile.material,Object.fromEntries(['density_kg_m3','longitudinal_m_s','shear_m_s'].map(k=>[k,material?.[k]]))))return 'MATERIAL_MISMATCH';
+  if(!same(physics(profile.source_configuration),physics(configuration)))return 'SOURCE_CONFIGURATION_MISMATCH';
+  if(profile.source_engine_revision!==configuration?.engine_revision)return 'ENGINE_REVISION_MISMATCH';return null;
+ }
+ function compatible(profile,rf){
+  if(!profile||profile.schema!=='BYTE_NDT_ELASTIC_SDH_CALIBRATION_V1')return 'NO_ELASTIC_PROFILE';
+  if(!rf)return 'RF_NOT_CURRENT';
+  const mismatch=configurationError(profile,rf.probe,rf.material,rf.configuration);if(mismatch)return mismatch;
+  if(rf.analytic_force_peak_N!==1)return 'FORCE_NORMALIZATION_MISMATCH';
+  const allowed=['FINITE_3D_CRACK_WEDGE_SINGLE_TRANSMISSION_RADIATIVE_PORT_V1','FINITE_3D_CRACK_WEDGE_DIRECT_PLUS_ONE_INNER_REFLECTION_PER_LEG_V1'];
+  if(!allowed.includes(rf.model)&&!(rf.model==='WEDGE_SDH_ELASTIC_CYLINDER_FACTORIZED_SAME_MODE_PORT_V1'&&rf.response_kind==='ELASTIC_CALIBRATION_REFERENCE'))return 'RF_MODEL_MISMATCH';
+  return null;
+ }
+ function compact(profile){const out=clone(profile);out.references=out.references.map(({rf,...rest})=>rest);return out;}
+ function apply(rf,profile,examinationGainDb=0){
+  const error=compatible(profile,rf);if(error)return {status:error,profile_id:null};
+  if(!profile.active)return {status:'NOT_ENABLED',profile_id:null};
+  const refs=profile.references,target=profile.target_displacement_m,transfer=profile.transfer;if(!Number.isFinite(examinationGainDb)||examinationGainDb<0||examinationGainDb>60)return {status:'INVALID_EXAMINATION_GAIN',profile_id:null};
+  if(!Array.isArray(refs)||refs.length<2||!Number.isFinite(target)||target<=0||!transfer||!Number.isFinite(transfer.correction_db)||Math.abs(transfer.correction_db)>80||!transfer.method?.trim())return {status:'INVALID_ELASTIC_PROFILE',profile_id:null};
+  if(refs.some((r,i)=>!Number.isFinite(r.peak_time_us)||!Number.isFinite(r.peak_displacement_m)||r.peak_displacement_m<=0||(i&&r.peak_time_us<=refs[i-1].peak_time_us)))return {status:'INVALID_ELASTIC_REFERENCE_KNOTS',profile_id:null};
+  const n=rf.time_us?.length;
+  if(!n||!['rf_displacement_m','envelope_displacement_m'].every(k=>Array.isArray(rf[k])&&rf[k].length===n&&rf[k].every(Number.isFinite))||!rf.time_us.every((t,i)=>Number.isFinite(t)&&(!i||t>rf.time_us[i-1])))return {status:'INVALID_RF',profile_id:null};
+  const low=refs[0].peak_time_us,high=refs.at(-1).peak_time_us,gains=refs.map(r=>20*Math.log10(target/r.peak_displacement_m));
+  const supported=[],gain=[],corrected=[],envelope=[];
+  for(let i=0;i<n;i++){
+   const t=rf.time_us[i],ok=t>=low&&t<=high;supported.push(ok);
+   if(!ok){gain.push(null);corrected.push(null);envelope.push(null);continue;}
+   let j=0;while(j<refs.length-2&&t>refs[j+1].peak_time_us)j++;
+   const q=(t-refs[j].peak_time_us)/(refs[j+1].peak_time_us-refs[j].peak_time_us);
+   const db=gains[j]+q*(gains[j+1]-gains[j])+transfer.correction_db+examinationGainDb,factor=10**(db/20);
+   gain.push(db);corrected.push(rf.rf_displacement_m[i]*factor);envelope.push(rf.envelope_displacement_m[i]*factor);
+  }
+  return {status:supported.some(Boolean)?'NUMERICAL_ELASTIC_GAIN_APPLIED':'OUTSIDE_ELASTIC_REFERENCE_TIME_RANGE',
+   profile_id:supported.some(Boolean)?profile.id:null,profile:compact(profile),
+   time_us:rf.time_us.slice(),supported,gain_db:gain,rf_displacement_m:corrected,envelope_displacement_m:envelope,
+   units:'m',display_unit:'pm',examination_gain_db:examinationGainDb,scope:'MECHANICAL_EQUIVALENT_AFTER_NUMERICAL_GAIN_NOT_INSTRUMENT_QUALIFICATION',
+   extrapolation:'REFUSED',reference_time_range_us:[low,high]};
+ }
+ function view(sample){const raw=sample?.elastic_3d_rf,correction=sample?.calibration_analysis;
+  if(!raw||correction?.status!=='NUMERICAL_ELASTIC_GAIN_APPLIED')return sample;
+  return {...sample,elastic_3d_rf:{...raw,rf_displacement_m:correction.rf_displacement_m,envelope_displacement_m:correction.envelope_displacement_m,components_rf:null,corrected_display:true}};
+ }
+ function readout(correction,gate){if(correction?.status!=='NUMERICAL_ELASTIC_GAIN_APPLIED')return null;let index=-1,value=-1;correction.time_us.forEach((t,i)=>{const a=correction.envelope_displacement_m[i];if(correction.supported[i]&&Number.isFinite(a)&&t>=gate.start&&t<=gate.end&&a>value){index=i;value=a;}});if(index<0)return null;const t=correction.time_us[index],fit=correction.profile.time_readout;return {peak_time_us:t,peak_equivalent_pm:value*1e12,TT_equivalent_distance_mm:fit?(t-fit.zero_us)*fit.equivalent_velocity_m_s/2000:null,scope:'TT_EQUIVALENT_DISTANCE_NOT_UNIQUE_MIXED_MODE_GEOMETRIC_PATH'};}
+ return {apply,compatible,configurationError,physics,compact,view,readout};
+})();
+if(typeof module!=='undefined')module.exports=ElasticCalibration;
 
 (function(){
  const point=document.getElementById('reviewPoint'),canvas=document.getElementById('reviewAscan');if(!point||!canvas)return;
@@ -2028,7 +2087,7 @@ if(typeof module!=='undefined')module.exports=ArchivedRF;
   const report=originalSummary(),models=[...new Set(samples.map(s=>s.signal_model).filter(Boolean))];
   if(samples.some(s=>s.elastic_3d_rf)||C.elastic_3d_configuration?.active){
    report.model=models.length===1?models[0]:(models.length?'MIXED_RECORDED_SIGNAL_MODELS':(C.elastic_3d_configuration?.inner_wall_reflection?'FINITE_3D_CRACK_WEDGE_DIRECT_PLUS_ONE_INNER_REFLECTION_PER_LEG_V1':'FINITE_3D_CRACK_WEDGE_SINGLE_TRANSMISSION_RADIATIVE_PORT_V1'));
-   report.recorded_signal_models=models;report.instrument_calibration_applied_to_3d_rf=false;
+   report.numerical_elastic_correction_profiles=[...new Set(samples.map(s=>s.calibration_id).filter(Boolean))];report.recorded_signal_models=models;report.instrument_calibration_applied_to_3d_rf=false;
   }
   return report;
  };
@@ -2046,6 +2105,7 @@ if(typeof module!=='undefined')module.exports=ArchivedRF;
    const rf=sample.elastic_3d_rf;
    if(rf){
     html+=section(T('Contexte acoustique enregistré','Recorded acoustic context'),{model:rf.model,scope:rf.scope,indication:rf.indication,geometry:rf.geometry,material:rf.material||{status:'NOT_STORED_PER_POINT_IN_THIS_OLDER_RECORD'},configuration:rf.configuration,source:rf.source,source_positions_mm:rf.source_positions_mm,analytic_force_peak_N:rf.analytic_force_peak_N,frequency_min_hz:rf.frequency_hz[0],frequency_max_hz:rf.frequency_hz.at(-1),frequency_count:rf.frequency_hz.length,time_window_us:[rf.time_us[0],rf.time_us.at(-1)],calibration_applied:rf.calibration_applied,runtime:rf.runtime,evaluation_seconds:rf.evaluation_seconds,reused_calculation:rf.reused_calculation||false,original_calculation_seconds:rf.original_calculation_seconds??null});
+    if(sample.calibration_analysis?.status==='NUMERICAL_ELASTIC_GAIN_APPLIED'){html+=section(T('Gain numérique enregistré','Saved numerical gain'),{profile_id:sample.calibration_id,profile:sample.calibration_analysis.profile,reference_time_range_us:sample.calibration_analysis.reference_time_range_us});const corrected=document.createElement('canvas');corrected.width=900;corrected.height=330;ArchivedRF.draw(corrected,sample,{mode:'rf',windowMode:'echo',physicalRange:rf.display_scale_pm||100,correction:'CORRECTED'},T);html+='<p>'+escape(T('RF avec gain numérique enregistré · pm équivalents','RF with saved numerical gain · equivalent pm'))+'</p><img src="'+corrected.toDataURL('image/png')+'">';}
     const views=[['TOTAL',rf.display_scale_pm||100]];
     if(selectedFamily!=='TOTAL'&&rf.components_rf?.[selectedFamily])views.push([selectedFamily,selectedRange]);
     for(const [family,range] of views){
@@ -2081,7 +2141,7 @@ if(typeof module!=='undefined')module.exports=ArchivedRF;
   const j=journal(),event={sequence:j.events.length+1,utc:new Date().toISOString(),kind,signal_model:sourceModel||scanModel(),scan_signal_model:scanModel(),
    pose:{azimuth_deg:az,z_mm:z,heading_deg:heading},probe:clone(C.mwb),material:clone(C.material),geometry:clone(C.geometry),
    gate:{name:document.getElementById('gate').value,...clone(currentGate())},gain_db:Number(document.getElementById('gain').value),
-   profile_reference:profileReference(C.calibration_session),instrument_calibration_applied_to_3d_rf:false,details:clone(details)};
+   profile_reference:profileReference(C.elastic_calibration_session||C.calibration_session),instrument_calibration_applied_to_3d_rf:false,details:clone(details)};
   j.events.push(event);return clone(event);
  }
  function calibrationState(){return {
@@ -2099,12 +2159,12 @@ if(typeof module!=='undefined')module.exports=ArchivedRF;
  }
  document.addEventListener('change',event=>{const el=event.target;if(!el.id||!el.matches('input,select,textarea')||!/^(v1|block|cal|transfer|materialTransfer)/.test(el.id)||el.type==='file')return;queueMicrotask(()=>append('CALIBRATION_SETTING_CHANGED',{field:el.id,value:el.type==='checkbox'?el.checked:el.value,state:calibrationState()},'OPERATOR_SETTING'));},true);
  document.getElementById('record').addEventListener('click',()=>{const before=samples.length;queueMicrotask(()=>{if(samples.length>before){const sample=samples.at(-1);append('RF_POINT_RECORDED',{point_index:samples.length-1,calibration_id:sample.calibration_id,model:sample.signal_model,code_revision:sample.elastic_3d_rf?.runtime?.code_revision||null},sample.signal_model);}});},true);
- const host=document.createElement('details');host.id='examinationJournal';const summary=document.createElement('summary');summary.textContent=T('Journal de l’examen et des étalonnages','Examination and calibration journal');host.append(summary);
+ const host=document.createElement('details');host.id='acousticExaminationJournal';const summary=document.createElement('summary');summary.textContent=T('Journal acoustique et profils appliqués','Acoustic journal and applied profiles');host.append(summary);
  const text=document.createElement('p');text.textContent=T('Événements datés, sonde, réglages, origine des références et versions des profils. Le journal conserve les faits et les statuts déclarés ; il ne valide pas automatiquement une norme.','Timed events, probe, settings, reference provenance and profile versions. The journal preserves facts and declared statuses; it does not automatically validate a standard.');host.append(text);
  const exportButton=document.createElement('button');exportButton.id='exportAcousticJournal';exportButton.textContent=T('Télécharger le journal JSON','Download journal JSON');exportButton.onclick=()=>journalDownload(JSON.stringify(clone(journal()),null,2),'BYTE_NDT_JOURNAL_'+C.language+'.json','application/json');host.append(exportButton);
  const view=document.createElement('pre');view.style.cssText='max-height:350px;overflow:auto;white-space:pre-wrap';host.append(view);host.ontoggle=()=>{if(host.open)view.textContent=JSON.stringify(journal().events.map(e=>({sequence:e.sequence,utc:e.utc,kind:e.kind,signal_model:e.signal_model,profile_reference:e.profile_reference})),null,2);};
  const badge=document.createElement('p');badge.id='appliedCalibrationStatus';badge.className='small';badge.style.cssText='padding:8px;background:#eef5fa';document.getElementById('workflowSummary').after(badge);
- function appliedState(){const profile=C.calibration_session,physical=BYTE_NDT.elasticOperator?.active||(C.elastic_3d_configuration?.active&&!BYTE_NDT.elasticOperator);let status='NO_CALIBRATION';if(profile)status=physical?'PROFILE_NOT_APPLIED_TO_ELASTIC_3D_RF':currentScanCorrection().status;return {registered_profile_id:profile?.id||null,registered_origin:profile?.origin||null,applied_profile_id:!physical&&['POSTPROCESSED','CORRECTED_NUMERICALLY','NO_RECORDED_EVENTS'].includes(status)?profile?.id:null,status,scan_signal_model:scanModel()};}
+ function appliedState(){if(C.elastic_calibration_session){let rf=null;try{rf=BYTE_NDT.manualExam.getRF?.();}catch(e){}const p=C.elastic_calibration_session,c=ElasticCalibration.apply(rf,p,Number(document.getElementById('gain').value));return {registered_profile_id:p.id,registered_origin:p.origin,applied_profile_id:c.profile_id,status:c.status,scan_signal_model:scanModel(),instrument_qualification:false};}const profile=C.calibration_session,physical=BYTE_NDT.elasticOperator?.active||(C.elastic_3d_configuration?.active&&!BYTE_NDT.elasticOperator);let status='NO_CALIBRATION';if(profile)status=physical?'PROFILE_NOT_APPLIED_TO_ELASTIC_3D_RF':currentScanCorrection().status;return {registered_profile_id:profile?.id||null,registered_origin:profile?.origin||null,applied_profile_id:!physical&&['POSTPROCESSED','CORRECTED_NUMERICALLY','NO_RECORDED_EVENTS'].includes(status)?profile?.id:null,status,scan_signal_model:scanModel()};}
  function updateStatus(){const value=appliedState();badge.textContent=T('Profil enregistré : ','Saved profile: ')+(value.registered_profile_id||T('aucun','none'))+' · '+T('Origine : ','Origin: ')+(value.registered_origin||'—')+' · '+T('Appliqué au RF courant : ','Applied to current RF: ')+(value.applied_profile_id||T('aucun','none'))+' · '+value.status;}
  window.addEventListener('message',e=>{if(e.source===window.parent&&e.data?.type==='BYTE_NDT_ELASTIC_SERVER')queueMicrotask(updateStatus);});
  window.addEventListener('load',()=>{updateStatus();if(typeof captureBroadbandSDH==='function'){const original=captureBroadbandSDH;captureBroadbandSDH=async function(){const before=calibrationState();try{const result=await original.apply(this,arguments);observed('captureBroadbandSDH',before);return result;}catch(error){observed('captureBroadbandSDH',before,error);throw error;}};BYTE_NDT.manualExam.captureBroadbandSDH=captureBroadbandSDH;}});

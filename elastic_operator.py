@@ -32,6 +32,9 @@ def _calculate(request,configuration,progress=None):
     frozen=json.loads(request['fingerprint'])
     if frozen.get('configuration')!=configuration or frozen.get('input')!=request['input']:
         raise ValueError('Configuration modifiée : nouveau calcul requis / Configuration changed: request a new calculation')
+    if request['input'].get('purpose')=='elastic_sdh_calibration':
+        from acoustics.operator_calibration import build
+        return dict(request_id=request['request_id'],fingerprint=request['fingerprint'],rf=build(request['input'],configuration,SOURCE_REVISION_AT_IMPORT,progress))
     start=perf_counter();data=request['input'];pose=data['pose'];geometry=data['geometry'];flaw=data['flaw'];probe=data['mwb']
     if flaw.get('diameter_mm') is not None:raise ValueError('Indication plane requise / Planar indication required')
     radius=number(geometry['main_OD_mm'],'diameter')/2;wall=number(geometry['main_thickness_mm'],'wall')

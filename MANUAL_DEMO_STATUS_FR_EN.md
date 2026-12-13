@@ -1,203 +1,104 @@
-# Manuel nozzle — version de démonstration 3D / 3D demonstration version
+# État vérifié — twin manuel nozzle / Verified manual nozzle status
 
 ## Français
 
-Dans l’application, ouvrir **Moteur 3D avec sabot — validation**, puis activer **Activer le RF 3D avec sabot**. À l’étape **7 · Palpage**, déplacer la sonde à gauche ; le RF bleu et son enveloppe orange apparaissent à droite après calcul. Attendre **Enregistrable** avant d’enregistrer. L’étape **8 · Relecture / rapport** relit le RF enregistré sans le recalculer.
+Le parcours numérique a été vérifié localement le 13 décembre 2026 : calcul des
+références SDH, activation du profil, déplacement de sonde avec RF recalculé,
+enregistrement du brut et de sa correction, sauvegarde JSON, reprise native,
+relecture corrigée, changement FR/EN et rapport HTML contenant le profil.
 
-Le bouton **JSON de démonstration** fournit quatre captures synthétiques calculées pour une fissure plane 6 × 3 mm à 4 MHz. Charger ce fichier dans **Reprendre un dossier JSON** puis ouvrir l’étape 8 pour une lecture immédiate. Les échantillons RF sont conservés dans le JSON. Le HTML autonome relit ces captures ; un nouveau calcul 3D nécessite le serveur de l’application.
+Pour le reprendre : lancer Streamlit (`streamlit run app.py`), puis choisir
+**Ouvrir le cas de test — RF et profil SDH**. Il contient une capture avec son
+profil numérique actif. À l'étape 8, les choix Brut/Gain enregistré relisent les
+valeurs sauvegardées sans nouveau calcul. À l'étape 7, le serveur recalcule le
+RF à chaque pose validée. Les variations d'indication gardent le même profil
+si la sonde, les matériaux et la source restent compatibles.
 
-Le modèle utilise une source mécanique effective dans un sabot d’exemple, un contact parfaitement lié, une transmission par rayons et une fissure finie 3D dans un acier homogène. Les contributions P/P, P/T, T/P et T/T sont cohérentes. Les propriétés du sabot sont des hypothèses affichées, pas une identification certifiée de la sonde MWB. Les retours de paroi, le couplant, l’électronique et l’étalonnage instrument ne sont pas inclus. Le mode scalaire historique reste distinct.
+### Étalonnage numérique appliqué
 
-Ce livrable constitue une démonstration de recherche vérifiée analytiquement et numériquement, sans qualification industrielle ni comparaison expérimentale indépendante. Sur l’environnement Cloud de développement, les contrôles du mode direct ont mesuré environ 4–9 s du geste à l’affichage avec opérateurs numériques déjà préparés. Le premier calcul peut nécessiter plusieurs minutes. La fluidité continue reste à améliorer ; la latence dépend aussi du code, du cache, du serveur et des communications.
+- Références TT directes : cavités cylindriques élastiques Ø3 mm aux profondeurs
+  5, 10 et 15 mm du bloc d'exercice déclaré 120×40×25 mm ; intégration axiale
+  sur 10 mm. Même propagateur haute fréquence sous sabot et même force totale
+  mécanique de 1 N que le scan. Ce n'est pas une fonction électrique mesurée.
+- Loi de gain interpolée en dB selon les temps des pics des références. Cible
+  mécanique choisie dans l'interface (100 pm par défaut) ; transfert signé
+  documenté. Le transfert nul par défaut est une hypothèse numérique de même
+  matériau/contact idéal, pas une mesure de transfert.
+- Le gain opérateur existant (0–60 dB) agit sur le signal après correction,
+  sans recalcul acoustique ni modification du brut. La fenêtre temporelle
+  d’affichage suit les bornes de la porte et reste stable pendant le geste.
+- Aucune extrapolation : les échantillons hors domaine des références sont
+  absents du tracé corrigé. Le RF brut, son temps physique et sa phase sont
+  conservés. Les valeurs après gain sont des pm équivalents, pas des %FSH.
+- La lecture de distance est une distance **T équivalente** déduite des
+  références, pas une distance géométrique unique pour les parcours mixtes L/T.
+  La vitesse physique du matériau dans le solveur n'est pas modifiée.
+- La sonde, les matériaux, la normalisation mécanique, la configuration source
+  et la révision du moteur doivent correspondre. Un profil incompatible n'est
+  pas appliqué. Chaque capture garde le profil et les corrections effectivement
+  utilisés. La relecture ne réapplique pas le profil courant aux anciens points.
+- Les profils scalaires antérieurs ne corrigent pas le RF élastique.
+
+### Périmètre physique et limites
+
+Modèle de recherche isotrope avec source mécanique interne (ponctuelle ou
+ouverture cohérente rectangulaire), transmission locale idéalement soudée,
+fissure rectangulaire finie 3D. Une réflexion intérieure par trajet peut être
+activée. Ni écho de fond seul, jonction complète du piquage, profil géométrique
+de soudure, bruit de grains, anisotropie, ni transducteur piézoélectrique complet.
+
+La référence SDH utilise le noyau exact du cylindre infini avec approximation
+de faisceau uniforme sur sa section et intégration des variations axiales.
+Les corrections de diffusion par obliquité locale et les extrémités du trou
+sont omises. Leur précision physique n'est pas établie par la seule convergence
+numérique ; H1 atteint environ 20° d'obliquité locale dans le cas ponctuel.
+
+Le V1 historique reste un atelier distinct : cette livraison ne revendique pas
+sa qualification acoustique 3D ni une conformité normative de l'examen.
+Il n'y a pas de validation expérimentale indépendante du nozzle complet.
+L'exemple d'immersion P de Schmerr a été reproduit séparément ; ce n'est pas
+une mesure de validation du nozzle sous sabot.
+
+Les opérateurs préparés réduisent les temps de calcul, mais le premier calcul
+peut prendre plusieurs minutes et les grandes indications/réflexions beaucoup
+plus longtemps. La fluidité continue de type RV n'est pas démontrée.
+
+### Contrôles
+
+- 148 tests acoustiques ont passé le 13 décembre 2026.
+- `node tools/check_elastic_calibration.js` : immutabilité du brut, cibles,
+  interpolation, transfert, refus d'extrapolation et gardes de provenance.
+- `python -m tools.check_elastic_calibration_browser` : parcours complet décrit
+  ci-dessus, avec données calculées et serveur local.
+- `python test_front_language.py` : régression FR/EN de l'interface existante.
+
+Ces contrôles vérifient le fonctionnement numérique. Ils ne constituent pas une
+qualification industrielle, une validation de couverture ou une décision
+normative d'acceptation. Le cas livré est un **cas numérique de recherche à
+manipuler**, pas un examen industriel qualifié.
 
 ## English
 
-Open **3D wedge engine — validation** and enable **Enable wedge-coupled 3D RF**. In **7 · Scanning**, move the probe on the left; computed blue RF and orange envelope appear on the right. Wait for **Recordable** before recording. **8 · Review / report** replays saved RF without recomputing it.
+The numerical workflow was checked locally on 13 December 2026: compute SDH
+references, enable the profile, move the probe and recompute RF, record raw RF
+and its correction, save and natively restore JSON, replay the corrected record,
+switch FR/EN and export an HTML report containing the saved profile.
 
-The **Demo JSON** download contains four synthetic 3D RF records for a 6 × 3 mm planar crack at 4 MHz. Load it through **Resume an examination JSON**, then open step 8 for immediate review. RF samples are retained in the JSON. Standalone HTML can replay the archive; new 3D calculations require the application server.
+Use **Open test case — RF and SDH profile**. Step 8 replays saved Raw/Saved gain
+values without acoustic recalculation. Step 7 requires the running server for
+new physical poses. Calibration uses matching direct TT elastic cylindrical
+references and the crack engine's normalized 1 N wedge Green source. Gain is
+interpolated in dB against reference clock times, without extrapolation.
+Raw mechanical waveforms and phase remain unchanged. After-gain values are
+mechanical-equivalent pm, not screen-height percentages or measured voltage.
+The zero/velocity fit is a TT-equivalent distance readout, not a change to the
+physical material model or a unique mixed-mode geometric path.
 
-Scope: effective mechanical source in an example wedge, perfectly bonded contact, ray transmission and a finite 3D crack in homogeneous steel. P/P, P/T, T/P and T/T contributions are coherent. Wedge properties are declared assumptions, not certified MWB probe data. Wall returns, couplant, electronics and instrument calibration are excluded. The legacy scalar mode remains separate.
-
-This is an analytically and numerically checked research demonstration, without industrial qualification or independent experimental comparison. Development Cloud checks of the direct mode measured approximately 4–9 s from gesture to display with prepared numerical operators. Cold preparation can take several minutes. Continuous interaction still requires optimisation; latency depends on code, cache, server and communication as well as hardware.
-
-
-## Extension avec réflexion intérieure / Inner reflection extension
-
-L’option **Inclure les trajets réfléchis sur la paroi intérieure (validation)**
-ajoute une réflexion par trajet entre sonde et indication, sur le cylindre
-principal. Choisir Total, DD, DR, RD ou RR pour examiner les contributions avec
-la même échelle physique en pm. Les enveloppes ne s’additionnent pas : le total
-provient des amplitudes complexes cohérentes. Le RF de chaque famille reste
-conservé dans les captures et le JSON ; la relecture permet de choisir une autre
-échelle d’affichage sans modifier ces valeurs. Un dossier contenant des points
-s’ouvre directement sur la relecture.
-
-Le **JSON avec réflexions — indication 1 × 0,75 mm** contient quatre captures
-synthétiques à 4 MHz, immédiatement lisibles à l’étape 8. Son cas diffère du JSON
-direct de 6 × 3 mm ; pour isoler l’effet des réflexions, comparer DD et Total
-**dans le même dossier avec réflexions**. La première préparation hors ligne sur
-le petit cas a demandé environ 4,5 minutes ; les essais navigateur avec cache
-préparé ont mesuré environ 10 s du geste à l’affichage. Une grande indication
-peut demander plusieurs dizaines de minutes de préparation. Ce mode reste lent.
-Il exclut l’écho de fond seul, la jonction du piquage et l’interaction répétée
-entre fissure et parois. Le contrôle 6 × 3 mm avec réflexion est effectué à
-4 MHz, pas encore sur tout le spectre.
-
-**Include inner-wall reflected paths (validation)** adds one main-cylinder inner
-reflection per probe–flaw leg. Total/DD/DR/RD/RR and their saved RF arrays can be
-reviewed at fixed physical display scales without altering the calculation.
-The reflected-path demo JSON contains four synthetic 1 × 0.75 mm flaw captures
-at 4 MHz. Compare DD with Total within this dossier to isolate reflected paths;
-the separate direct demo uses a different, 6 × 3 mm flaw. Saved records open in
-review immediately. Warm browser latency is approximately 10 s; cold small-case
-preparation took about 4.5 minutes. Large flaws can require tens of minutes.
-This remains a slow validation mode, excluding the bare backwall echo, branch
-junction and repeated crack–wall interaction. The full-size reflected check is
-at 4 MHz only, not over the entire band.
-
-
-La comparaison des variantes utilise maintenant le moteur RF 3D quand ce mode
-est actif : référence figée, modification d'un seul paramètre, retour à la
-référence. La pose, le matériau, la sonde, la porte et la configuration doivent
-rester compatibles. Le contrôle navigateur du trajet direct vérifie la longueur
-et les trois rotations, le retour exact au RF de référence et la conservation
-des points précédents. Cela ne constitue pas un étalonnage instrument.
-Le B-scan 3D de relecture utilise les enveloppes effectivement sauvegardées,
-à échelle mécanique fixe et par ordre des points, sans preuve de couverture.
-
-Variant comparison now uses the 3D RF engine when active: freeze a reference,
-change one parameter and restore the reference. Pose, material, probe, gate and
-configuration must remain compatible. The direct-path browser check covers
-length, three rotations, exact RF restoration and unchanged previous records.
-This does not constitute instrument calibration. The 3D review B-scan uses the actual saved envelopes
-at a fixed mechanical scale, in record order, without a coverage claim.
-
-Le journal conserve les événements et les versions complètes des profils.
-L'affichage distingue le profil enregistré du profil effectivement appliqué.
-Les profils d'étalonnage scalaires ne sont pas appliqués au RF mécanique 3D.
-Le calcul des références d'étalonnage par le moteur élastique reste à raccorder.
-
-The journal preserves events and complete profile versions. The display
-distinguishes a saved profile from an applied profile. Scalar calibration
-profiles are not applied to mechanical 3D RF. Elastic calibration-reference
-calculation remains to be connected.
-
-
-Le rapport d’examen HTML exporte désormais les RF 3D enregistrés, le modèle et
-le contexte de chaque point (géométrie, indication, matériau et vitesses). Il
-n’effectue aucun nouveau calcul. La version du code chargée en mémoire est
-contrôlée avant une nouvelle réponse RF ; si le serveur garde une ancienne
-version après une mise à jour, son redémarrage est nécessaire. Les anciennes
-captures restent lisibles.
-
-The examination HTML report includes the saved 3D RF and each point’s own
-model, material velocities and geometry. No new acoustic calculation is made.
-The loaded engine revision is checked before computing: a server retaining old
-code after an update must be restarted. Saved records remain readable.
-
-
-L’export HTML inclut les A-scans signés du total et, si elle est sélectionnée,
-de la famille de trajets relue, avec leurs échelles explicites en pm. Les
-courbes sont des images des données sauvegardées ; les valeurs complètes
-restent dans le JSON. Les légendes et le rapport identifient le mode RF 3D.
-
-HTML export includes signed total RF and the selected reviewed path family,
-with explicit pm scales. Plots are images of saved data; full values remain in
-the JSON. Labels and reports identify the 3D RF model.
-
-
-## Commandes de contrôleur / Controller commands
-
-L’adaptateur JavaScript fonctionne dans la même page, y compris si la vue de
-palpage est masquée. `setPose` attend le RF courant ; `streamPose` renvoie un
-état d’attente et conserve la dernière pose demandée. `getRF()` renvoie une copie
-du RF courant ou refuse une réponse périmée. `record()` attend une réponse
-courante avant de l’enregistrer. L’événement `bytendt:manual-vr-state` identifie
-le mode 3D et n’annonce pas une réponse scalaire comme prête pour le 3D.
-
-```javascript
-const api = BYTE_NDT.manualExam;
-await api.setPose({azimuth_deg: -50, z_mm: -100, heading_deg: 0});
-const rf = api.getRF(); // time_us en µs ; rf_displacement_m en mètres
-api.setRFDisplayRangePm(5); // affichage seulement, sans gain acoustique
-await api.record();
-```
-
-Ces commandes et leur conservation des données sont testées dans le navigateur.
-Le transport distant, le casque et la précision du suivi RV ne sont pas testés.
-La cadence reste celle du calcul physique mesuré, pas celle d’un rendu RV.
-
-The same-page JavaScript adapter supports hidden scan views. `setPose` waits for
-the current RF; `streamPose` queues the latest pose and reports pending status.
-`getRF()` returns a defensive copy or rejects stale data. `record()` waits for
-current RF. 3D state events do not expose scalar events as physical RF. Use
-`setRFDisplayRangePm` for the mechanical display, not the legacy percent scale.
-No remote transport, headset or VR tracking accuracy has been tested.
-
-### Loi de gain élastique / Elastic gain law
-
-`acoustics/elastic_calibration.py` fournit une loi numérique séparée du RF brut :
-interpolation en dB selon un parcours modèle explicitement fourni, transfert
-signé et masque des échantillons hors domaine (aucune extrapolation). Les
-références exigent un contexte sonde/matériaux/spectre/normalisation/famille de
-trajet identique et une révision du solveur. La réponse corrigée reste en mètres,
-sans conversion artificielle en pourcentage de hauteur d'écran. Les tests de
-cette loi utilisent des références analytiques de test, pas des captures SDH
-nouvellement calculées. Ce module n'est pas encore branché au poste opérateur :
-les réponses élastiques des réflecteurs d'étalonnage restent à raccorder.
-
-The module provides a numerical gain law distinct from raw RF: dB interpolation
-against explicitly supplied model paths, signed transfer and unsupported-sample
-masking without extrapolation. References require matching probe/materials/
-spectrum/normalization/path-family context and a solver revision. Corrected
-outputs retain metre units, with no artificial screen-height percentage mapping.
-Tests use analytic fixtures, not newly computed SDH captures. This module is not
-yet connected to the operator desk; elastic calibration-reflector responses
-still need to be connected. Metadata alone does not validate reference physics.
-
-### Ouverture mécanique distribuée / Distributed mechanical aperture
-
-Le moteur hébergé propose désormais POINT ou RECTANGULAR (ouverture de forces
-internes longitudinales cohérentes), avec dimensions explicites et quadrature
-3×3, 5×5 ou 9×9. La force totale reste 1 N. Chaque source possède ses propres
-trajets réfractés et phases ; le calcul additionne les contributions avant la
-réponse de la fissure et utilise cette même ouverture en réception. Les sources
-qui traversent le contact sont refusées. Ce n'est pas un modèle de piston
-piézoélectrique ni une expansion multi-gaussienne. Une étude de convergence de
-l'ouverture est nécessaire pour chaque taille/bande/pose ; les quatre tests du
-module vérifient normalisation, géométrie, limite ponctuelle, directivité de
-Fraunhofer et superposition cohérente au travers du sabot. Ils ne constituent
-pas une validation complète des nouvelles captures RF distribuées. Le choix
-POINT conserve le comportement précédent. Les anciens JSON sans choix
-explicite sont repris en POINT. La nouvelle source n'achève pas le raccordement
-des réflecteurs d'étalonnage ni la qualification de l'application.
-
-The hosted engine now offers POINT or RECTANGULAR coherent longitudinal
-internal-force apertures, explicit dimensions and 3×3, 5×5 or 9×9 quadrature.
-Total force stays 1 N. Every source has independent refracted paths and phases;
-contributions are summed before crack response, using the same receive aperture.
-Sources crossing the contact are rejected. This is neither a piezoelectric
-piston nor a multi-Gaussian expansion. Aperture convergence must be established
-for each size/band/pose. Module tests check normalization, geometry, point limit,
-analytic Fraunhofer directivity and coherent wedge-field superposition; they
-are not complete validation of distributed-aperture RF captures. Old JSON files
-without explicit aperture selection restore POINT. Calibration-reflector
-connection and application qualification remain incomplete.
-
-### Vérification indépendante du noyau SDH proposé / Independent proposed SDH kernel check
-
-`CAVITY_KIRCHHOFF_CHECK.json` compare la représentation intégrale de Kirchhoff
-locale à la solution élastique par ondes cylindriques d'une cavité infinie Ø3 mm.
-À 4 MHz, l'écart SV est +1,677 dB et +18,577° (erreur complexe relative 0,4144),
-alors que doubler les points de circonférence de 1024 à 2048 change la réponse
-d'environ 4,51e-6. Cet écart relève du modèle local, pas de la quadrature.
-À 5 MHz : -0,850 dB et -6,474°. Ce noyau n'est donc pas raccordé à l'étalonnage
-opérateur. Ces résultats ne sont pas un essai du nozzle complet ni une mesure.
-
-The local Kirchhoff boundary integral is independently compared with the elastic
-partial-wave solution of an infinite Ø3 mm cylindrical cavity. At 4 MHz, SV
-backscatter differs by +1.677 dB and +18.577 degrees (relative complex error
-0.4144), while doubling circumference nodes from 1024 to 2048 changes the result
-by about 4.51e-6. This is model error, not quadrature error. At 5 MHz: -0.850 dB
-and -6.474 degrees. This proposed kernel is NOT connected to operator calibration.
-These are numerical reference checks, not complete nozzle tests or measurements.
+The factorized SDH model assumes section-uniform illumination. Hole ends and
+local axial-obliquity scattering corrections are omitted. Numerical convergence
+does not establish their physical accuracy. Full nozzle-junction/backwall/weld
+response, grain noise, anisotropy, couplant and piezoelectric transducer response
+are outside scope. Historical V1 training is a separate workbench and no 3D V1
+or standards qualification is claimed. No independent complete-nozzle experiment
+has been performed. This is a working numerical research case, not an
+industrially qualified inspection or validated continuous VR interaction.

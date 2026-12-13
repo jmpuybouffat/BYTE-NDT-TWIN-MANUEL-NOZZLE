@@ -99,14 +99,18 @@ if package_path.is_file():
 st.markdown('**Formation et étude d’un cas de contrôle manuel ultrasonore d’un piquage (nozzle).** Préparer l’examen, faire varier les indications, apprendre le geste de palpage, relire les relevés et établir le rapport.  \n**Training and case study of manual ultrasonic nozzle inspection.** Prepare the examination, vary indications, practise probe motion, review recorded points and produce the report.')
 with st.expander('Pour les formateurs : création de twins adaptés à vos thèmes / For trainers: tailored training twins'):
     st.markdown('**Un service de création de cas de formation sur demande.** À partir de vos pièces, plans et objectifs pédagogiques, nous étudions un twin avec scénarios, indications et variantes, gestes à travailler, relecture et rapport. Le périmètre acoustique et le raccordement RV sont précisés avec vous.  \n**A service for developing training cases on request.** Starting from your specimens, drawings and learning objectives, we scope a twin with scenarios, indications and variants, practical probe exercises, review and reporting. Acoustic scope and VR integration are agreed with you.')
+demo_requested=st.button('Ouvrir le cas de test — RF et profil SDH / Open test case — RF and SDH profile',key='open_calibrated_demo')
+st.caption('Cas numérique de recherche, avec brut et correction enregistrés. Sauvegarder votre dossier avant de changer de cas. / Numerical research case with saved raw RF and correction. Save your examination before changing case.')
 with st.expander('Reprendre un dossier JSON / Resume an examination JSON'):
     st.info(T('Sauvegardez le JSON avant de charger un autre dossier. Le choix Français / English est direct dans la barre du twin et conserve le travail en cours.', 'Save JSON before loading another dossier. Français / English switches directly in the twin toolbar and retains current work.'))
     with st.form('manual_load_form'):
         uploaded = st.file_uploader(T('Dossier JSON complet (32 Mo maximum)', 'Complete examination JSON (32 MB maximum)'), type=['json'])
         apply = st.form_submit_button('Reprendre ce dossier / Resume this dossier')
-    if apply:
+    if apply or demo_requested:
         try:
-            if uploaded is not None:
+            if demo_requested:
+                payload=json.loads((ROOT/'assets'/'BYTE_NDT_MANUAL_CALIBRATED_DEMO.json').read_text())
+            elif uploaded is not None:
                 if uploaded.size > 32 * 1024 * 1024:
                     raise ValueError('JSON > 32 MB')
                 payload = json.loads(uploaded.getvalue().decode('utf-8-sig'))
@@ -164,6 +168,9 @@ with st.expander('Moteur 3D avec sabot — validation / 3D wedge engine — vali
     demo_path=ROOT/'assets'/'BYTE_NDT_MANUAL_3D_DEMO.json'
     if demo_path.exists():
         st.download_button('JSON de démonstration — 4 captures RF 3D / Demo JSON — 4 saved 3D RF records',demo_path.read_bytes(),file_name=demo_path.name,mime='application/json')
+    calibrated_demo_path=ROOT/'assets'/'BYTE_NDT_MANUAL_CALIBRATED_DEMO.json'
+    if calibrated_demo_path.exists():
+        st.download_button('JSON avec profil SDH numérique appliqué / JSON with applied numerical SDH profile',calibrated_demo_path.read_bytes(),file_name=calibrated_demo_path.name,mime='application/json')
     wall_demo_path=ROOT/'assets'/'BYTE_NDT_MANUAL_WALL_3D_DEMO.json'
     if wall_demo_path.exists():
         st.download_button('JSON avec réflexions — indication 1 × 0,75 mm / Reflected-path JSON — 1 × 0.75 mm flaw',wall_demo_path.read_bytes(),file_name=wall_demo_path.name,mime='application/json')
@@ -179,7 +186,7 @@ with st.expander('Moteur 3D avec sabot — validation / 3D wedge engine — vali
 elastic_configuration=dict(active=elastic_active,steel_density=steel_density,steel_longitudinal=steel_vl,
                            wedge_density=wedge_density,wedge_longitudinal=wedge_vl,wedge_shear=wedge_vt,wedge_source_height=wedge_height,inner_wall_reflection=inner_wall_reflection)
 elastic_configuration.update(source_aperture=source_aperture,aperture_width_mm=aperture_width,aperture_height_mm=aperture_height,aperture_order=aperture_order)
-elastic_configuration['front_revision']=hashlib.sha256((ROOT/'front_ui.py').read_bytes()+(ROOT/'engine'/'elastic_operator_ui.js').read_bytes()+(ROOT/'engine'/'elastic_transaction.js').read_bytes()).hexdigest()
+elastic_configuration['front_revision']=hashlib.sha256((ROOT/'front_ui.py').read_bytes()+b''.join((ROOT/'engine'/name).read_bytes() for name in ['elastic_operator_ui.js','elastic_transaction.js','elastic_comparison.js','elastic_calibration_ui.js'])).hexdigest()
 elastic_configuration['engine_revision']=hashlib.sha256((ROOT/'elastic_operator.py').read_bytes()+b''.join(p.read_bytes() for p in sorted((ROOT/'acoustics').glob('*.py')))).hexdigest()
 physical_operator=components.declare_component('byte_ndt_physical_operator',path=str(ROOT/'elastic_component'))
 def rerun_physical_operator():

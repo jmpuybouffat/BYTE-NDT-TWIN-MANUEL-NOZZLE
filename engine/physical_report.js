@@ -5,7 +5,7 @@
   const report=originalSummary(),models=[...new Set(samples.map(s=>s.signal_model).filter(Boolean))];
   if(samples.some(s=>s.elastic_3d_rf)||C.elastic_3d_configuration?.active){
    report.model=models.length===1?models[0]:(models.length?'MIXED_RECORDED_SIGNAL_MODELS':(C.elastic_3d_configuration?.inner_wall_reflection?'FINITE_3D_CRACK_WEDGE_DIRECT_PLUS_ONE_INNER_REFLECTION_PER_LEG_V1':'FINITE_3D_CRACK_WEDGE_SINGLE_TRANSMISSION_RADIATIVE_PORT_V1'));
-   report.recorded_signal_models=models;report.instrument_calibration_applied_to_3d_rf=false;
+   report.numerical_elastic_correction_profiles=[...new Set(samples.map(s=>s.calibration_id).filter(Boolean))];report.recorded_signal_models=models;report.instrument_calibration_applied_to_3d_rf=false;
   }
   return report;
  };
@@ -23,6 +23,7 @@
    const rf=sample.elastic_3d_rf;
    if(rf){
     html+=section(T('Contexte acoustique enregistré','Recorded acoustic context'),{model:rf.model,scope:rf.scope,indication:rf.indication,geometry:rf.geometry,material:rf.material||{status:'NOT_STORED_PER_POINT_IN_THIS_OLDER_RECORD'},configuration:rf.configuration,source:rf.source,source_positions_mm:rf.source_positions_mm,analytic_force_peak_N:rf.analytic_force_peak_N,frequency_min_hz:rf.frequency_hz[0],frequency_max_hz:rf.frequency_hz.at(-1),frequency_count:rf.frequency_hz.length,time_window_us:[rf.time_us[0],rf.time_us.at(-1)],calibration_applied:rf.calibration_applied,runtime:rf.runtime,evaluation_seconds:rf.evaluation_seconds,reused_calculation:rf.reused_calculation||false,original_calculation_seconds:rf.original_calculation_seconds??null});
+    if(sample.calibration_analysis?.status==='NUMERICAL_ELASTIC_GAIN_APPLIED'){html+=section(T('Gain numérique enregistré','Saved numerical gain'),{profile_id:sample.calibration_id,profile:sample.calibration_analysis.profile,reference_time_range_us:sample.calibration_analysis.reference_time_range_us});const corrected=document.createElement('canvas');corrected.width=900;corrected.height=330;ArchivedRF.draw(corrected,sample,{mode:'rf',windowMode:'echo',physicalRange:rf.display_scale_pm||100,correction:'CORRECTED'},T);html+='<p>'+escape(T('RF avec gain numérique enregistré · pm équivalents','RF with saved numerical gain · equivalent pm'))+'</p><img src="'+corrected.toDataURL('image/png')+'">';}
     const views=[['TOTAL',rf.display_scale_pm||100]];
     if(selectedFamily!=='TOTAL'&&rf.components_rf?.[selectedFamily])views.push([selectedFamily,selectedRange]);
     for(const [family,range] of views){

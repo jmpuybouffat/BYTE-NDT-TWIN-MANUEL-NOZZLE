@@ -1,3 +1,4 @@
+# Acoustic release 3d77928: restart the hosted runtime to load the new solver.
 streamlit>=1.49,<2
 numpy>=1.26,<3
 scipy>=1.13,<2

@@ -26,3 +26,9 @@ The workflow does not modify recorded RF, calibration or the user's scan points.
 Verification: tools/check_scan_band_geometry.py and
  tools/check_scan_band_browser.py (local Streamlit). Python dependencies are
 already present in the production app. Acoustics source files are unchanged.
+
+Public Streamlit verification after b68d5c3: calculation, access-gap flags,
+out-of-volume flaw warning, unchanged recorded RF, JSON export, inclusion in
+HTML report, language persistence, source-case staleness and subsequent live
+RF calculation passed in a fresh browser session. Tests wait for the hosted
+component frame to settle after loading the case.

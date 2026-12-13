@@ -4,7 +4,7 @@
  standardReport=function(){
   const report=originalSummary(),models=[...new Set(samples.map(s=>s.signal_model).filter(Boolean))];
   if(samples.some(s=>s.elastic_3d_rf)||C.elastic_3d_configuration?.active){
-   report.model=models.length===1?models[0]:(models.length?'MIXED_RECORDED_SIGNAL_MODELS':(C.elastic_3d_configuration?.inner_wall_reflection?'FINITE_3D_CRACK_WEDGE_DIRECT_PLUS_ONE_INNER_REFLECTION_PER_LEG_V1':'FINITE_3D_CRACK_WEDGE_SINGLE_TRANSMISSION_RADIATIVE_PORT_V1'));
+   report.model=models.length===1?models[0]:(models.length?'MIXED_RECORDED_SIGNAL_MODELS':(C.elastic_3d_configuration?.inner_wall_reflection?(C.elastic_3d_configuration?.wall_reflection_count===3?'FINITE_3D_CRACK_WEDGE_DIRECT_PLUS_THREE_WALL_REFLECTIONS_PER_LEG_V1':'FINITE_3D_CRACK_WEDGE_DIRECT_PLUS_ONE_INNER_REFLECTION_PER_LEG_V1'):'FINITE_3D_CRACK_WEDGE_SINGLE_TRANSMISSION_RADIATIVE_PORT_V1'));
    report.numerical_elastic_correction_profiles=[...new Set(samples.map(s=>s.calibration_id).filter(Boolean))];report.recorded_signal_models=models;report.instrument_calibration_applied_to_3d_rf=false;
   }
   return report;

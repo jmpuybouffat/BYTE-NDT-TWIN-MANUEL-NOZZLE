@@ -23,7 +23,7 @@ async def main():
   await page.get_by_text('Activer le RF 3D avec sabot / Enable wedge-coupled 3D RF',exact=True).click()
   await twin.wait_for_function('BYTE_NDT.elasticOperator.active',timeout=30000)
   if wall:
-   await page.get_by_text('Inclure les trajets réfléchis sur la paroi intérieure (validation) / Include inner-wall reflected paths (validation)',exact=True).click()
+   await page.get_by_text('Inclure une famille de trajets réfléchis (validation) / Include a reflected-path family (validation)',exact=True).click()
    await twin.wait_for_function('C.elastic_3d_configuration.inner_wall_reflection===true',timeout=30000)
    await twin.locator('#stepButton_scan').click()
   print('3D activated',flush=True)
@@ -111,7 +111,7 @@ async def main():
    await other.wait_for_timeout(250)
   if wall:
    await other.get_by_text('Moteur 3D avec sabot — validation / 3D wedge engine — validation',exact=True).click()
-   assert await other.get_by_role('checkbox',name='Inclure les trajets réfléchis sur la paroi intérieure (validation) / Include inner-wall reflected paths (validation)',exact=True).is_checked()
+   assert await other.get_by_role('checkbox',name='Inclure une famille de trajets réfléchis (validation) / Include a reflected-path family (validation)',exact=True).is_checked()
   await recovered.evaluate("BYTE_NDT.manualWorkflow.show('report')")
   resumed=await recovered.evaluate('samples[samples.length-4]')
   assert json.dumps(resumed['elastic_3d_rf']['rf_displacement_m'])==baseline

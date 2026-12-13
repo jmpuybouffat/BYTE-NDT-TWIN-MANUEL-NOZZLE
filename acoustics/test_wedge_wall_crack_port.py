@@ -44,6 +44,21 @@ class WedgeWallCrackTests(unittest.TestCase):
         actual=transfer(self.crack,moved)['displacement_per_force_m_N']
         self.assertLess(abs(actual-expected)/abs(expected),1e-12)
 
+    def test_selected_double_skip_is_coherent_and_preserves_direct_response(self):
+        wall=prepare(self.field,reflection_count=3)
+        self.assertEqual(wall.statistics['reflections_per_reflected_leg'],3)
+        self.assertEqual(len(wall.statistics['reflected_rays_by_mode']),16)
+        self.assertEqual(wall.statistics['omitted_reflection_counts'],[1,2])
+        self.assertGreater(wall.reflected.term_delays_s.min(),self.wall.reflected.term_delays_s.min())
+        result=transfer(self.crack,wall)
+        reference=direct_transfer(self.crack,self.field)['displacement_per_force_m_N']
+        self.assertLess(abs(result['components']['DD']-reference)/abs(reference),1e-12)
+        load=wall.direct.loads(self.crack).sum(axis=0)+wall.reflected.loads(self.crack).sum(axis=0)
+        expected=-np.sum(load*self.crack.solve_load(load).coefficients)
+        self.assertLess(abs(result['displacement_per_force_m_N']-expected)/abs(expected),1e-12)
+        self.assertLess(abs(result['components']['DR']-result['components']['RD'])/abs(reference),1e-12)
+        self.assertIn('THREE_WALL_REFLECTIONS',result['model'])
+
     def test_plane_slab_requires_explicit_thickness_and_complete_contained_crack(self):
         field=direct(self.steel,self.wedge,1,.75,[0,0,10],[0,0,1],[1,0,0],
                      [[-12,0,-8]],[[0,0,1]],[1],counts=(4,4))

@@ -27,7 +27,7 @@ def main():
             page.wait_for_timeout(250)
         else:raise AssertionError('Saved dossier did not open directly in review')
         page.get_by_text('Moteur 3D avec sabot — validation / 3D wedge engine — validation',exact=True).click()
-        assert page.get_by_role('checkbox',name='Inclure les trajets réfléchis sur la paroi intérieure (validation) / Include inner-wall reflected paths (validation)',exact=True).is_checked()
+        assert page.get_by_role('checkbox',name='Inclure une famille de trajets réfléchis (validation) / Include a reflected-path family (validation)',exact=True).is_checked()
         frame.locator('#reviewPoint').select_option('0')
         frame.locator('#archivedRFMode').select_option('rf')
         frame.locator('#archivedRFFamily').select_option('RR')

@@ -16,7 +16,7 @@ const ElasticCalibration=(()=>{
   if(!rf)return 'RF_NOT_CURRENT';
   const mismatch=configurationError(profile,rf.probe,rf.material,rf.configuration);if(mismatch)return mismatch;
   if(rf.analytic_force_peak_N!==1)return 'FORCE_NORMALIZATION_MISMATCH';
-  const allowed=['FINITE_3D_CRACK_WEDGE_SINGLE_TRANSMISSION_RADIATIVE_PORT_V1','FINITE_3D_CRACK_WEDGE_DIRECT_PLUS_ONE_INNER_REFLECTION_PER_LEG_V1'];
+  const allowed=['FINITE_3D_CRACK_WEDGE_SINGLE_TRANSMISSION_RADIATIVE_PORT_V1','FINITE_3D_CRACK_WEDGE_DIRECT_PLUS_ONE_INNER_REFLECTION_PER_LEG_V1','FINITE_3D_CRACK_WEDGE_DIRECT_PLUS_THREE_WALL_REFLECTIONS_PER_LEG_V1'];
   if(!allowed.includes(rf.model)&&!(rf.model==='WEDGE_SDH_ELASTIC_CYLINDER_FACTORIZED_SAME_MODE_PORT_V1'&&rf.response_kind==='ELASTIC_CALIBRATION_REFERENCE'))return 'RF_MODEL_MISMATCH';
   return null;
  }

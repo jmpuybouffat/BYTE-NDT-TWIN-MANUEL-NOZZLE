@@ -32,6 +32,8 @@ async def main():
   print('READY',await f.evaluate('({stale:BYTE_NDT.scanBandPreparation.status(),refs:C.elastic_calibration_session.references.length,block:blockWorkbench.holes.length})'),flush=True)
   assert not await f.evaluate('BYTE_NDT.scanBandPreparation.status().stale')
   assert await f.evaluate('blockWorkbench.holes.length')==4
+  assert await f.evaluate('blockWorkbench.thickness_mm')==65
+  assert await f.evaluate('blockWorkbench.holes.at(-1).depth_mm')==60
   assert await f.evaluate('C.manual_scan_band_plan.target_audit.indications[0].inside_declared_loft_proxy')
   pose=await f.evaluate('C.manual_scan.current_pose');await f.evaluate('(p)=>BYTE_NDT.manualExam.setPose(p)',pose)
   assert await f.evaluate('BYTE_NDT.manualExam.getState().correction')=='NUMERICAL_ELASTIC_GAIN_APPLIED'

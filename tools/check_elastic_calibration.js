@@ -19,3 +19,5 @@ const sample={elastic_3d_rf:raw,calibration_analysis:out};assert.equal(E.view(sa
 console.log('PASS elastic calibration: immutable raw, knot targets, dB interpolation, transfer, no extrapolation, provenance guards and saved view');
 
 const amplified=E.apply(raw,p,6.020599913279624);assert.ok(Math.abs(amplified.rf_displacement_m[1]-2*out.rf_displacement_m[1])<1e-24);assert.equal(E.apply(raw,p,61).status,'INVALID_EXAMINATION_GAIN');
+
+assert.equal(E.apply({...raw,model:'FINITE_3D_CRACK_WEDGE_DIRECT_PLUS_THREE_WALL_REFLECTIONS_PER_LEG_V1'},p).status,'NUMERICAL_ELASTIC_GAIN_APPLIED');

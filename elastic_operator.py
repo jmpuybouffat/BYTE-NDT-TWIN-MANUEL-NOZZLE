@@ -76,14 +76,15 @@ def _calculate(request,configuration,progress=None):
     wall_field=None
     if include_wall:
         if progress:progress(0,1,'Entrées et réflexions couplées / Coupled entry and reflection paths')
-        wall_field=prepare_wall(field)
+        wall_field=prepare_wall(field,reflection_count=configuration.get('wall_reflection_count',1))
     sigma=frequency*.25/2.355;margin=3/(2*np.pi*sigma)*1e6
     delays=field.term_delays_s if wall_field is None else np.r_[field.term_delays_s,wall_field.reflected.term_delays_s]
     low=float(delays.min()*2e6-margin);high=float(delays.max()*2e6+margin)
     span=high-low;bandwidth=frequency*.5
     required=max(32,math.ceil(2*bandwidth*span*1e-6)+1)
     count=2**math.ceil(math.log2(required))+1
-    if count>129:raise ValueError('Pose hors domaine temporel du mode 3D actuel / Pose outside current 3D-mode time domain')
+    maximum_count=513 if include_wall and configuration.get('wall_reflection_count',1)==3 else 129
+    if count>maximum_count:raise ValueError('Pose hors domaine temporel du mode 3D actuel / Pose outside current 3D-mode time domain')
     frequencies=np.linspace(frequency*.75,frequency*1.25,count);values=[];controls=[];families={k:[] for k in ('DD','DR','RD','RR')} if include_wall else {}
     for i,f in enumerate(frequencies):
         orders=tuple(2*math.ceil((2*np.pi*f/steel.shear*size*.0005+extra)/2) for size,extra in ((length,15),(width,17)))
@@ -102,8 +103,8 @@ def _calculate(request,configuration,progress=None):
             part=synthesize(frequencies,value,np.exp(-.5*((frequencies-frequency)/sigma)**2),time)
             result['components_rf'][name]={key:part[key] for key in ('rf_displacement_m','analytic_imag_displacement_m','envelope_displacement_m','transfer_real_m_N','transfer_imag_m_N')}
         result['wall_path_statistics']=dict(wall_field.statistics)
-    result.update(model=WALL_MODEL if include_wall else MODEL,operator_connected=True,calibration_applied=False,
-                  scope=WALL_SCOPE if include_wall else 'SINGLE_TRANSMISSION_RAY_WEDGE_FIELD_HOMOGENEOUS_FINITE_CRACK_NO_INTERFACE_SELF_INTERACTION_NO_WALL_RETURNS',
+    result.update(model=wall_field.statistics.get('model',WALL_MODEL) if include_wall else MODEL,operator_connected=True,calibration_applied=False,
+                  scope=wall_field.statistics.get('scope',WALL_SCOPE) if include_wall else 'SINGLE_TRANSMISSION_RAY_WEDGE_FIELD_HOMOGENEOUS_FINITE_CRACK_NO_INTERFACE_SELF_INTERACTION_NO_WALL_RETURNS',
                   pose=dict(pose),indication=dict(flaw),configuration=dict(configuration),geometry=dict(geometry),probe=dict(probe),
                   material=dict(name=data['material'].get('name'),density_kg_m3=steel.density,longitudinal_m_s=steel.longitudinal,shear_m_s=steel.shear),
                   source_positions_mm=sources.tolist(),force_polarizations=polarizations.tolist(),force_weights=force_weights.tolist(),frequency_controls=controls,

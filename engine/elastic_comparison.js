@@ -15,7 +15,7 @@
   if(BYTE_NDT.examinationLog)return BYTE_NDT.examinationLog.append(kind,details);
   C.acoustic_journal=C.acoustic_journal||{schema:'BYTE_NDT_ACOUSTIC_JOURNAL_V1',events:[]};
   const events=C.acoustic_journal.events;
-  events.push({sequence:events.length+1,utc:new Date().toISOString(),kind,signal_model:C.elastic_3d_configuration?.inner_wall_reflection?'FINITE_3D_CRACK_WEDGE_DIRECT_PLUS_ONE_INNER_REFLECTION_PER_LEG_V1':'FINITE_3D_CRACK_WEDGE_SINGLE_TRANSMISSION_RADIATIVE_PORT_V1',pose:{azimuth_deg:az,z_mm:z,heading_deg:heading},context:context(),instrument_calibration_applied_to_rf:false,details:clone(details)});
+  events.push({sequence:events.length+1,utc:new Date().toISOString(),kind,signal_model:C.elastic_3d_configuration?.inner_wall_reflection?(C.elastic_3d_configuration?.wall_reflection_count===3?'FINITE_3D_CRACK_WEDGE_DIRECT_PLUS_THREE_WALL_REFLECTIONS_PER_LEG_V1':'FINITE_3D_CRACK_WEDGE_DIRECT_PLUS_ONE_INNER_REFLECTION_PER_LEG_V1'):'FINITE_3D_CRACK_WEDGE_SINGLE_TRANSMISSION_RADIATIVE_PORT_V1',pose:{azimuth_deg:az,z_mm:z,heading_deg:heading},context:context(),instrument_calibration_applied_to_rf:false,details:clone(details)});
  }
  function selectFlaw(id){const selected=document.getElementById('scatterTarget');if(Array.from(selected.options).some(o=>o.value===id))selected.value=id;document.getElementById('livingFlaw').value=id;livingLoad();}
  async function calculate(){const result=await BYTE_NDT.manualExam.setPose({azimuth_deg:az,z_mm:z,heading_deg:heading});if(!result.accepted)throw Error('POSE_REJECTED');return BYTE_NDT.manualExam.getRF();}

@@ -57,8 +57,8 @@ def stationary_factor(hessian):
     stationary-phase index. Near-singular Hessians require a uniform model.
     """
     h=np.asarray(hessian,float)
-    if h.ndim!=2 or h.shape[0]!=h.shape[1] or len(h) not in (2,4) or not np.isfinite(h).all() or not np.allclose(h,h.T,rtol=1e-10,atol=1e-12):
-        raise ValueError('Symmetric finite 2D/4D surface Hessian required')
+    if h.ndim!=2 or h.shape[0]!=h.shape[1] or len(h) not in (2,4,6,8) or not np.isfinite(h).all() or not np.allclose(h,h.T,rtol=1e-10,atol=1e-12):
+        raise ValueError('Symmetric finite 2D/4D/6D/8D surface Hessian required')
     eig=np.linalg.eigvalsh(h)
     if min(abs(eig))<=max(abs(eig))*1e-9:raise ValueError('Caustic/ill-conditioned ray: uniform field required')
     signature=int(np.sum(eig>0)-np.sum(eig<0))

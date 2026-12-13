@@ -7,7 +7,7 @@
   const content=canonical(profile),found=Object.entries(store).find(([,p])=>canonical(p)===content);
   if(found)return found[0];const id=(profile.id||'DECLARED_PROFILE')+'@'+(Object.keys(store).length+1);store[id]=clone(profile);return id;
  }
- function scanModel(){if(C.elastic_3d_configuration?.active&&!BYTE_NDT.elasticOperator)return 'ARCHIVED_3D_NO_LIVE_ENGINE';return BYTE_NDT.elasticOperator?.active?(C.elastic_3d_configuration?.inner_wall_reflection?'FINITE_3D_CRACK_WEDGE_DIRECT_PLUS_ONE_INNER_REFLECTION_PER_LEG_V1':'FINITE_3D_CRACK_WEDGE_SINGLE_TRANSMISSION_RADIATIVE_PORT_V1'):(scatteringActive()?scatteringState().model:'UNCALIBRATED_HEURISTIC');}
+ function scanModel(){if(C.elastic_3d_configuration?.active&&!BYTE_NDT.elasticOperator)return 'ARCHIVED_3D_NO_LIVE_ENGINE';return BYTE_NDT.elasticOperator?.active?(C.elastic_3d_configuration?.inner_wall_reflection?(C.elastic_3d_configuration?.wall_reflection_count===3?'FINITE_3D_CRACK_WEDGE_DIRECT_PLUS_THREE_WALL_REFLECTIONS_PER_LEG_V1':'FINITE_3D_CRACK_WEDGE_DIRECT_PLUS_ONE_INNER_REFLECTION_PER_LEG_V1'):'FINITE_3D_CRACK_WEDGE_SINGLE_TRANSMISSION_RADIATIVE_PORT_V1'):(scatteringActive()?scatteringState().model:'UNCALIBRATED_HEURISTIC');}
  function append(kind,details={},sourceModel=null){
   const j=journal(),event={sequence:j.events.length+1,utc:new Date().toISOString(),kind,signal_model:sourceModel||scanModel(),scan_signal_model:scanModel(),
    pose:{azimuth_deg:az,z_mm:z,heading_deg:heading},probe:clone(C.mwb),material:clone(C.material),geometry:clone(C.geometry),

@@ -136,6 +136,9 @@ with st.expander('Reprendre un dossier JSON / Resume an examination JSON'):
                 include_wall=saved_physical.get('inner_wall_reflection',False)
                 if not isinstance(include_wall,bool):raise ValueError('Sélection de réflexion invalide / Invalid reflection selection')
                 restored_settings['elastic_inner_wall_reflection']=include_wall
+                wall_count=saved_physical.get('wall_reflection_count',1)
+                if type(wall_count) is not int or wall_count not in (1,3):raise ValueError('Invalid reflected path family')
+                restored_settings['elastic_wall_reflection_count']=wall_count
                 aperture=saved_physical.get('source_aperture','POINT')
                 if aperture not in ('POINT','RECTANGULAR'):raise ValueError('Invalid source aperture')
                 restored_settings['elastic_source_aperture']=aperture
@@ -159,7 +162,8 @@ with st.expander('Reprendre un dossier JSON / Resume an examination JSON'):
 manual_text = (ROOT / 'assets' / 'MANUEL_TWIN_MANUEL_FR_EN.html').read_text(encoding='utf-8')
 with st.expander('Moteur 3D avec sabot — validation / 3D wedge engine — validation'):
     elastic_active=st.checkbox('Activer le RF 3D avec sabot / Enable wedge-coupled 3D RF',value=False,key='elastic_operator_active')
-    inner_wall_reflection=st.checkbox('Inclure les trajets réfléchis sur la paroi intérieure (validation) / Include inner-wall reflected paths (validation)',value=False,key='elastic_inner_wall_reflection',disabled=not elastic_active)
+    inner_wall_reflection=st.checkbox('Inclure une famille de trajets réfléchis (validation) / Include a reflected-path family (validation)',value=False,key='elastic_inner_wall_reflection',disabled=not elastic_active)
+    wall_reflection_count=st.selectbox('Famille réfléchie par trajet sonde–indication / Reflected family per probe–flaw leg',options=[1,3],format_func=lambda n: '1 réflexion intérieure — 1 skip / 1 inner reflection — 1 skip' if n==1 else '3 réflexions intérieur/extérieur/intérieur — 2 skips / 3 inner/outer/inner reflections — 2 skips',key='elastic_wall_reflection_count',disabled=not elastic_active or not inner_wall_reflection)
     st.caption('Source mécanique effective, contact idéal, sans étalonnage instrument. / Effective mechanical source, ideal contact, no instrument calibration.')
     source_aperture=st.selectbox('Source mécanique / Mechanical source',options=['POINT','RECTANGULAR'],key='elastic_source_aperture')
     aperture_width=st.number_input('Largeur ouverture mécanique / Mechanical aperture width (mm)',min_value=.1,max_value=30.,value=6.,key='elastic_aperture_width')
@@ -168,7 +172,7 @@ with st.expander('Moteur 3D avec sabot — validation / 3D wedge engine — vali
     if source_aperture=='RECTANGULAR':
         st.caption('Ouverture uniforme de forces internes cohérentes, force totale 1 N. Ni piston piézoélectrique ni modèle multi-gaussien. Contrôler la convergence 3/5/9 ; davantage de trajets augmentent le temps de calcul. / Uniform coherent internal-force aperture, total force 1 N. Neither a piezoelectric piston nor a multi-Gaussian model. Check 3/5/9 convergence; additional rays increase calculation time.')
     if inner_wall_reflection:
-        st.caption('Une réflexion par trajet entre sonde et indication, sur le cylindre principal. Sans écho de fond seul ni jonction du piquage. Calcul de validation lent : davantage de fréquences sont nécessaires ; la première préparation peut prendre plusieurs dizaines de minutes sur une grande indication. / One reflection per probe–flaw leg on the main cylinder. No bare backwall echo or branch junction. Slow validation calculation: more frequencies are required; cold preparation for a large flaw can take tens of minutes.')
+        st.caption('Le RF additionne le trajet direct et la seule famille choisie, avec conversions L/T et phase. En double skip, les familles à une et deux réflexions sont omises. Cylindre principal homogène, sans écho de fond seul ni jonction ; aucune preuve de couverture. Calcul de validation lent, surtout à froid. / RF combines the direct path and only the selected reflected family, including L/T conversion and phase. Double skip omits one/two-reflection families. Homogeneous main cylinder, no bare backwall echo or junction; no coverage proof. Slow validation calculation, especially with a cold cache.')
     demo_path=ROOT/'assets'/'BYTE_NDT_MANUAL_3D_DEMO.json'
     if demo_path.exists():
         st.download_button('JSON de démonstration — 4 captures RF 3D / Demo JSON — 4 saved 3D RF records',demo_path.read_bytes(),file_name=demo_path.name,mime='application/json')
@@ -188,7 +192,7 @@ with st.expander('Moteur 3D avec sabot — validation / 3D wedge engine — vali
         wedge_vl=st.number_input('Sabot VL — hypothèse / Wedge VL — hypothesis (m/s)',min_value=500.,max_value=15000.,value=2362.2,key='elastic_wedge_vl')
         wedge_vt=st.number_input('Sabot VT — exemple / Wedge VT — example (m/s)',min_value=100.,max_value=10000.,value=1100.,key='elastic_wedge_vt')
 elastic_configuration=dict(active=elastic_active,steel_density=steel_density,steel_longitudinal=steel_vl,
-                           wedge_density=wedge_density,wedge_longitudinal=wedge_vl,wedge_shear=wedge_vt,wedge_source_height=wedge_height,inner_wall_reflection=inner_wall_reflection)
+                           wedge_density=wedge_density,wedge_longitudinal=wedge_vl,wedge_shear=wedge_vt,wedge_source_height=wedge_height,inner_wall_reflection=inner_wall_reflection,wall_reflection_count=wall_reflection_count)
 elastic_configuration.update(source_aperture=source_aperture,aperture_width_mm=aperture_width,aperture_height_mm=aperture_height,aperture_order=aperture_order)
 elastic_configuration['front_revision']=hashlib.sha256((ROOT/'front_ui.py').read_bytes()+b''.join((ROOT/'engine'/name).read_bytes() for name in ['elastic_operator_ui.js','elastic_transaction.js','elastic_section.js','elastic_comparison.js','elastic_calibration_ui.js'])).hexdigest()
 elastic_configuration['engine_revision']=hashlib.sha256((ROOT/'elastic_operator.py').read_bytes()+b''.join(p.read_bytes() for p in sorted((ROOT/'acoustics').glob('*.py')))).hexdigest()

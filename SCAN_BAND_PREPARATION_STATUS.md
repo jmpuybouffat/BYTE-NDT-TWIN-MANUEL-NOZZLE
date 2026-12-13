@@ -9,7 +9,13 @@ reflection laws. Both local cross-profile directions and 45/60/70° are sampled.
 This is not a continuous coverage proof. Contact/access uses a rectangular
 footprint (assumed dimensions are explicit), declared excluded rectangles,
 pipe ends and a sampled opening/weld clearance guard. Finite beam width,
-validated overlap, branch-pipe firing and general double-skip RF are missing.
+validated overlap and branch-pipe firing are missing. The RF engine now offers a
+selected three-reflection family (inner/outer/inner on the main cylinder), with
+all 16 P/T mode sequences. The total is direct plus that selected family;
+intermediate one/two-reflection families are omitted. Plane-image amplitude,
+analytic derivatives, independent reverse reciprocity, crack-load coherence
+and a full 257-frequency RF were checked. The first complete calculation took
+346.54 seconds on this host; this remains a slow validation mode.
 
 The existing demo has MF1 outside the represented weld proxy. Other catalogue
 entries are unlocated. The earlier 384-point bilinear sampling was replaced by 576 tetrahedron centres

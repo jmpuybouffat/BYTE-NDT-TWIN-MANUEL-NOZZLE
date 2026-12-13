@@ -100,15 +100,18 @@ st.markdown('**Formation et étude d’un cas de contrôle manuel ultrasonore d�
 with st.expander('Pour les formateurs : création de twins adaptés à vos thèmes / For trainers: tailored training twins'):
     st.markdown('**Un service de création de cas de formation sur demande.** À partir de vos pièces, plans et objectifs pédagogiques, nous étudions un twin avec scénarios, indications et variantes, gestes à travailler, relecture et rapport. Le périmètre acoustique et le raccordement RV sont précisés avec vous.  \n**A service for developing training cases on request.** Starting from your specimens, drawings and learning objectives, we scope a twin with scenarios, indications and variants, practical probe exercises, review and reporting. Acoustic scope and VR integration are agreed with you.')
 demo_requested=st.button('Ouvrir le cas de test — RF et profil SDH / Open test case — RF and SDH profile',key='open_calibrated_demo')
+weld_demo_requested=st.button('Ouvrir le cas soudure — vue et palpage guidé / Open weld case — view and guided scan',key='open_weld_guidance_demo')
 st.caption('Cas numérique de recherche, avec brut et correction enregistrés. Sauvegarder votre dossier avant de changer de cas. / Numerical research case with saved raw RF and correction. Save your examination before changing case.')
 with st.expander('Reprendre un dossier JSON / Resume an examination JSON'):
     st.info(T('Sauvegardez le JSON avant de charger un autre dossier. Le choix Français / English est direct dans la barre du twin et conserve le travail en cours.', 'Save JSON before loading another dossier. Français / English switches directly in the twin toolbar and retains current work.'))
     with st.form('manual_load_form'):
         uploaded = st.file_uploader(T('Dossier JSON complet (32 Mo maximum)', 'Complete examination JSON (32 MB maximum)'), type=['json'])
         apply = st.form_submit_button('Reprendre ce dossier / Resume this dossier')
-    if apply or demo_requested:
+    if apply or demo_requested or weld_demo_requested:
         try:
-            if demo_requested:
+            if weld_demo_requested:
+                payload=json.loads((ROOT/'assets'/'BYTE_NDT_WELD_GUIDANCE_DEMO.json').read_text())
+            elif demo_requested:
                 payload=json.loads((ROOT/'assets'/'BYTE_NDT_MANUAL_CALIBRATED_DEMO.json').read_text())
             elif uploaded is not None:
                 if uploaded.size > 32 * 1024 * 1024:
@@ -119,6 +122,7 @@ with st.expander('Reprendre un dossier JSON / Resume an examination JSON'):
             language = payload.get('language', st.session_state.manual_lang) if isinstance(payload, dict) else st.session_state.manual_lang
             language = language if language in ['FR','EN'] else 'FR'
             rendered = compose(language, payload)
+            if weld_demo_requested:rendered=rendered.replace('</body>',"<script>window.addEventListener('load',()=>BYTE_NDT.manualWorkflow.show('prepare'));</script></body>")
             saved_physical=payload.get('elastic_3d_configuration',{}) if isinstance(payload,dict) else {}
             if not isinstance(saved_physical,dict) or not isinstance(saved_physical.get('active',False),bool):
                 raise ValueError('Configuration 3D invalide / Invalid 3D configuration')

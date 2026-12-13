@@ -5,7 +5,7 @@
  const button=box.querySelector('#scanBandCompute'),status=box.querySelector('#scanBandStatus'),select=box.querySelector('select'),cv=box.querySelector('canvas'),summary=box.querySelector('pre');
  function planningCase(){return JSON.parse(JSON.stringify({geometry:C.geometry,joint:C.joint,joint_profiles:C.joint_profiles,mwb:C.mwb,scan_zones:C.scan_zones,scan_plan:Object.fromEntries(['azimuth_start_deg','azimuth_end_deg','z_start_mm','z_end_mm','beam_heading_deg','margin_mm'].filter(k=>C.scan_plan[k]!==undefined).map(k=>[k,C.scan_plan[k]])),indications:C.indications}));}
  function canonical(v){if(v===null||typeof v!=='object')return JSON.stringify(v);return Array.isArray(v)?'['+v.map(canonical).join(',')+']':'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}';}
- function stale(p){return !p?.source_case||canonical(p.source_case)!==canonical(planningCase());}
+ function stale(p){return !p?.source_case||p.target_model!=='ROOT_CAP_TETRAHEDRON_CENTRES'||canonical(p.source_case)!==canonical(planningCase());}
  function render(){const p=C.manual_scan_band_plan;select.replaceChildren();if(!p)return;
   for(const [i,c] of p.configurations.entries()){const o=document.createElement('option');o.value=i;o.textContent=c.angle_deg+'° · '+c.reflections+T(' réflexions · sens ',' reflections · direction ')+(c.side+1);select.append(o);}
   if(stale(p)){status.textContent=T('Paramètres modifiés : recalculer la préparation avant utilisation.','Parameters changed: recompute preparation before use.');}
@@ -15,7 +15,7 @@
   g.fillStyle='#173746';g.font='13px Arial';g.fillText(T('Azimut / Z — positions calculées, pas une preuve de couverture','Azimuth / Z — calculated positions, not coverage proof'),20,22);g.fillText(amin.toFixed(1)+'° → '+amax.toFixed(1)+'° · Z '+zmin.toFixed(1)+' → '+zmax.toFixed(1)+' mm',55,398);
   for(const t of targets){g.fillStyle='#526e7b';const q=P(t.a,t.z);g.fillRect(q[0]-1,q[1]-1,2,2);}
   for(const r of routes){g.fillStyle=r.access_status==='NINE_POINT_FOOTPRINT_CHECK_PASSED'?'#087f82':'#c44c5a';const q=P(r.azimuth_deg,r.z_mm);g.beginPath();g.arc(...q,2,0,Math.PI*2);g.fill();}
-  g.fillStyle='#173746';g.fillText(T('Gris : cibles · vert : contrôle d’accès passé · rouge : accès refusé','Grey: targets · green: access check passed · red: access rejected'),30,420);cv.dataset.completeCoverage='false';}
+  g.fillStyle='#173746';g.fillText(T('Gris : cibles · vert : contrôle d’accès passé · rouge : accès refusé','Grey: targets · green: access check passed · red: access rejected'),30,420);cv.dataset.completeCoverage='false';window.dispatchEvent(new CustomEvent('bytendt:bandview-update'));}
  select.onchange=draw;
  button.onclick=()=>{if(flight)return;if(BYTE_NDT.elasticOperator?.pending){status.textContent=T('Attendre la fin du calcul RF avant la préparation.','Wait for the RF calculation to finish before preparation.');return;}
   const data=planningCase();const input={purpose:'scan_band_geometry',case:data};flight={request_id:'BAND_'+Date.now(),input,fingerprint:JSON.stringify({input})};button.disabled=true;status.textContent=T('Calcul des positions et vérification des accès…','Computing positions and checking access…');window.parent.postMessage({type:'BYTE_NDT_ELASTIC_REQUEST',request:flight},'*');};

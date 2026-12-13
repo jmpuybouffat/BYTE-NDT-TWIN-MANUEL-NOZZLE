@@ -12,9 +12,11 @@ pipe ends and a sampled opening/weld clearance guard. Finite beam width,
 validated overlap, branch-pipe firing and general double-skip RF are missing.
 
 The existing demo has MF1 outside the represented weld proxy. Other catalogue
-entries are unlocated. At the current 384 target-centre sampling, 382 have a
-constructed geometric path. Two lie slightly above the homogeneous pipe OD.
-Only 92 target centres have a path passing the current bounds/access checks.
+entries are unlocated. The earlier 384-point bilinear sampling was replaced by 576 tetrahedron centres
+from the same explicit loft proxy as the volume audit. Each sampled target
+belongs to that proxy. All 576 have a geometric path; 148 have a path passing
+the original narrow operator bounds/access checks. The new weld-guidance case
+uses an explicitly wider preparation window and an implanted flaw in the weld.
 These are counts of sample points, never a percentage of proven weld coverage.
 The current narrow operator bounds are retained; they are not widened silently.
 
@@ -32,3 +34,14 @@ out-of-volume flaw warning, unchanged recorded RF, JSON export, inclusion in
 HTML report, language persistence, source-case staleness and subsequent live
 RF calculation passed in a fresh browser session. Tests wait for the hosted
 component frame to settle after loading the case.
+
+
+Operational view: part/root/cap volume, proposed probe footprint and central
+path in 3D, with the same selected target in a beam-plane projection. A geometric
+scan guide overlays the native surface view and reports current-vs-planned
+surface/heading differences. It never silently changes probe angle or RF path
+mode; unsupported or mismatching configurations cannot activate the guide.
+The original surface mouse interaction remains in place. Recorded points include
+plan identity, proposed pose, actual pose and deviations. The new synthetic weld
+case has four numerical SDH references; its dominant RF peak lies within their
+clock-time domain. Full weld coverage remains explicitly unproven.

@@ -15,6 +15,11 @@ body=ui.read_text()
 body,n=re.subn(r'// BEGIN_SCAN_BAND_UI.*?// END_SCAN_BAND_UI',lambda _: '// BEGIN_SCAN_BAND_UI\n'+(ROOT/'engine/scan_band_ui.js').read_text()+'\n// END_SCAN_BAND_UI',body,count=1,flags=re.S)
 assert n==1
 ui.write_text(body)
+for marker,name in [('SCAN_BAND_VIEW','scan_band_view.js'),('SCAN_BAND_GUIDANCE','scan_band_guidance.js')]:
+    body=ui.read_text()
+    body,n=re.subn(r'// BEGIN_'+marker+r'.*?// END_'+marker,lambda _: '// BEGIN_'+marker+'\n'+(ROOT/'engine'/name).read_text()+'\n// END_'+marker,body,count=1,flags=re.S)
+    assert n==1
+    ui.write_text(body)
 for lang in ('FR','EN'):
     path=ROOT/f'assets/OUVRIR_TWIN_MANUEL_{lang}.html'
     text=path.read_text()

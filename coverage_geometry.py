@@ -2,18 +2,23 @@
 import math
 import numpy as np
 
-def audit(case):
+def tetrahedra(case):
  profiles=case.get('joint_profiles',{});meshes=profiles.get('meshes',{})
- if not all(k in meshes for k in ('root','cap')):return {'status':'TARGET_VOLUME_UNDEFINED','can_claim_complete_examination':False}
+ if not all(k in meshes for k in ('root','cap')):raise ValueError('Target root/cap surfaces required')
  root=np.asarray(meshes['root']['vertices_mm'],float);cap=np.asarray(meshes['cap']['vertices_mm'],float)
  faces=np.asarray(meshes['root']['triangles'],int)
  if root.shape!=cap.shape or not np.array_equal(faces,meshes['cap']['triangles']):raise ValueError('Root/cap topology mismatch')
- # A declared, explicit loft proxy between corresponding display surfaces.
- # This does not certify the manufactured weld volume or mesh validity.
  prisms=np.concatenate([root[faces],cap[faces]],axis=1)
  tets=np.concatenate([prisms[:,idx,:] for idx in [(0,1,2,3),(1,2,3,4),(2,3,4,5)]])
  bases=np.transpose(tets[:,1:,:]-tets[:,:1,:],(0,2,1));vol=np.abs(np.linalg.det(bases))/6
- good=vol>1e-10;tets=tets[good];bases=bases[good];vol=vol[good]
+ good=vol>1e-10
+ return tets[good],bases[good],vol[good],root,cap,good
+
+
+def audit(case):
+ profiles=case.get('joint_profiles',{})
+ if not profiles.get('meshes'):return {'status':'TARGET_VOLUME_UNDEFINED','can_claim_complete_examination':False}
+ tets,bases,vol,root,cap,good=tetrahedra(case)
  centres=tets.mean(axis=1);R=case['geometry']['main_OD_mm']/2;inner=R-case['geometry']['main_thickness_mm']
  radii=np.linalg.norm(centres[:,:2],axis=1);az=np.degrees(np.arctan2(centres[:,1],centres[:,0]));plan=case['scan_plan']
  in_wall=(radii>inner)&(radii<R)

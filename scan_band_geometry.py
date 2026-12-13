@@ -42,7 +42,7 @@ def inverse(target,outer,thickness,angle_deg,heading_deg,reflections):
  return dict(status='CENTRAL_RAY_CONSTRUCTED',entry_mm=world[0].tolist(),azimuth_deg=math.degrees(math.atan2(world[0,1],world[0,0])),z_mm=float(world[0,2]),heading_deg=heading_deg,angle_deg=angle_deg,reflections=reflections,legs=reflections+1,points_mm=world.tolist(),sound_path_mm=float(sum(lengths)),target_error_mm=float(np.linalg.norm(world[-1]-target)),access_checked=False,amplitude_checked=False)
 
 
-def build(case,angles=(45,60,70),reflections=(0,1,3),depth_subdivisions=4):
+def build(case,angles=(45,60,70),reflections=(0,1,3)):
  """Sample the explicit root/cap loft; construct both-sided inverse paths.
  Dense samples and their gaps are evidence for planning, not volume proof.
  """
@@ -50,17 +50,17 @@ def build(case,angles=(45,60,70),reflections=(0,1,3),depth_subdivisions=4):
  meshes=case['joint_profiles']['meshes'];root=np.array(meshes['root']['vertices_mm']);cap=np.array(meshes['cap']['vertices_mm']);R=case['geometry']['main_OD_mm']/2;wall=case['geometry']['main_thickness_mm']
  if root.shape!=cap.shape or len(root)%5:raise ValueError('Corresponding 5-column root/cap surfaces required')
  rings=len(root)//5;root=root.reshape(rings,5,3);cap=cap.reshape(rings,5,3)
+ from coverage_geometry import tetrahedra
+ tets,bases,vol,_,_,good=tetrahedra(case)
+ faces_count=len(meshes['root']['triangles']);kept=np.flatnonzero(good)
  samples=[]
- for ring in range(rings-1):
-  for width in range(4):
-   # Cell centres in the known procedural mesh; subdivisions through thickness.
-   low=root[ring:ring+2,width:width+2].mean(axis=(0,1));high=cap[ring:ring+2,width:width+2].mean(axis=(0,1))
-   for j in range(depth_subdivisions):
-    fraction=(j+.5)/depth_subdivisions;point=low*(1-fraction)+high*fraction
-    # Normal to the projected weld-profile tangent on the developed OD.
-    before=root[ring,2]*(1-fraction)+cap[ring,2]*fraction;after=root[ring+1,2]*(1-fraction)+cap[ring+1,2]*fraction
-    a0=math.atan2(before[1],before[0]);a1=math.atan2(after[1],after[0]);du=R*math.atan2(math.sin(a1-a0),math.cos(a1-a0));dz=after[2]-before[2]
-    h=math.degrees(math.atan2(-dz,du));samples.append(dict(id=len(samples),target_mm=point.tolist(),profile_ring=ring,width_cell=width,depth_fraction=fraction,heading_deg=h))
+ for index,tet in enumerate(tets):
+  original=int(kept[index]);face=original%faces_count;layer=original//faces_count
+  ring=face//8;width=(face%8)//2
+  before=root[ring,2];after=root[ring+1,2]
+  a0=math.atan2(before[1],before[0]);a1=math.atan2(after[1],after[0]);du=R*math.atan2(math.sin(a1-a0),math.cos(a1-a0));dz=after[2]-before[2]
+  h=math.degrees(math.atan2(-dz,du))
+  samples.append(dict(id=index,target_mm=tet.mean(axis=0).tolist(),profile_ring=ring,width_cell=width,depth_fraction=(layer+1)/4,heading_deg=h,tetrahedron_volume_mm3=float(vol[index]),band_line_id=str(width)+'_'+str(face%2)+'_'+str(layer)))
  configs=[]
  for angle in angles:
   for count in reflections:
@@ -74,7 +74,7 @@ def build(case,angles=(45,60,70),reflections=(0,1,3),depth_subdivisions=4):
     configs.append(dict(angle_deg=angle,mode='T',reflections=count,legs=count+1,side=side,routes=routes,unreachable=unreachable))
  usable={r['target_id'] for cfg in configs for r in cfg['routes'] if r['access_status']=='NINE_POINT_FOOTPRINT_CHECK_PASSED'}
  reached={r['target_id'] for cfg in configs for r in cfg['routes']};missing=[s['id'] for s in samples if s['id'] not in reached]
- return dict(schema='BYTE_NDT_CYLINDER_SCAN_BAND_DRAFT_V1',status='GEOMETRIC_DRAFT_ACCESS_AND_SAMPLING_PENDING',source_geometry=case['geometry'],target_model='ROOT_CAP_LOFT_CELL_CENTRES',target_measured=case['joint_profiles'].get('measured',False),samples=samples,configurations=configs,sampled_targets=len(samples),targets_with_geometric_ray=len(reached),sampled_targets_without_ray=missing,sampled_targets_with_accessible_ray=len(usable),sampled_targets_without_accessible_ray=[s['id'] for s in samples if s['id'] not in usable],footprint_model='NINE_POINT_RECTANGLE_WITH_DECLARED_ZONES_NOT_CONTINUOUS_CONTACT',footprint_dimensions_assumed=not all(k in case['mwb'] for k in ['body_length_mm','body_width_mm']),complete_volume_coverage_proven=False,access_checked=True,beam_overlap_checked=False,acoustic_double_skip_supported=False,skip_convention='1 skip=2 legs/1 reflection;2 skips=4 legs/3 reflections; outgoing path only')
+ return dict(schema='BYTE_NDT_CYLINDER_SCAN_BAND_DRAFT_V1',status='GEOMETRIC_DRAFT_ACCESS_AND_SAMPLING_PENDING',source_geometry=case['geometry'],target_model='ROOT_CAP_TETRAHEDRON_CENTRES',target_measured=case['joint_profiles'].get('measured',False),samples=samples,configurations=configs,sampled_targets=len(samples),targets_with_geometric_ray=len(reached),sampled_targets_without_ray=missing,sampled_targets_with_accessible_ray=len(usable),sampled_targets_without_accessible_ray=[s['id'] for s in samples if s['id'] not in usable],footprint_model='NINE_POINT_RECTANGLE_WITH_DECLARED_ZONES_NOT_CONTINUOUS_CONTACT',footprint_dimensions_assumed=not all(k in case['mwb'] for k in ['body_length_mm','body_width_mm']),complete_volume_coverage_proven=False,access_checked=True,beam_overlap_checked=False,acoustic_double_skip_supported=False,skip_convention='1 skip=2 legs/1 reflection;2 skips=4 legs/3 reflections; outgoing path only')
 
 
 def access(case,route):

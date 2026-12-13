@@ -24,3 +24,11 @@ assert access(case,route)=='NINE_POINT_FOOTPRINT_CHECK_PASSED'
 case['scan_zones']=[dict(assessment='INACCESSIBLE',azimuth_start_deg=-48,azimuth_end_deg=-47.8,z_start_mm=-89,z_end_mm=-88)]
 assert access(case,route)=='DECLARED_EXCLUDED_ZONE'
 print('PASS excluded patch between footprint sample points is rejected by polygon overlap')
+
+# Shared volume definition: sampled targets must lie in the declared loft proxy.
+from scan_band_geometry import build
+from coverage_geometry import audit
+case=json.load(open('assets/BYTE_NDT_MANUAL_CALIBRATED_DEMO.json'));plan=build(case)
+case['indications']=[dict(id=str(s['id']),azimuth_deg=math.degrees(math.atan2(s['target_mm'][1],s['target_mm'][0])),z_mm=s['target_mm'][2],depth_mm=200-math.hypot(*s['target_mm'][:2])) for s in plan['samples']]
+assert all(x['inside_declared_loft_proxy'] for x in audit(case)['indications'])
+print('PASS every sampled target lies in the shared weld-volume proxy')

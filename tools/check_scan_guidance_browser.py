@@ -16,11 +16,19 @@ async def main():
   for _ in range(160):
    f=next((x for x in page.frames if x.name=='twinFrame'),None)
    try:
-    if f and await f.evaluate('!!document.getElementById("scanBandModel") && !!BYTE_NDT.scanBandPreparation.selected'):break
+    if f and await f.evaluate('!!document.getElementById("scanBandModel") && !!BYTE_NDT.scanBandPreparation.selected && C.indications[0]?.id==="MF_W1" && C.elastic_calibration_session?.references.length===4'):break
    except Exception:pass
    await page.wait_for_timeout(250)
   else:raise AssertionError(errors)
-  await page.wait_for_timeout(1200);f=next(x for x in page.frames if x.name=='twinFrame');await f.evaluate("BYTE_NDT.manualWorkflow.show('prepare')")
+  for _ in range(40):
+   try:
+    f=next(x for x in page.frames if x.name=='twinFrame')
+    await f.evaluate("BYTE_NDT.manualWorkflow.show('prepare')")
+    await page.wait_for_timeout(1000)
+    if f is next(x for x in page.frames if x.name=='twinFrame') and await f.evaluate('C.indications[0]?.id==="MF_W1" && C.elastic_calibration_session?.references.length===4'):break
+   except Exception:pass
+   await page.wait_for_timeout(250)
+  else:raise AssertionError('Hosted component did not settle')
   print('READY',await f.evaluate('({stale:BYTE_NDT.scanBandPreparation.status(),refs:C.elastic_calibration_session.references.length,block:blockWorkbench.holes.length})'),flush=True)
   assert not await f.evaluate('BYTE_NDT.scanBandPreparation.status().stale')
   assert await f.evaluate('blockWorkbench.holes.length')==4

@@ -19,7 +19,7 @@
   const selectedRange=Number(document.getElementById('archivedRFPhysicalRange')?.value||100);
   for(const [index,sample] of samples.entries()){
    html+='<article><h2>'+escape(T('Point enregistré ','Recorded point ')+(index+1))+'</h2>';
-   html+=section(T('Position et réglages enregistrés','Recorded pose and settings'),{azimuth_deg:sample.azimuth_deg,z_mm:sample.z_mm,heading_deg:sample.heading_deg,probe:sample.probe,signal_model:sample.signal_model,gate:sample.gate_bounds});
+   html+=section(T('Position et réglages enregistrés','Recorded pose and settings'),{azimuth_deg:sample.azimuth_deg,z_mm:sample.z_mm,heading_deg:sample.heading_deg,probe:sample.probe,signal_model:sample.signal_model,gate:sample.gate_bounds,requested_calibration_id:sample.attempted_calibration_id,applied_calibration_id:sample.calibration_id,calibration_status:sample.calibration_analysis?.status||sample.status});
    const rf=sample.elastic_3d_rf;
    if(rf){
     html+=section(T('Contexte acoustique enregistré','Recorded acoustic context'),{model:rf.model,scope:rf.scope,indication:rf.indication,geometry:rf.geometry,material:rf.material||{status:'NOT_STORED_PER_POINT_IN_THIS_OLDER_RECORD'},configuration:rf.configuration,source:rf.source,source_positions_mm:rf.source_positions_mm,analytic_force_peak_N:rf.analytic_force_peak_N,frequency_min_hz:rf.frequency_hz[0],frequency_max_hz:rf.frequency_hz.at(-1),frequency_count:rf.frequency_hz.length,time_window_us:[rf.time_us[0],rf.time_us.at(-1)],calibration_applied:rf.calibration_applied,runtime:rf.runtime,evaluation_seconds:rf.evaluation_seconds,reused_calculation:rf.reused_calculation||false,original_calculation_seconds:rf.original_calculation_seconds??null});

@@ -1,3 +1,30 @@
+# Édition formation 3D / 3D training edition — 13 décembre 2026
+
+La nouvelle édition utilise une séquence de six poses réellement recalculées avec
+le moteur 3D direct et son profil SDH numérique. Deux manuels DOCX distincts,
+PDF, présentations de 13 diapositives avec notes, vidéos de clics et calculs
+non accélérés, JSON et fiches d’évaluation formateur sont produits dans
+`/workspace/exports/BYTE_NDT_FORMATION_FR_EN_2026-12-13/`.
+Les vidéos montrent des déplacements par coordonnées numériques et les actions
+d’enregistrement/export/relecture, sans narration. Elles ne démontrent pas un
+balayage continu à cadence matérielle ou une acquisition expérimentale.
+
+The new edition uses six genuinely recalculated poses, direct 3D RF and its
+numerical SDH profile. Separate FR/EN DOCX manuals, PDFs, 13-slide decks with
+notes, actual browser-operation videos, JSON cases and trainer evaluation forms
+are generated. Numeric moves are scripted through visible controls, computation
+is not sped up, and no experimental or industrial qualification is claimed.
+
+Build using `capture_training_3d.py`, `build_training_release.py`,
+`record_training_operations.py`, `build_trainer_evaluation.py`, then
+`finalize_training_release.py` in `communication/`. The recording scripts need
+the local hosted app at port 8510. Sources and quality checks accompany the ZIP.
+No private user dossier or third-party book archive is included.
+
+---
+
+## Ancienne édition scalaire conservée / Preserved older scalar edition
+
 # Package de présentation / Presentation package
 
 Édition de préparation FR/EN du 12 décembre 2026. Le geste et les écrans opérateur

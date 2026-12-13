@@ -87,15 +87,15 @@ st.caption(('RF 3D avec sabot — validation / Wedge-coupled 3D RF — validatio
 def preparation_package_bytes(path, modified_ns):
     return Path(path).read_bytes()
 
-package_path = ROOT / 'assets' / 'BYTE_NDT_PACKAGE_PREPARATION_FR_EN.zip'
+package_path = ROOT / 'assets' / 'BYTE_NDT_FORMATION_FR_EN.zip'
 if package_path.is_file():
     st.download_button(
         'Télécharger le package FR/EN — ZIP / Download FR/EN package',
         preparation_package_bytes(str(package_path), package_path.stat().st_mtime_ns),
-        file_name='BYTE_NDT_TWIN_PACKAGE_FR_EN_2026-12-12.zip',
+        file_name='BYTE_NDT_FORMATION_FR_EN_2026-12-13.zip',
         mime='application/zip', on_click='ignore', key='download_preparation_package',
     )
-    st.caption('Version de préparation · PDF, PowerPoint, vidéos et cas synthétique. Après téléchargement : Extraire tout → START_FR_EN.html. / Preparation edition: PDF, PowerPoint, videos and synthetic case. Extract all → START_FR_EN.html.')
+    st.caption('Édition formation 3D · manuels DOCX FR et EN séparés, PDF, PowerPoint, vidéos des opérations, six points calculés et grille formateur. Extraire tout → START_FR_EN.html. / 3D training edition: separate FR and EN DOCX manuals, PDFs, slides, operation videos, six computed points and trainer evaluation. Extract all → START_FR_EN.html.')
 st.markdown('**Formation et étude d’un cas de contrôle manuel ultrasonore d’un piquage (nozzle).** Préparer l’examen, faire varier les indications, apprendre le geste de palpage, relire les relevés et établir le rapport.  \n**Training and case study of manual ultrasonic nozzle inspection.** Prepare the examination, vary indications, practise probe motion, review recorded points and produce the report.')
 with st.expander('Pour les formateurs : création de twins adaptés à vos thèmes / For trainers: tailored training twins'):
     st.markdown('**Un service de création de cas de formation sur demande.** À partir de vos pièces, plans et objectifs pédagogiques, nous étudions un twin avec scénarios, indications et variantes, gestes à travailler, relecture et rapport. Le périmètre acoustique et le raccordement RV sont précisés avec vous.  \n**A service for developing training cases on request.** Starting from your specimens, drawings and learning objectives, we scope a twin with scenarios, indications and variants, practical probe exercises, review and reporting. Acoustic scope and VR integration are agreed with you.')

@@ -7,7 +7,15 @@ async def main():
   page=await browser.new_page(viewport={'width':1550,'height':1150});errors=[]
   page.on('pageerror',lambda e:errors.append(str(e)))
   await page.goto(os.environ.get('BYTE_NDT_TEST_URL','http://127.0.0.1:8510'))
-  await page.get_by_role('button',name='Ouvrir le cas de test — RF et profil SDH / Open test case — RF and SDH profile').click()
+  label='Ouvrir le cas de test — RF et profil SDH / Open test case — RF and SDH profile'
+  for _ in range(120):
+   root=None
+   for f in page.frames:
+    if await f.get_by_role('button',name=label).count():root=f;break
+   if root:break
+   await page.wait_for_timeout(500)
+  else:raise AssertionError('App root not found, including hosted Streamlit frame')
+  await root.get_by_role('button',name=label).click()
   for _ in range(160):
    frame=next((f for f in page.frames if f.name=='twinFrame'),None)
    try:

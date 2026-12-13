@@ -207,7 +207,28 @@ def render_physical_operator(html,configuration):
         st.session_state.physical_document_token=request['token']
         st.session_state.physical_force_document=True
         rerun_physical_operator()
-    if configuration['active'] and isinstance(request,dict) and request.get('request_id') and request['request_id']!=st.session_state.get('elastic_operator_processed'):
+    if isinstance(request,dict) and (configuration['active'] or request.get('input',{}).get('purpose')=='scan_band_geometry') and request.get('request_id') and request['request_id']!=st.session_state.get('elastic_operator_processed'):
+        if request.get('input',{}).get('purpose')=='scan_band_geometry':
+            try:
+                if json.loads(request['fingerprint']).get('input')!=request['input']:raise ValueError('Planning fingerprint mismatch')
+                import importlib,scan_band_geometry,coverage_geometry
+                importlib.reload(scan_band_geometry)
+                importlib.reload(coverage_geometry)
+                build_scan_bands=scan_band_geometry.build
+                audit_target_volume=coverage_geometry.audit
+                case=request['input']['case']
+                plan=build_scan_bands(case)
+                plan['target_audit']=audit_target_volume(case)
+                plan['source_case']=case
+                plan['planner_revision']=hashlib.sha256((ROOT/'scan_band_geometry.py').read_bytes()+(ROOT/'coverage_geometry.py').read_bytes()).hexdigest()
+                plan['source_fingerprint']=hashlib.sha256(request['fingerprint'].encode()).hexdigest()
+                response=dict(request_id=request['request_id'],fingerprint=request['fingerprint'],scan_band_plan=plan)
+            except Exception as error:
+                response=dict(request_id=request['request_id'],fingerprint=request.get('fingerprint'),error=str(error))
+            st.session_state.elastic_operator_processed=request['request_id']
+            st.session_state.elastic_operator_response=response
+            rerun_physical_operator()
+            return
         try:
             if getattr(acoustic_engine,'SOURCE_REVISION_AT_IMPORT',None)!=configuration['engine_revision']:
                 raise RuntimeError('Le code du moteur a changé : redémarrer le serveur de l’application avant de recalculer. / Engine code changed: restart the application server before recalculating.')

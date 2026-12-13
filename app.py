@@ -186,7 +186,7 @@ with st.expander('Moteur 3D avec sabot — validation / 3D wedge engine — vali
 elastic_configuration=dict(active=elastic_active,steel_density=steel_density,steel_longitudinal=steel_vl,
                            wedge_density=wedge_density,wedge_longitudinal=wedge_vl,wedge_shear=wedge_vt,wedge_source_height=wedge_height,inner_wall_reflection=inner_wall_reflection)
 elastic_configuration.update(source_aperture=source_aperture,aperture_width_mm=aperture_width,aperture_height_mm=aperture_height,aperture_order=aperture_order)
-elastic_configuration['front_revision']=hashlib.sha256((ROOT/'front_ui.py').read_bytes()+b''.join((ROOT/'engine'/name).read_bytes() for name in ['elastic_operator_ui.js','elastic_transaction.js','elastic_comparison.js','elastic_calibration_ui.js'])).hexdigest()
+elastic_configuration['front_revision']=hashlib.sha256((ROOT/'front_ui.py').read_bytes()+b''.join((ROOT/'engine'/name).read_bytes() for name in ['elastic_operator_ui.js','elastic_transaction.js','elastic_section.js','elastic_comparison.js','elastic_calibration_ui.js'])).hexdigest()
 elastic_configuration['engine_revision']=hashlib.sha256((ROOT/'elastic_operator.py').read_bytes()+b''.join(p.read_bytes() for p in sorted((ROOT/'acoustics').glob('*.py')))).hexdigest()
 physical_operator=components.declare_component('byte_ndt_physical_operator',path=str(ROOT/'elastic_component'))
 def rerun_physical_operator():

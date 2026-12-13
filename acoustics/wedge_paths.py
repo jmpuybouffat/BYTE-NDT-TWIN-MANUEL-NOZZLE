@@ -87,7 +87,7 @@ def planar_path(steel,source_mm,target_mm,wedge_longitudinal_m_s,mode='T',freque
     result['contact_geometry']='PLANE_Z_ZERO';return result
 
 
-def cylinder_paths(steel,source_mm,target_mm,wedge_longitudinal_m_s,mode='T',outer_radius_mm=200.,thickness_mm=20.,frequency_hz=4e6,wedge_solid=None):
+def cylinder_paths(steel,source_mm,target_mm,wedge_longitudinal_m_s,mode='T',outer_radius_mm=200.,thickness_mm=20.,frequency_hz=4e6,wedge_solid=None,visibility=None):
     """Admissible stationary refraction paths through the cylinder outside wall.
 
     Source in a homogeneous wedge outside the cylinder; target within steel.
@@ -98,7 +98,7 @@ def cylinder_paths(steel,source_mm,target_mm,wedge_longitudinal_m_s,mode='T',out
     if mode not in ('P','T') or not all(math.isfinite(v) and v>0 for v in (wedge_longitudinal_m_s,outer_radius_mm,thickness_mm,frequency_hz)) or thickness_mm>=outer_radius_mm:
         raise ValueError('Invalid geometry, mode, frequency or wedge velocity')
     radius=outer_radius_mm;inner=radius-thickness_mm
-    if np.linalg.norm(source[:2])<=radius or not inner<np.linalg.norm(target[:2])<radius:
+    if np.linalg.norm(source[:2])<=radius or np.linalg.norm(target[:2])<=inner or (visibility is None and np.linalg.norm(target[:2])>=radius):
         raise ValueError('Source outside cylinder and target strictly inside steel wall required')
     c1=wedge_longitudinal_m_s/1000;c2=(steel.longitudinal if mode=='P' else steel.shear)/1000
     a1=math.atan2(source[1],source[0]);a2=math.atan2(target[1],target[0]);delta=(a2-a1+np.pi)%(2*np.pi)-np.pi
@@ -125,12 +125,13 @@ def cylinder_paths(steel,source_mm,target_mm,wedge_longitudinal_m_s,mode='T',out
             if not accepted:break
         if not converged:continue
         inward=-np.r_[q[:2]/radius,0.]
-        if ((q-source)@inward<=0 or (target-q)@inward<=0 or not segment_in_wall(q,target,radius,inner)):
+        if ((q-source)@inward<=0 or (target-q)@inward<=0 or (visibility is None and not segment_in_wall(q,target,radius,inner))):
             continue
         if any(np.linalg.norm(q-np.array(r['entry_mm']))<1e-5 for r in results):continue
         result=_record(source,target,q,inward,wedge_longitudinal_m_s,c2*1000,mode,steel,frequency_hz,wedge_solid)
         if result['snell_residual_us_per_mm']>1e-8:continue
         result.update(contact_geometry='CYLINDER_OUTER_WALL',stationarity_residual_us_per_mm=float(residual),iterations=iteration+1,travel_time_hessian_s_per_m2=hessian.tolist())
+        if visibility is not None and not visibility(result):continue
         results.append(result)
     return sorted(results,key=lambda r:r['time_us'])
 

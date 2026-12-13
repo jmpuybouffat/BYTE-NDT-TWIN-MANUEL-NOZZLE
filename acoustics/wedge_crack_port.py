@@ -60,7 +60,7 @@ class Illumination:
 
 
 def prepare(steel,wedge,length_mm,width_mm,center_mm,normal,length_axis,sources_mm,polarizations,weights,
-            *,counts=(24,24),contact_geometry='plane',outer_radius_mm=200.,thickness_mm=20.,excitation_delays_us=None,batched_paths=True):
+            *,counts=(24,24),contact_geometry='plane',outer_radius_mm=200.,thickness_mm=20.,excitation_delays_us=None,batched_paths=True,ray_visibility=None,allow_missing_direct=False):
     """Trace the entire crack quadrature once; reuse ray geometry across frequency.
 
     Plane contact: wedge z<0, steel z>0. Cylinder contact: wedge outside radius,
@@ -92,21 +92,21 @@ def prepare(steel,wedge,length_mm,width_mm,center_mm,normal,length_axis,sources_
     else:
         if not math.isfinite(outer_radius_mm) or not math.isfinite(thickness_mm) or not 0<thickness_mm<outer_radius_mm:raise ValueError('Invalid pipe dimensions')
         radii=np.linalg.norm(np.r_[points,corners][:,:2],axis=1)
-        if np.any(np.linalg.norm(sources[:,:2],axis=1)<=outer_radius_mm) or np.any(radii>=outer_radius_mm) or np.any(radii<=outer_radius_mm-thickness_mm):raise ValueError('Wedge sources outside cylinder and crack surface inside steel wall required')
+        if np.any(np.linalg.norm(sources[:,:2],axis=1)<=outer_radius_mm) or (ray_visibility is None and np.any(radii>=outer_radius_mm)) or np.any(radii<=outer_radius_mm-thickness_mm):raise ValueError('Wedge sources outside cylinder and crack surface inside steel wall required')
     bundles={}
     if contact_geometry=='cylinder' and batched_paths:
         for source_index,(source,weight) in enumerate(zip(sources,weights)):
             if weight==0:continue
             for mode_index,mode in enumerate(('P','T')):
-                bundles[source_index,mode_index]=cylinder_paths_batch(steel,source,points,wedge.longitudinal,mode,outer_radius_mm,thickness_mm)
+                bundles[source_index,mode_index]=cylinder_paths_batch(steel,source,points,wedge.longitudinal,mode,outer_radius_mm,thickness_mm,visibility=ray_visibility)
     term_nodes=[];term_modes=[];coefficients=[];travel=[];minimum=[];reference_frequency=4e6
     for node,target in enumerate(points):
         for source_index,(source,pol,weight,emission) in enumerate(zip(sources,pols,weights,delays)):
             if weight==0:continue
             for mode_index,mode in enumerate(('P','T')):
                 paths=([planar_path(steel,source,target,wedge.longitudinal,mode=mode)] if contact_geometry=='plane' else
-                       (bundles[source_index,mode_index][node] if bundles else cylinder_paths(steel,source,target,wedge.longitudinal,mode=mode,outer_radius_mm=outer_radius_mm,thickness_mm=thickness_mm)))
-                if not paths:raise ValueError('Direct transmitted ray missing: bore-shadow/junction diffraction unsupported')
+                       (bundles[source_index,mode_index][node] if bundles else cylinder_paths(steel,source,target,wedge.longitudinal,mode=mode,outer_radius_mm=outer_radius_mm,thickness_mm=thickness_mm,visibility=ray_visibility)))
+                if not paths and not allow_missing_direct:raise ValueError('Direct transmitted ray missing: bore-shadow/junction diffraction unsupported')
                 for path in paths:
                     green=transmitted_green(wedge,steel,path,reference_frequency)
                     geometric=(green['displacement_per_force_m_N']@pol)*weight*np.exp(-2j*np.pi*reference_frequency*path['time_us']*1e-6)
@@ -114,10 +114,10 @@ def prepare(steel,wedge,length_mm,width_mm,center_mm,normal,length_axis,sources_
                     coefficients.append(traction);term_nodes.append(node);term_modes.append(mode_index)
                     travel.append((path['time_us']+emission)*1e-6)
                     minimum.append(min(l*.001/c for l,c in zip(path['lengths_mm'],path['velocities_m_s'])))
-    arrays=[center,frame,x,y,wx,wy,np.array(term_nodes),np.array(term_modes),np.array(coefficients),np.array(travel),sources,pols,weights,delays]
+    arrays=[center,frame,x,y,wx,wy,np.array(term_nodes,dtype=int),np.array(term_modes,dtype=int),np.array(coefficients,complex).reshape(-1,3),np.array(travel),sources,pols,weights,delays]
     for value in arrays:value.flags.writeable=False
     center,frame,x,y,wx,wy,nodes,modes,coeff,travel,sources,pols,weights,delays=arrays
-    return Illumination(steel,wedge,float(length_mm),float(width_mm),center,frame,counts,a*b,x,y,wx,wy,nodes,modes,coeff,travel,min(minimum),sources,pols,weights,delays,contact_geometry,dict(outer_radius_mm=float(outer_radius_mm),thickness_mm=float(thickness_mm)) if contact_geometry=='cylinder' else dict(plane_z_mm=0.))
+    return Illumination(steel,wedge,float(length_mm),float(width_mm),center,frame,counts,a*b,x,y,wx,wy,nodes,modes,coeff,travel,min(minimum,default=float('inf')),sources,pols,weights,delays,contact_geometry,dict(outer_radius_mm=float(outer_radius_mm),thickness_mm=float(thickness_mm)) if contact_geometry=='cylinder' else dict(plane_z_mm=0.))
 
 
 def transfer(crack,transmit,receive=None,components=False):

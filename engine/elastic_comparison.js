@@ -9,7 +9,7 @@
  const state=()=>C.elastic_3d_comparison||null;
  const physicalConfig=value=>Object.fromEntries(Object.entries(value||{}).filter(([key])=>key!=='front_revision'));
  const subset=(value,keys)=>Object.fromEntries(keys.map(key=>[key,value[key]]));
- function context(includePose=true){const value={geometry:C.geometry,material:C.material,probe:C.mwb,configuration:physicalConfig(C.elastic_3d_configuration),gate:currentGate(),gate_name:document.getElementById('gate').value};if(includePose)value.pose={azimuth_deg:az,z_mm:z,heading_deg:heading};return clone(value);}
+ function context(includePose=true){const value={access_surface:C.manual_scan?.active_surface||'MAIN',geometry:C.geometry,material:C.material,probe:C.mwb,configuration:physicalConfig(C.elastic_3d_configuration),gate:currentGate(),gate_name:document.getElementById('gate').value};if(includePose)value.pose={azimuth_deg:az,z_mm:z,heading_deg:heading};return clone(value);}
  function compatibleContext(reference,includePose=true){const saved=clone(reference.context);if(!includePose)delete saved.pose;return same(saved,context(includePose));}
  function log(kind,details={}){
   if(BYTE_NDT.examinationLog)return BYTE_NDT.examinationLog.append(kind,details);
@@ -68,7 +68,7 @@
   const sample=samples[index],rf=sample?.elastic_3d_rf;if(!rf)throw Error('SAVED_3D_RF_REQUIRED');
   if(state()?.reference)throw Error(T('Démarrer une nouvelle comparaison avant de changer de référence.','Start a new comparison before changing reference.'));
   if(!compatibleRecord(sample))throw Error(T('Le contexte enregistré diffère du cas courant. Reprendre le dossier correspondant.','Saved context differs from the current case. Resume the matching dossier.'));
-  const moved=await BYTE_NDT.manualExam.setPose(rf.pose);if(!moved.accepted)throw Error('POSE_REJECTED');selectFlaw(rf.indication.id);await freeze();
+  if((rf.access_surface||'MAIN')!==(C.manual_scan?.active_surface||'MAIN'))BYTE_NDT.manualExam.selectAccess(rf.access_surface||'MAIN');const moved=await BYTE_NDT.manualExam.setPose(rf.pose);if(!moved.accepted)throw Error('POSE_REJECTED');selectFlaw(rf.indication.id);await freeze();
   document.getElementById('instructor').checked=true;BYTE_NDT.manualWorkflow.show('flaws');draw();return index;
  }
  function peak(rf){let index=0;rf.envelope_displacement_m.forEach((v,i)=>{if(v>rf.envelope_displacement_m[index])index=i;});return {amplitude:rf.envelope_displacement_m[index],time:rf.time_us[index]};}

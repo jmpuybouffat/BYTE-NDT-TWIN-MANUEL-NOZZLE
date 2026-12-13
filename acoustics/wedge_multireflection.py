@@ -49,7 +49,7 @@ def terms(parameters, source, targets, speeds, geometry, outer, thickness):
     return points,np.sum(length/speeds,axis=1),gradient,h
 
 
-def _record(points,time,g,h,speeds,modes,geometry,outer,thickness):
+def _record(points,time,g,h,speeds,modes,geometry,outer,thickness,visibility=None):
     delta=np.diff(points,axis=0);length=np.linalg.norm(delta,axis=1);directions=delta/length[:,None]
     entry=np.array([0.,0.,1.]) if geometry=='plane' else -np.r_[points[1,:2]/outer,0.]
     if min(directions[0]@entry,directions[1]@entry)<=1e-8:return None
@@ -58,7 +58,7 @@ def _record(points,time,g,h,speeds,modes,geometry,outer,thickness):
         normal=np.array([0.,0.,1. if i%2 else -1.]) if geometry=='plane' else np.r_[points[i+1,:2]/(outer-thickness if i%2 else outer),0.]*(-1 if i%2 else 1)
         if min(directions[i]@normal,-directions[i+1]@normal)<=1e-8:return None
         normals.append(normal)
-    if geometry=='cylinder' and any(not segment_in_wall(a,b,outer,outer-thickness) for a,b in zip(points[1:-1],points[2:])):return None
+    if geometry=='cylinder' and visibility is None and any(not segment_in_wall(a,b,outer,outer-thickness) for a,b in zip(points[1:-1],points[2:])):return None
     residuals=[]
     for i,n in enumerate([entry,*normals]):
         a,b=directions[i:i+2]
@@ -66,16 +66,17 @@ def _record(points,time,g,h,speeds,modes,geometry,outer,thickness):
     if max(residuals)>1e-8:return None
     try:stationary_factor(h)
     except ValueError:return None
-    return dict(points_mm=points.tolist(),directions=directions.tolist(),lengths_mm=length.tolist(),
+    record=dict(points_mm=points.tolist(),directions=directions.tolist(),lengths_mm=length.tolist(),
         inward_normal=entry.tolist(),reflection_normals=[n.tolist() for n in normals],
         modes=['P',*modes],velocities_m_s=(speeds*1000).tolist(),time_us=float(time),
         incidence_deg=math.degrees(math.acos(np.clip(directions[0]@entry,-1,1))),
         travel_time_hessian_s_per_m2=h.tolist(),snell_residuals_us_per_mm=residuals,
         stationarity_residual_us_per_mm=float(np.linalg.norm(g)),reflections=len(modes)-1,
         scope='ALTERNATING_MAIN_WALL_RADIATIVE_RAY_NO_JUNCTION_NO_SURFACE_WAVES',search_exhaustive=False)
+    return record if visibility is None or visibility(record) else None
 
 
-def solve_paths_batch(steel,wedge,source_mm,targets_mm,modes,*,geometry='cylinder',outer_radius_mm=200.,thickness_mm=20.):
+def solve_paths_batch(steel,wedge,source_mm,targets_mm,modes,*,geometry='cylinder',outer_radius_mm=200.,thickness_mm=20.,visibility=None):
     """Five-seed vectorised stationary search for one specified mode sequence."""
     source=np.asarray(source_mm,float);targets=np.asarray(targets_mm,float);modes=tuple(modes)
     if source.shape!=(3,) or not np.isfinite(source).all() or targets.ndim!=2 or targets.shape[1]!=3 or not len(targets) or not np.isfinite(targets).all():raise ValueError('Finite source and nonempty target 3-vectors required')
@@ -84,7 +85,7 @@ def solve_paths_batch(steel,wedge,source_mm,targets_mm,modes,*,geometry='cylinde
     if not 0<thickness<outer or not math.isfinite(outer):raise ValueError('Invalid wall dimensions')
     if geometry=='cylinder':
         r=np.linalg.norm(targets[:,:2],axis=1)
-        if np.linalg.norm(source[:2])<=outer or np.any(r<=outer-thickness) or np.any(r>=outer):raise ValueError('Source outside cylinder and targets inside steel required')
+        if np.linalg.norm(source[:2])<=outer or np.any(r<=outer-thickness) or (visibility is None and np.any(r>=outer)):raise ValueError('Source outside cylinder and targets inside steel required')
         start=np.broadcast_to([outer*math.atan2(source[1],source[0]),source[2]],(len(targets),2)).copy()
         angle=np.arctan2(targets[:,1],targets[:,0]);da=(angle-start[:,0]/outer+np.pi)%(2*np.pi)-np.pi
         end=start+np.column_stack((outer*da,targets[:,2]-source[2]))
@@ -129,7 +130,7 @@ def solve_paths_batch(steel,wedge,source_mm,targets_mm,modes,*,geometry='cylinde
     results=[[] for _ in targets]
     for index in np.flatnonzero(done):
         points,time,g,h=terms(parameters[index:index+1],source,repeated[index:index+1],speeds,geometry,outer,thickness)
-        record=_record(points[0],time[0],g[0],h[0],speeds,modes,geometry,outer,thickness)
+        record=_record(points[0],time[0],g[0],h[0],speeds,modes,geometry,outer,thickness,visibility)
         if record and not any(np.linalg.norm(np.array(p['points_mm'])-points[0])<1e-5 for p in results[index//5]):results[index//5].append(record)
     return [sorted(paths,key=lambda p:p['time_us']) for paths in results]
 

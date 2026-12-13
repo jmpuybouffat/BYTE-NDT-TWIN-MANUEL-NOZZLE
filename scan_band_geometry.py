@@ -16,7 +16,7 @@ def _next_hit(p,v,radius):
  return min(positive) if positive else None
 
 
-def inverse(target,outer,thickness,angle_deg,heading_deg,reflections):
+def inverse(target,outer,thickness,angle_deg,heading_deg,reflections,*,allow_external_target=False):
  """Return OD entry pose and reflected central ray ending at target.
 
  The cylinder is rotationally and axially invariant. Trace at an arbitrary OD
@@ -25,7 +25,7 @@ def inverse(target,outer,thickness,angle_deg,heading_deg,reflections):
  """
  if not(0<thickness<outer and 0<=angle_deg<90 and isinstance(reflections,int) and 0<=reflections<=3):raise ValueError('Invalid geometry/angle/reflection count')
  target=np.asarray(target,float);r=math.hypot(*target[:2]);inner=outer-thickness
- if not inner-1e-6<=r<=outer+1e-6:return {'status':'TARGET_OUTSIDE_HOMOGENEOUS_WALL'}
+ if not inner-1e-6<=r or (not allow_external_target and r>outer+1e-6):return {'status':'TARGET_OUTSIDE_HOMOGENEOUS_WALL'}
  angle,heading=map(math.radians,[angle_deg,heading_deg]);p=np.array([outer,0.,0.]);v=np.array([-math.cos(angle),math.sin(angle)*math.sin(heading),math.sin(angle)*math.cos(heading)]);points=[p.copy()];lengths=[]
  for bounce in range(reflections):
   boundary=inner if bounce%2==0 else outer;travel=_next_hit(p,v,boundary)
@@ -34,7 +34,7 @@ def inverse(target,outer,thickness,angle_deg,heading_deg,reflections):
  boundary=inner if reflections%2==0 else outer;limit=_next_hit(p,v,boundary)
  if abs(math.hypot(*p[:2])-r)<1e-6:travel=0.
  else:travel=_next_hit(p,v,r)
- if travel is None or limit is None or travel>limit+1e-5:return {'status':'TARGET_NOT_ON_REQUESTED_LEG'}
+ if travel is None or (not allow_external_target and (limit is None or travel>limit+1e-5)):return {'status':'TARGET_NOT_ON_REQUESTED_LEG'}
  p=p+travel*v;points.append(p.copy());lengths.append(travel)
  az=math.atan2(target[1],target[0])-math.atan2(p[1],p[0]);co,si=math.cos(az),math.sin(az);rotation=np.array([[co,-si,0],[si,co,0],[0,0,1.]])
  world=np.array(points)@rotation.T;world[:,2]+=target[2]-world[-1,2]
@@ -42,12 +42,18 @@ def inverse(target,outer,thickness,angle_deg,heading_deg,reflections):
  return dict(status='CENTRAL_RAY_CONSTRUCTED',entry_mm=world[0].tolist(),azimuth_deg=math.degrees(math.atan2(world[0,1],world[0,0])),z_mm=float(world[0,2]),heading_deg=heading_deg,angle_deg=angle_deg,reflections=reflections,legs=reflections+1,points_mm=world.tolist(),sound_path_mm=float(sum(lengths)),target_error_mm=float(np.linalg.norm(world[-1]-target)),access_checked=False,amplitude_checked=False)
 
 
-def build(case,angles=(45,60,70),reflections=(0,1,3)):
+def build(case,angles=(45,60,70),reflections=(0,1,3),access_surface='MAIN'):
  """Sample the explicit root/cap loft; construct both-sided inverse paths.
  Dense samples and their gaps are evidence for planning, not volume proof.
  """
  if not case.get('joint_profiles',{}).get('meshes'):raise ValueError('Définir les surfaces racine/couronne du volume cible avant le calcul / Define target root/cap surfaces before calculation')
- meshes=case['joint_profiles']['meshes'];root=np.array(meshes['root']['vertices_mm']);cap=np.array(meshes['cap']['vertices_mm']);R=case['geometry']['main_OD_mm']/2;wall=case['geometry']['main_thickness_mm']
+ from tube_access import frame,to_local,world_route,branch_access
+ selected_access=frame(case['geometry'],access_surface)
+ domain=None
+ if access_surface=='BRANCH':
+  from nozzle_domain import Domain
+  domain=Domain(case)
+ meshes=case['joint_profiles']['meshes'];root=np.array(meshes['root']['vertices_mm']);cap=np.array(meshes['cap']['vertices_mm']);R=selected_access['radius_mm'];wall=selected_access['thickness_mm']
  if root.shape!=cap.shape or len(root)%5:raise ValueError('Corresponding 5-column root/cap surfaces required')
  rings=len(root)//5;root=root.reshape(rings,5,3);cap=cap.reshape(rings,5,3)
  from coverage_geometry import tetrahedra
@@ -57,7 +63,7 @@ def build(case,angles=(45,60,70),reflections=(0,1,3)):
  for index,tet in enumerate(tets):
   original=int(kept[index]);face=original%faces_count;layer=original//faces_count
   ring=face//8;width=(face%8)//2
-  before=root[ring,2];after=root[ring+1,2]
+  before=to_local(root[ring,2],selected_access);after=to_local(root[ring+1,2],selected_access)
   a0=math.atan2(before[1],before[0]);a1=math.atan2(after[1],after[0]);du=R*math.atan2(math.sin(a1-a0),math.cos(a1-a0));dz=after[2]-before[2]
   h=math.degrees(math.atan2(-dz,du))
   samples.append(dict(id=index,target_mm=tet.mean(axis=0).tolist(),profile_ring=ring,width_cell=width,depth_fraction=(layer+1)/4,heading_deg=h,tetrahedron_volume_mm3=float(vol[index]),band_line_id=str(width)+'_'+str(face%2)+'_'+str(layer)))
@@ -67,14 +73,17 @@ def build(case,angles=(45,60,70),reflections=(0,1,3)):
    for side in [0,1]:
     routes=[];unreachable=[]
     for sample in samples:
-     h=(sample['heading_deg']+side*180+180)%360-180;r=inverse(sample['target_mm'],R,wall,angle,h,count)
+     h=(sample['heading_deg']+side*180+180)%360-180;r=inverse(to_local(sample['target_mm'],selected_access),R,wall,angle,h,count,allow_external_target=access_surface=='BRANCH')
      if r['status']=='CENTRAL_RAY_CONSTRUCTED':
-      check=access(case,r);routes.append({'target_id':sample['id'],**r,'access_status':check})
+      r=world_route(r,selected_access)
+      check=access(case,r) if access_surface=='MAIN' else branch_access(case,r)
+      if domain is not None and check=='NINE_POINT_FOOTPRINT_CHECK_PASSED' and not domain.geometric_route_valid(r):check='RAY_LEAVES_DECLARED_MATERIAL_OR_REFLECTION_NOT_FREE'
+      routes.append({'target_id':sample['id'],**r,'access_status':check})
      else:unreachable.append({'target_id':sample['id'],'reason':r['status']})
     configs.append(dict(angle_deg=angle,mode='T',reflections=count,legs=count+1,side=side,routes=routes,unreachable=unreachable))
  usable={r['target_id'] for cfg in configs for r in cfg['routes'] if r['access_status']=='NINE_POINT_FOOTPRINT_CHECK_PASSED'}
  reached={r['target_id'] for cfg in configs for r in cfg['routes']};missing=[s['id'] for s in samples if s['id'] not in reached]
- return dict(schema='BYTE_NDT_CYLINDER_SCAN_BAND_DRAFT_V1',status='GEOMETRIC_DRAFT_ACCESS_AND_SAMPLING_PENDING',source_geometry=case['geometry'],target_model='ROOT_CAP_TETRAHEDRON_CENTRES',target_measured=case['joint_profiles'].get('measured',False),samples=samples,configurations=configs,sampled_targets=len(samples),targets_with_geometric_ray=len(reached),sampled_targets_without_ray=missing,sampled_targets_with_accessible_ray=len(usable),sampled_targets_without_accessible_ray=[s['id'] for s in samples if s['id'] not in usable],footprint_model='NINE_POINT_RECTANGLE_WITH_DECLARED_ZONES_NOT_CONTINUOUS_CONTACT',footprint_dimensions_assumed=not all(k in case['mwb'] for k in ['body_length_mm','body_width_mm']),complete_volume_coverage_proven=False,access_checked=True,beam_overlap_checked=False,acoustic_double_skip_supported=True,acoustic_double_skip_scope='SELECTED_DIRECT_PLUS_THREE_REFLECTION_FAMILY_MAIN_CYLINDER_ONLY_NO_INTERMEDIATE_FAMILIES',skip_convention='1 skip=2 legs/1 reflection;2 skips=4 legs/3 reflections; outgoing path only')
+ return dict(schema='BYTE_NDT_CYLINDER_SCAN_BAND_DRAFT_V1',status='GEOMETRIC_DRAFT_ACCESS_AND_SAMPLING_PENDING',access_surface=access_surface,pose_frame=dict(origin_mm=selected_access['origin'].tolist(),rotation_local_to_world=selected_access['rotation'].tolist()),source_geometry=case['geometry'],target_model='ROOT_CAP_TETRAHEDRON_CENTRES',target_measured=case['joint_profiles'].get('measured',False),samples=samples,configurations=configs,sampled_targets=len(samples),targets_with_geometric_ray=len(reached),sampled_targets_without_ray=missing,sampled_targets_with_accessible_ray=len(usable),sampled_targets_without_accessible_ray=[s['id'] for s in samples if s['id'] not in usable],footprint_model='NINE_POINT_RECTANGLE_WITH_DECLARED_ZONES_NOT_CONTINUOUS_CONTACT',footprint_dimensions_assumed=not all(k in case['mwb'] for k in ['body_length_mm','body_width_mm']),complete_volume_coverage_proven=False,access_checked=True,beam_overlap_checked=False,acoustic_double_skip_supported=True,acoustic_double_skip_scope='SELECTED_DIRECT_PLUS_THREE_REFLECTION_FAMILY_SELECTED_ACCESS_WITH_MATERIAL_VISIBILITY_NO_OTHER_FAMILIES',skip_convention='1 skip=2 legs/1 reflection;2 skips=4 legs/3 reflections; outgoing path only')
 
 
 def access(case,route):

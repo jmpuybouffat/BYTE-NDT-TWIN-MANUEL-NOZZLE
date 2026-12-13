@@ -51,3 +51,14 @@ The original surface mouse interaction remains in place. Recorded points include
 plan identity, proposed pose, actual pose and deviations. The new synthetic weld
 case has four numerical SDH references; its dominant RF peak lies within their
 clock-time domain. Full weld coverage remains explicitly unproven.
+
+Two-surface integration: the same weld/indications remain in the specimen frame.
+Main and branch probe poses use explicit rigid frames. Branch visibility uses
+finite annuli, the bore opening and the declared weld loft; exact segment
+intervals reject void crossings and reflections on buried barrel surfaces.
+The same mechanical RF, numerical SDH profile, recording, journal, replay and
+JSON/HTML export are reused. The live local browser scenario passed, including
+FR/EN restoration. The current case has 514 sampled targets with admissible
+branch preparation paths; this is not continuous volume/beam coverage proof.
+Junction scattering, a complete wall-return series and instrument qualification
+remain outside this radiative research model.

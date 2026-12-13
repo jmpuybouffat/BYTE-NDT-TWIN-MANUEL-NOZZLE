@@ -195,7 +195,7 @@ elastic_configuration=dict(active=elastic_active,steel_density=steel_density,ste
                            wedge_density=wedge_density,wedge_longitudinal=wedge_vl,wedge_shear=wedge_vt,wedge_source_height=wedge_height,inner_wall_reflection=inner_wall_reflection,wall_reflection_count=wall_reflection_count)
 elastic_configuration.update(source_aperture=source_aperture,aperture_width_mm=aperture_width,aperture_height_mm=aperture_height,aperture_order=aperture_order)
 elastic_configuration['front_revision']=hashlib.sha256((ROOT/'front_ui.py').read_bytes()+b''.join((ROOT/'engine'/name).read_bytes() for name in ['elastic_operator_ui.js','elastic_transaction.js','elastic_section.js','elastic_comparison.js','elastic_calibration_ui.js'])).hexdigest()
-elastic_configuration['engine_revision']=hashlib.sha256((ROOT/'elastic_operator.py').read_bytes()+b''.join(p.read_bytes() for p in sorted((ROOT/'acoustics').glob('*.py')))).hexdigest()
+elastic_configuration['engine_revision']=hashlib.sha256((ROOT/'elastic_operator.py').read_bytes()+b''.join(p.read_bytes() for p in sorted((ROOT/'acoustics').glob('*.py')))+b''.join((ROOT/name).read_bytes() for name in ('tube_access.py','nozzle_domain.py','coverage_geometry.py'))).hexdigest()
 physical_operator=components.declare_component('byte_ndt_physical_operator',path=str(ROOT/'elastic_component'))
 def rerun_physical_operator():
     try:
@@ -225,10 +225,10 @@ def render_physical_operator(html,configuration):
                 build_scan_bands=scan_band_geometry.build
                 audit_target_volume=coverage_geometry.audit
                 case=request['input']['case']
-                plan=build_scan_bands(case)
+                plan=build_scan_bands(case,access_surface=request['input'].get('access_surface','MAIN'))
                 plan['target_audit']=audit_target_volume(case)
                 plan['source_case']=case
-                plan['planner_revision']=hashlib.sha256((ROOT/'scan_band_geometry.py').read_bytes()+(ROOT/'coverage_geometry.py').read_bytes()).hexdigest()
+                plan['planner_revision']=hashlib.sha256(b''.join((ROOT/name).read_bytes() for name in ('scan_band_geometry.py','coverage_geometry.py','tube_access.py','nozzle_domain.py'))).hexdigest()
                 plan['source_fingerprint']=hashlib.sha256(request['fingerprint'].encode()).hexdigest()
                 response=dict(request_id=request['request_id'],fingerprint=request['fingerprint'],scan_band_plan=plan)
             except Exception as error:

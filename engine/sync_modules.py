@@ -15,7 +15,7 @@ body=ui.read_text()
 body,n=re.subn(r'// BEGIN_SCAN_BAND_UI.*?// END_SCAN_BAND_UI',lambda _: '// BEGIN_SCAN_BAND_UI\n'+(ROOT/'engine/scan_band_ui.js').read_text()+'\n// END_SCAN_BAND_UI',body,count=1,flags=re.S)
 assert n==1
 ui.write_text(body)
-for marker,name in [('SCAN_BAND_VIEW','scan_band_view.js'),('SCAN_BAND_GUIDANCE','scan_band_guidance.js')]:
+for marker,name in [('TUBE_ACCESS_KERNEL','tube_access.js'),('TUBE_ACCESS_UI','tube_access_ui.js'),('SCAN_BAND_VIEW','scan_band_view.js'),('SCAN_BAND_GUIDANCE','scan_band_guidance.js')]:
     body=ui.read_text()
     body,n=re.subn(r'// BEGIN_'+marker+r'.*?// END_'+marker,lambda _: '// BEGIN_'+marker+'\n'+(ROOT/'engine'/name).read_text()+'\n// END_'+marker,body,count=1,flags=re.S)
     assert n==1
@@ -23,6 +23,10 @@ for marker,name in [('SCAN_BAND_VIEW','scan_band_view.js'),('SCAN_BAND_GUIDANCE'
 for lang in ('FR','EN'):
     path=ROOT/f'assets/OUVRIR_TWIN_MANUEL_{lang}.html'
     text=path.read_text()
+    access_kernel='<script id="tubeAccessKernel">'+(ROOT/'engine/tube_access.js').read_text()+'</script>'
+    if '<script id="tubeAccessKernel">' in text:
+        text=re.sub(r'<script id="tubeAccessKernel">.*?</script>',lambda _:access_kernel,text,count=1,flags=re.S)
+    else:text=text.replace('</head>',access_kernel+'</head>')
     for id,name in [('broadbandScatteringKernel','broadband_scattering.js')]:
         text,n=re.subn(r'(<script id="'+id+r'">).*?(</script>)',lambda m:m[1]+(ROOT/'engine'/name).read_text()+m[2],text,count=1,flags=re.S)
         assert n==1

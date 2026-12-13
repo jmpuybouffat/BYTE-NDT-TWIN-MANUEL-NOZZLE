@@ -24,7 +24,7 @@ class WallIllumination:
     statistics: object
 
 
-def prepare(direct,*,thickness_mm=None,batched_paths=True,reflection_count=1):
+def prepare(direct,*,thickness_mm=None,batched_paths=True,reflection_count=1,ray_visibility=None):
     """Prepare one inner-wall reflection in each illuminating P/T branch.
 
     The direct Illumination supplies the immutable crack quadrature, aperture
@@ -32,7 +32,7 @@ def prepare(direct,*,thickness_mm=None,batched_paths=True,reflection_count=1):
     mode pair. No direct-ray entry is reused as a guessed reflection entry.
     """
     if type(reflection_count) is not int or reflection_count not in (1,3):raise ValueError('One or three reflections per selected crack leg required')
-    if reflection_count==3:return _prepare_multiple(direct,thickness_mm)
+    if reflection_count==3 or ray_visibility is not None:return _prepare_multiple(direct,thickness_mm,reflection_count,ray_visibility)
     if direct.contact_geometry not in ('plane','cylinder'):raise ValueError('Plane/cylinder illumination required')
     parameters=direct.contact_parameters
     if direct.contact_geometry=='plane' and thickness_mm is None:
@@ -82,7 +82,7 @@ def prepare(direct,*,thickness_mm=None,batched_paths=True,reflection_count=1):
     return WallIllumination(direct,reflected,statistics)
 
 
-def _prepare_multiple(direct,thickness_mm):
+def _prepare_multiple(direct,thickness_mm,reflection_count=3,ray_visibility=None):
     """Direct plus selected three-reflection family, not a full wall series.
 
     All 16 P/T mode sequences are retained on the four steel legs. R denotes
@@ -100,12 +100,12 @@ def _prepare_multiple(direct,thickness_mm):
     corners=direct.center_mm+np.array([[sx*direct.length_mm/2,sy*direct.width_mm/2,0] for sx in (-1,1) for sy in (-1,1)])@direct.frame.T
     if direct.contact_geometry=='plane' and np.any(np.r_[points[:,2],corners[:,2]]>=thickness):raise ValueError('Complete crack must lie inside slab')
     nodes=[];modes=[];coefficients=[];travel=[];minimum=[];frequency=4e6
-    counts={''.join(m):0 for m in product(('P','T'),repeat=4)};missing=dict.fromkeys(counts,0)
+    counts={''.join(m):0 for m in product(('P','T'),repeat=reflection_count+1)};missing=dict.fromkeys(counts,0)
     for source,pol,weight,emission in zip(direct.sources_mm,direct.polarizations,direct.force_weights,direct.excitation_delays_us):
         if weight==0:continue
-        for sequence in product(('P','T'),repeat=4):
+        for sequence in product(('P','T'),repeat=reflection_count+1):
             key=''.join(sequence)
-            bundle=solve_multiple(direct.steel,direct.wedge,source,points,sequence,geometry=direct.contact_geometry,outer_radius_mm=outer,thickness_mm=thickness)
+            bundle=solve_multiple(direct.steel,direct.wedge,source,points,sequence,geometry=direct.contact_geometry,outer_radius_mm=outer,thickness_mm=thickness,visibility=ray_visibility)
             for node,paths in enumerate(bundle):
                 if not paths:missing[key]+=1
                 for path in paths:
@@ -119,10 +119,10 @@ def _prepare_multiple(direct,thickness_mm):
     for array in arrays:array.flags.writeable=False
     reflected=replace(direct,term_nodes=arrays[0],term_modes=arrays[1],term_traction_per_omega=arrays[2],term_delays_s=arrays[3],minimum_leg_time_s=min(minimum))
     statistics=dict(reflected_rays_by_mode=counts,missing_geometrical_branches_by_mode=missing,node_count=len(points),
-        reflections_per_reflected_leg=3,omitted_reflection_counts=[1,2],search_exhaustive=False,bare_backwall_echo_included=False,
+        reflections_per_reflected_leg=reflection_count,omitted_reflection_counts=[1,2] if reflection_count==3 else [],search_exhaustive=False,bare_backwall_echo_included=False,
         earliest_one_way_us=float(min(travel)*1e6),latest_one_way_us=float(max(travel)*1e6),minimum_leg_time_s=float(min(minimum)),
-        model='FINITE_3D_CRACK_WEDGE_DIRECT_PLUS_THREE_WALL_REFLECTIONS_PER_LEG_V1',
-        scope='SELECTED_DIRECT_AND_THREE_REFLECTION_FAMILY_NO_INTERMEDIATE_FAMILIES_NO_JUNCTION_NO_BARE_WALL_ECHO')
+        model='FINITE_3D_CRACK_WEDGE_DIRECT_PLUS_THREE_WALL_REFLECTIONS_PER_LEG_V1' if reflection_count==3 else MODEL,
+        scope=f'SELECTED_DIRECT_AND_{reflection_count}_REFLECTION_FAMILY_NO_OTHER_FAMILIES_NO_JUNCTION_SCATTERING_NO_BARE_WALL_ECHO')
     return WallIllumination(direct,reflected,statistics)
 
 

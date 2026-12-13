@@ -43,6 +43,8 @@ async def main():
   await f.locator('#scanBandConfig').select_option('0');await f.locator('#bandFirstAccessible').click();assert not await f.locator('#bandStartGuide').is_disabled()
   assert await f.evaluate('JSON.stringify(samples)')==before
   await f.locator('#bandStartGuide').click();assert await f.locator('#bandLiveGuide').is_visible()
+  assert await f.locator('#bandPrevious').is_disabled()
+  assert '1 / 2' in await f.locator('#bandLiveGuideInfo').inner_text()
   assert await f.evaluate('samples.length')==n
   await f.locator('#bandGoPose').click();await f.wait_for_function("!document.getElementById('bandGoPose').disabled",timeout=600000)
   await f.wait_for_function('BYTE_NDT.elasticOperator.ready',timeout=600000)
@@ -55,6 +57,8 @@ async def main():
   record=await f.evaluate('samples.at(-1)');assert record['scan_guidance']['compatibility']=='COMPATIBLE';assert record['elastic_3d_rf']['pose']==moved
   await f.locator('#operatorDesk').screenshot(path='/workspace/exports/WELD_GUIDANCE_LIVE.png')
   oldpose=await f.evaluate('BYTE_NDT.manualExam.getRF().pose');await f.locator('#bandNext').click();assert await f.evaluate('BYTE_NDT.manualExam.getRF().pose')==oldpose
+  assert await f.locator('#bandNext').is_disabled()
+  assert '2 / 2' in await f.locator('#bandLiveGuideInfo').inner_text()
   shell=next(x for x in page.frames if x.name=='shell');await shell.locator('#frontEN').click();await page.wait_for_timeout(1800);f=next(x for x in page.frames if x.name=='twinFrame')
   assert await f.evaluate('samples.length')==n+1
   assert await f.locator('#bandLiveGuide').is_visible()

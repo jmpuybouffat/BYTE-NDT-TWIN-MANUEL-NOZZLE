@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><style>html,body{margin:0}iframe{width:100%;height:1100px;border:0}</style><iframe id="shell" title="BYTE NDT manual operator"></iframe><script>
-const shell=document.getElementById('shell');let html=null,configuration=null,response=null,waitingForDocument=false;
+const shell=document.getElementById('shell');let html=null,configuration=null,response=null,waitingForDocument=false,documentKey=null;
 // Streamlit components expose one value: serialize requests until their reply.
 let inFlight=null;const requestQueue=[];const completed=new Set();
 function pump(){if(inFlight||!requestQueue.length)return;inFlight=requestQueue.shift();send('streamlit:setComponentValue',{value:inFlight,dataType:'json'});}
@@ -9,7 +9,7 @@ function send(type,extra={}){parent.postMessage({isStreamlitMessage:true,type,..
 function deliver(){if(!shell.contentWindow)return;shell.contentWindow.postMessage({type:'BYTE_NDT_ELASTIC_SERVER',configuration,response},'*')}
 shell.onload=deliver;
 window.addEventListener('message',e=>{
- if(e.data?.type==='streamlit:render'){const a=e.data.args||{};configuration=a.configuration;response=a.response;if(typeof a.html==='string'&&a.html!==html){html=a.html;waitingForDocument=false;shell.srcdoc=html}else if(html!==null)deliver();else if(!waitingForDocument){waitingForDocument=true;send('streamlit:setComponentValue',{value:{kind:'document_needed',token:String(Date.now())},dataType:'json'});}acknowledge(response);send('streamlit:setFrameHeight',{height:1100});}
+ if(e.data?.type==='streamlit:render'){const a=e.data.args||{};configuration=a.configuration;response=a.response;if(typeof a.html==='string'&&(html===null||a.document_key!==documentKey)){html=a.html;documentKey=a.document_key;waitingForDocument=false;shell.srcdoc=html}else if(html!==null)deliver();else if(!waitingForDocument){waitingForDocument=true;send('streamlit:setComponentValue',{value:{kind:'document_needed',token:String(Date.now())},dataType:'json'});}acknowledge(response);send('streamlit:setFrameHeight',{height:1100});}
  else if(e.source===shell.contentWindow&&e.data?.type==='BYTE_NDT_ELASTIC_REQUEST')enqueue(e.data.request);
 });send('streamlit:componentReady',{apiVersion:1});send('streamlit:setFrameHeight',{height:1100});
 </script>

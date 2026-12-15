@@ -212,7 +212,12 @@ def render_physical_operator(html,configuration):
     revision=hashlib.sha256(html.encode()).hexdigest()
     send_document=st.session_state.get('physical_document_revision')!=revision or st.session_state.pop('physical_force_document',False)
     if send_document:st.session_state.physical_document_revision=revision
-    request=physical_operator(html=html if send_document else None,
+    # The browser owns unsaved records and native JSON imports. A code/UI revision
+    # must not reload the server's older starting case over that live dossier.
+    source_match=re.search(r'/\*CONFIG_START\*/(.*?)/\*CONFIG_END\*/',st.session_state.manual_html,re.S)
+    source_data=json.loads(source_match.group(1)) if source_match else {}
+    document_key=hashlib.sha256(json.dumps(source_data,sort_keys=True,separators=(',',':'),ensure_ascii=True).encode()).hexdigest()
+    request=physical_operator(html=html if send_document else None,document_key=document_key,
                               configuration=configuration,response=st.session_state.get('elastic_operator_response'),key='physical_operator')
     if isinstance(request,dict) and request.get('kind')=='document_needed' and request.get('token')!=st.session_state.get('physical_document_token'):
         st.session_state.physical_document_token=request['token']

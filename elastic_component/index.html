@@ -1,10 +1,15 @@
 <!doctype html><meta charset="utf-8"><style>html,body{margin:0}iframe{width:100%;height:1100px;border:0}</style><iframe id="shell" title="BYTE NDT manual operator"></iframe><script>
 const shell=document.getElementById('shell');let html=null,configuration=null,response=null,waitingForDocument=false;
+// Streamlit components expose one value: serialize requests until their reply.
+let inFlight=null;const requestQueue=[];const completed=new Set();
+function pump(){if(inFlight||!requestQueue.length)return;inFlight=requestQueue.shift();send('streamlit:setComponentValue',{value:inFlight,dataType:'json'});}
+function enqueue(request){if(!request?.request_id||completed.has(request.request_id)||inFlight?.request_id===request.request_id||requestQueue.some(r=>r.request_id===request.request_id))return;requestQueue.push(request);pump();}
+function acknowledge(reply){if(!reply||reply.request_id!==inFlight?.request_id)return;completed.add(reply.request_id);while(completed.size>64)completed.delete(completed.values().next().value);inFlight=null;setTimeout(pump,0);}
 function send(type,extra={}){parent.postMessage({isStreamlitMessage:true,type,...extra},'*')}
 function deliver(){if(!shell.contentWindow)return;shell.contentWindow.postMessage({type:'BYTE_NDT_ELASTIC_SERVER',configuration,response},'*')}
 shell.onload=deliver;
 window.addEventListener('message',e=>{
- if(e.data?.type==='streamlit:render'){const a=e.data.args||{};configuration=a.configuration;response=a.response;if(typeof a.html==='string'&&a.html!==html){html=a.html;waitingForDocument=false;shell.srcdoc=html}else if(html!==null)deliver();else if(!waitingForDocument){waitingForDocument=true;send('streamlit:setComponentValue',{value:{kind:'document_needed',token:String(Date.now())},dataType:'json'});}send('streamlit:setFrameHeight',{height:1100});}
- else if(e.source===shell.contentWindow&&e.data?.type==='BYTE_NDT_ELASTIC_REQUEST')send('streamlit:setComponentValue',{value:e.data.request,dataType:'json'});
+ if(e.data?.type==='streamlit:render'){const a=e.data.args||{};configuration=a.configuration;response=a.response;if(typeof a.html==='string'&&a.html!==html){html=a.html;waitingForDocument=false;shell.srcdoc=html}else if(html!==null)deliver();else if(!waitingForDocument){waitingForDocument=true;send('streamlit:setComponentValue',{value:{kind:'document_needed',token:String(Date.now())},dataType:'json'});}acknowledge(response);send('streamlit:setFrameHeight',{height:1100});}
+ else if(e.source===shell.contentWindow&&e.data?.type==='BYTE_NDT_ELASTIC_REQUEST')enqueue(e.data.request);
 });send('streamlit:componentReady',{apiVersion:1});send('streamlit:setFrameHeight',{height:1100});
 </script>

@@ -1,4 +1,5 @@
 const assert=require('assert'),fs=require('fs'),V=require('../engine/scan_band_view.js');
+require('../engine/tube_access.js');
 const d=JSON.parse(fs.readFileSync('assets/BYTE_NDT_WELD_GUIDANCE_DEMO.json','utf8')),p=d.manual_scan_band_plan,id=d.manual_scan_band_view.target_id,m=V.model(p,0,id),r=m.route;
 assert(r&&r.access_status==='NINE_POINT_FOOTPRINT_CHECK_PASSED');
 assert(Math.hypot(...r.points_mm.at(-1).map((x,i)=>x-m.target[i]))<1e-8);
@@ -9,6 +10,20 @@ assert(Math.abs(V.deviation(m,{...pose,azimuth_deg:pose.azimuth_deg+1}).surface_
 assert(Math.abs(V.deviation(m,{...pose,heading_deg:pose.heading_deg+360}).heading_error_deg)<1e-10);
 assert(V.nearest(m,pose).distance<1e-10);
 assert.strictEqual(p.complete_volume_coverage_proven,false);
+const branch={...m,access_surface:'BRANCH'},g=V.targetGeometry(branch),alpha=d.geometry.axis_angle_deg*Math.PI/180;
+const localRadius=Math.hypot(Math.cos(alpha)*m.target[0]-Math.sin(alpha)*m.target[2],m.target[1]-(d.geometry.offset_mm||0));
+assert(Math.abs(g.radius_to_axis_mm-localRadius)<1e-10);
+assert(Math.abs(g.signed_radial_depth_mm-(d.geometry.nozzle_OD_mm/2-localRadius))<1e-10);
+assert(g.radius_to_axis_mm<100,'Branch display used the main-pipe radial coordinates');
+const choices={configurations:[
+ {angle_deg:45,reflections:0,side:0,routes:[{target_id:39,access_status:'MAIN_PIPE_OR_WELD_FOOTPRINT'}]},
+ {angle_deg:45,reflections:3,side:0,routes:[{target_id:39,access_status:'MAIN_PIPE_OR_WELD_FOOTPRINT'}]},
+ {angle_deg:45,reflections:3,side:1,routes:[{target_id:39,access_status:'NINE_POINT_FOOTPRINT_CHECK_PASSED'}]},
+ {angle_deg:60,reflections:1,side:1,routes:[{target_id:39,access_status:'NINE_POINT_FOOTPRINT_CHECK_PASSED'}]}
+]};
+assert.strictEqual(V.preferredConfiguration(choices,39,45,0),2);
+assert.strictEqual(V.preferredConfiguration(choices,39,60,1),3);
+assert.strictEqual(V.preferredConfiguration(choices,40,45),-1);
 // Numerical tetrahedron IDs interleave width/depth rows. Navigation must
 // follow the weld profile, then reverse direction on the neighbouring row.
 const navigation={plan:{samples:[

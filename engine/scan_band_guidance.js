@@ -10,7 +10,35 @@
  const desk=document.getElementById('operatorDesk');desk.insertBefore(guideBar,desk.querySelector('.deskGrid'));
  function current(){const p=C.manual_scan_band_plan;if(!p)return null;return ScanBandView.model(p,Number(cfg.value)||0,view.target_id);}
  function allowed(m){if(m&&(m.access_surface||'MAIN')!==(C.manual_scan?.active_surface||'MAIN'))return T('Choisir la surface du plan.','Select the plan contact surface.');if(!m?.route)return T('Aucun trajet pour cette cible.','No path for this target.');if(BYTE_NDT.scanBandPreparation.status().stale)return T('Recalculer le plan : paramètres modifiés.','Recompute the plan: parameters changed.');if(m.route.access_status!=='NINE_POINT_FOOTPRINT_CHECK_PASSED')return T('Position refusée : ','Pose rejected: ')+m.route.access_status;if(!BYTE_NDT.elasticOperator?.active)return T('Activer le moteur RF 3D avant le guidage.','Enable the 3D RF engine before guiding.');if(Math.abs(C.mwb.refracted_angle_deg-m.c.angle_deg)>1e-8)return T('Choisir d’abord la sonde ','First select the ')+m.c.angle_deg+T('° puis recalculer la préparation.','° probe and recompute preparation.');if(m.c.reflections>0&&(!C.elastic_3d_configuration?.inner_wall_reflection||(C.elastic_3d_configuration.wall_reflection_count||1)!==m.c.reflections))return T('Sélectionner dans le moteur RF la famille à ','Select in the RF engine the family with ')+m.c.reflections+T(' réflexion(s).',' reflection(s).');return '';}
- function refresh(){if(refreshing)return;refreshing=true;try{const p=C.manual_scan_band_plan;if(!p){start.disabled=true;ScanBandView.paint3D(modelCV,null,view.camera,T);ScanBandView.paintCut(cutCV,null,T);return;}view.configuration=Number(cfg.value)||0;view.target_id=Math.max(0,Math.min(p.samples.length-1,Number(view.target_id)||0));targetInput.max=p.samples.length;targetInput.value=view.target_id+1;model=current();ScanBandView.paint3D(modelCV,model,view.camera,T);ScanBandView.paintCut(cutCV,model,T);const m=model,r=m.route,t=m.target,R=(m.access_surface==='BRANCH'?m.case.geometry.nozzle_OD_mm:m.case.geometry.main_OD_mm)/2;info.textContent=T('Cible C','Target C')+(m.s.id+1)+' · XYZ '+t.map(x=>x.toFixed(2)).join(' / ')+' mm · '+T('profondeur radiale ','radial depth ')+(R-Math.hypot(t[0],t[1])).toFixed(2)+' mm'+(r?' · '+T('Sonde P proposée : Az ','Proposed probe P: Az ')+r.azimuth_deg.toFixed(2)+'° · Z '+r.z_mm.toFixed(2)+' mm · θ '+r.heading_deg.toFixed(2)+'° · '+r.access_status:T(' · aucun trajet construit',' · no constructed path'));const why=allowed(m);start.disabled=!!why;reason.textContent=why||T('Guidage disponible pour cette position.','Guiding is available for this pose.');modelCV.dataset.selectedEntry=JSON.stringify(r?.entry_mm||null);cutCV.dataset.selectedEntry=modelCV.dataset.selectedEntry;}finally{refreshing=false;}}
+ function refresh(){
+  if(refreshing)return;refreshing=true;
+  try{
+   const p=C.manual_scan_band_plan;
+   if(!p){start.disabled=true;ScanBandView.paint3D(modelCV,null,view.camera,T);ScanBandView.paintCut(cutCV,null,T);return;}
+   view.target_id=Math.max(0,Math.min(p.samples.length-1,Number(view.target_id)||0));
+   const access=p.access_surface||'MAIN',key=(p.source_fingerprint||p.planner_revision||'')+'|'+access,newPlan=view.selection_plan_key!==key;
+   if(newPlan){
+    const reflections=C.elastic_3d_configuration?.inner_wall_reflection?(C.elastic_3d_configuration.wall_reflection_count||1):0;
+    const preferred=ScanBandView.preferredConfiguration(p,view.target_id,C.mwb.refracted_angle_deg,reflections);
+    if(preferred>=0)cfg.value=String(preferred);
+    view.selection_plan_key=key;
+   }
+   view.configuration=Number(cfg.value)||0;view.access_surface=access;
+   targetInput.max=p.samples.length;targetInput.value=view.target_id+1;model=current();
+   if(newPlan&&access==='BRANCH'&&model.route?.access_status==='NINE_POINT_FOOTPRINT_CHECK_PASSED'){
+    const basis=TubeAccess.pose(model.case.geometry,model.route,access);
+    Object.assign(view.camera,{yaw:Math.atan2(basis.normal[1],basis.normal[0]),pitch:Math.asin(Math.max(-.9,Math.min(.9,basis.normal[2]))),overview:false,routeFocus:true,zoom:1});
+   }
+   ScanBandView.paint3D(modelCV,model,view.camera,T);ScanBandView.paintCut(cutCV,model,T);
+   const m=model,r=m.route,t=m.target,g=ScanBandView.targetGeometry(m);
+   info.textContent=T('Cible C','Target C')+(m.s.id+1)+' · XYZ '+T('pièce ','specimen ')+t.map(x=>x.toFixed(2)).join(' / ')+' mm · '+
+    (access==='BRANCH'?T('Distance à l’axe du tube 2 : ','Distance to tube 2 axis: ')+g.radius_to_axis_mm.toFixed(2)+T(' mm ; rayon extérieur du tube : ',' mm; tube outer radius: ')+g.outer_radius_mm.toFixed(2)+' mm':T('Profondeur radiale ','Radial depth ')+g.signed_radial_depth_mm.toFixed(2)+' mm')+
+    (r?' · '+T('Sonde P proposée sur tube ','Proposed probe P on tube ')+(access==='BRANCH'?'2':'1')+' : Az '+r.azimuth_deg.toFixed(2)+'° · Z '+r.z_mm.toFixed(2)+' mm · θ '+r.heading_deg.toFixed(2)+'° · '+r.access_status:T(' · aucun trajet construit',' · no constructed path'));
+   const why=allowed(m);start.disabled=!!why;reason.textContent=why||T('Guidage disponible pour cette position.','Guiding is available for this pose.');
+   modelCV.dataset.selectedEntry=JSON.stringify(r?.entry_mm||null);cutCV.dataset.selectedEntry=modelCV.dataset.selectedEntry;
+  }finally{refreshing=false;}
+ }
+
  function choose(id){view.target_id=Number(id);if(C.manual_scan_guidance?.active)C.manual_scan_guidance.target_id=view.target_id;refresh();if(C.manual_scan_guidance?.active)window.draw();}
  targetInput.onchange=()=>choose(Number(targetInput.value)-1);
  document.getElementById('bandFirstAccessible').onclick=()=>{const m=current(),r=m?.c.routes.find(x=>x.access_status==='NINE_POINT_FOOTPRINT_CHECK_PASSED');if(r)choose(r.target_id);else reason.textContent=T('Aucune position accessible dans cette configuration et ces limites.','No accessible pose in this configuration and these limits.');};

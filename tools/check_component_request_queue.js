@@ -1,0 +1,13 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const html=fs.readFileSync('elastic_component/index.html','utf8'),code=html.match(/<script>([\s\S]*)<\/script>/)[1];
+const sent=[],delivered=[],timers=[];let receive;
+const child={postMessage:m=>delivered.push(m)},shell={contentWindow:child},context={document:{getElementById:()=>shell},parent:{postMessage:m=>sent.push(m)},window:{addEventListener:(type,fn)=>receive=fn},setTimeout:fn=>timers.push(fn),Set};vm.createContext(context);vm.runInContext(code,context);
+const render=response=>receive({data:{type:'streamlit:render',args:{html:'<html>operator</html>',configuration:{active:true},response}}});
+const request=id=>receive({source:child,data:{type:'BYTE_NDT_ELASTIC_REQUEST',request:{request_id:id,fingerprint:id,input:{purpose:id.startsWith('BAND')?'scan_band_geometry':'RF'}}}});
+const requests=()=>sent.filter(m=>m.type==='streamlit:setComponentValue').map(m=>m.value.request_id);
+render(null);request('RF_1');request('BAND_1');request('BAND_1');assert.deepStrictEqual(requests(),['RF_1']);
+render({request_id:'UNRELATED'});while(timers.length)timers.shift()();assert.deepStrictEqual(requests(),['RF_1']);
+render({request_id:'RF_1',rf:{}});while(timers.length)timers.shift()();assert.deepStrictEqual(requests(),['RF_1','BAND_1']);
+render({request_id:'RF_1',rf:{}});while(timers.length)timers.shift()();assert.deepStrictEqual(requests(),['RF_1','BAND_1']);
+render({request_id:'BAND_1',error:'explicit failure'});request('BAND_2');assert.deepStrictEqual(requests(),['RF_1','BAND_1','BAND_2']);request('RF_1');assert.deepStrictEqual(requests(),['RF_1','BAND_1','BAND_2']);
+console.log('PASS one in-flight request, RF/planning overlap retained, deduplication, unrelated/stale replies ignored, error releases queue');

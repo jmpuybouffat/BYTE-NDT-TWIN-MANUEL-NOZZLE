@@ -1,0 +1,40 @@
+{
+  "frequency_refinement": [
+    {
+      "stage": "R100",
+      "frequency_refinement_257_to_513_relative_rf_L2": 0.00024825517829153726,
+      "peak_time_us": 69.65416796045162,
+      "peak_displacement_m": 1.784367154212623e-11,
+      "quadrature": {
+        "surface_nodes": 15360,
+        "angular_order": 384,
+        "axial_order": 40
+      }
+    },
+    {
+      "stage": "SDH",
+      "frequency_refinement_257_to_513_relative_rf_L2": 0.00031668216459246156,
+      "peak_time_us": 81.6570416299478,
+      "peak_displacement_m": 4.613319340335485e-13,
+      "quadrature": {
+        "axial_nodes": 40,
+        "converted_sdh_paths_included": false,
+        "model": "EXACT_INFINITE_CYLINDER_SAME_MODE_FACTORIZED_FINITE_LENGTH",
+        "finite_end_scattering": false
+      }
+    },
+    {
+      "stage": "ANGLE",
+      "frequency_refinement_257_to_513_relative_rf_L2": 0.00017252634564951232,
+      "peak_time_us": 53.598799722086305,
+      "peak_displacement_m": 4.412742020363622e-12,
+      "quadrature": {
+        "surface_nodes": 15360,
+        "angular_order": 384,
+        "axial_order": 40
+      }
+    }
+  ],
+  "exact_frequency_batching_relative_rf_L2": 8.911869926891695e-15,
+  "scope": "Numerical controls at 45 deg, 4 MHz, 6x6 mm mechanical aperture only; no experimental qualification"
+}

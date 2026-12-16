@@ -138,6 +138,9 @@ with st.expander('Reprendre un dossier JSON / Resume an examination JSON'):
                     restored_settings[key]=float(value)
                 include_wall=saved_physical.get('inner_wall_reflection',False)
                 if not isinstance(include_wall,bool):raise ValueError('Sélection de réflexion invalide / Invalid reflection selection')
+                v1_mode=saved_physical.get('v1_elastic',False)
+                if not isinstance(v1_mode,bool):raise ValueError('Invalid elastic V1 selection')
+                restored_settings['elastic_v1']=v1_mode
                 restored_settings['elastic_inner_wall_reflection']=include_wall
                 wall_count=saved_physical.get('wall_reflection_count',1)
                 if type(wall_count) is not int or wall_count not in (1,3):raise ValueError('Invalid reflected path family')
@@ -155,6 +158,7 @@ with st.expander('Reprendre un dossier JSON / Resume an examination JSON'):
                 st.session_state.update(restored_settings)
                 st.session_state.elastic_operator_active=True
             else:
+                st.session_state.elastic_v1=False
                 st.session_state.elastic_operator_active=False
                 st.session_state.elastic_inner_wall_reflection=False
             st.session_state.manual_lang = language
@@ -167,6 +171,7 @@ with st.expander('Moteur 3D avec sabot — validation / 3D wedge engine — vali
     elastic_active=st.checkbox('Activer le RF 3D avec sabot / Enable wedge-coupled 3D RF',value=False,key='elastic_operator_active')
     inner_wall_reflection=st.checkbox('Inclure une famille de trajets réfléchis (validation) / Include a reflected-path family (validation)',value=False,key='elastic_inner_wall_reflection',disabled=not elastic_active)
     wall_reflection_count=st.selectbox('Famille réfléchie par trajet sonde–indication / Reflected family per probe–flaw leg',options=[1,3],format_func=lambda n: '1 réflexion intérieure — 1 skip / 1 inner reflection — 1 skip' if n==1 else '3 réflexions intérieur/extérieur/intérieur — 2 skips / 3 inner/outer/inner reflections — 2 skips',key='elastic_wall_reflection_count',disabled=not elastic_active or not inner_wall_reflection)
+    v1_elastic=st.checkbox('V1 : RF élastique avec sabot — recherche / V1: elastic wedge RF — research',value=False,key='elastic_v1',disabled=not elastic_active)
     st.caption('Source mécanique effective, contact idéal, sans étalonnage instrument. / Effective mechanical source, ideal contact, no instrument calibration.')
     source_aperture=st.selectbox('Source mécanique / Mechanical source',options=['POINT','RECTANGULAR'],key='elastic_source_aperture')
     aperture_width=st.number_input('Largeur ouverture mécanique / Mechanical aperture width (mm)',min_value=.1,max_value=30.,value=6.,key='elastic_aperture_width')
@@ -196,8 +201,8 @@ with st.expander('Moteur 3D avec sabot — validation / 3D wedge engine — vali
         wedge_vt=st.number_input('Sabot VT — exemple / Wedge VT — example (m/s)',min_value=100.,max_value=10000.,value=1100.,key='elastic_wedge_vt')
 elastic_configuration=dict(active=elastic_active,steel_density=steel_density,steel_longitudinal=steel_vl,
                            wedge_density=wedge_density,wedge_longitudinal=wedge_vl,wedge_shear=wedge_vt,wedge_source_height=wedge_height,inner_wall_reflection=inner_wall_reflection,wall_reflection_count=wall_reflection_count)
-elastic_configuration.update(source_aperture=source_aperture,aperture_width_mm=aperture_width,aperture_height_mm=aperture_height,aperture_order=aperture_order)
-elastic_configuration['front_revision']=hashlib.sha256((ROOT/'front_ui.py').read_bytes()+b''.join((ROOT/'engine'/name).read_bytes() for name in ['elastic_operator_ui.js','elastic_transaction.js','elastic_section.js','elastic_comparison.js','elastic_calibration_ui.js'])).hexdigest()
+elastic_configuration.update(v1_elastic=v1_elastic,source_aperture=source_aperture,aperture_width_mm=aperture_width,aperture_height_mm=aperture_height,aperture_order=aperture_order)
+elastic_configuration['front_revision']=hashlib.sha256((ROOT/'front_ui.py').read_bytes()+b''.join((ROOT/'engine'/name).read_bytes() for name in ['elastic_operator_ui.js','elastic_transaction.js','elastic_section.js','elastic_comparison.js','elastic_calibration_ui.js','v1_elastic_ui.js'])).hexdigest()
 elastic_configuration['engine_revision']=hashlib.sha256((ROOT/'elastic_operator.py').read_bytes()+b''.join(p.read_bytes() for p in sorted((ROOT/'acoustics').glob('*.py')))+b''.join((ROOT/name).read_bytes() for name in ('tube_access.py','nozzle_domain.py','coverage_geometry.py'))).hexdigest()
 physical_operator=components.declare_component('byte_ndt_physical_operator',path=str(ROOT/'elastic_component'))
 def rerun_physical_operator():
@@ -224,6 +229,35 @@ def render_physical_operator(html,configuration):
         st.session_state.physical_force_document=True
         rerun_physical_operator()
     if isinstance(request,dict) and (configuration['active'] or request.get('input',{}).get('purpose')=='scan_band_geometry') and request.get('request_id') and request['request_id']!=st.session_state.get('elastic_operator_processed'):
+        if request.get('input',{}).get('purpose')=='elastic_v1':
+            try:
+                frozen=json.loads(request['fingerprint'])
+                if frozen.get('input')!=request['input'] or frozen.get('configuration')!=configuration:
+                    raise ValueError('V1 request/configuration mismatch')
+                if not configuration.get('v1_elastic'):raise ValueError('Elastic V1 mode required')
+                from v1_physics.engine import calculate as calculate_v1,revision as v1_revision,SOURCE_REVISION_AT_IMPORT as v1_import_revision
+                if v1_revision()!=v1_import_revision:raise RuntimeError('Code V1 modifié : redémarrer le serveur / V1 code changed: restart server')
+                # Independent result cache; never reuses or overwrites flaw RF.
+                cache=st.session_state.setdefault('elastic_v1_result_cache',{})
+                cache_key=(request['fingerprint'],v1_revision())
+                if cache_key in cache:
+                    v1_rf=json.loads(json.dumps(cache[cache_key]));v1_rf['reused_calculation']=True
+                else:
+                    bar=st.progress(0,text='V1 : RF élastique / Elastic RF')
+                    def v1_progress(done,total,label):bar.progress(min(done/total,1.),text=label+' · '+str(done)+'/'+str(total))
+                    from threadpoolctl import threadpool_limits
+                    with threadpool_limits(limits=1):v1_rf=calculate_v1(request['input'],configuration,v1_progress)
+                    cache[cache_key]=v1_rf
+                    while len(cache)>4:del cache[next(iter(cache))]
+                    bar.empty()
+                response=dict(request_id=request['request_id'],fingerprint=request['fingerprint'],v1_rf=v1_rf)
+            except Exception as error:
+                if 'bar' in locals():bar.empty()
+                response=dict(request_id=request['request_id'],fingerprint=request.get('fingerprint'),error=str(error))
+            st.session_state.elastic_operator_processed=request['request_id']
+            st.session_state.elastic_operator_response=response
+            rerun_physical_operator()
+            return
         if request.get('input',{}).get('purpose')=='scan_band_geometry':
             try:
                 if json.loads(request['fingerprint']).get('input')!=request['input']:raise ValueError('Planning fingerprint mismatch')

@@ -10,7 +10,12 @@ from examination_archive import unpack as unpack_examination,pack as pack_examin
 import re
 import streamlit as st
 import streamlit.components.v1 as components
-from front_ui import operator_front
+# Streamlit reruns this file after deployment but may retain imported modules.
+# Reload UI composition so a new server checkbox cannot point to an older UI.
+# Browser dossier identity still prevents destructive mid-exam iframe reloads.
+import importlib
+import front_ui
+operator_front = importlib.reload(front_ui).operator_front
 from guide_view import embedded_guide
 import elastic_operator as acoustic_engine
 

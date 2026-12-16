@@ -2,8 +2,8 @@
  * Explicit compute, frozen request identity, coherent contributions, raw units.
  */
 (function(){
- let configuration=null,flight=null,result=null,sequence=0;
- const panel=document.createElement('section');panel.id='elasticV1Panel';panel.className='card';panel.hidden=true;
+ let configuration=null,flight=null,result=null,sequence=0,activation=null;
+ const panel=document.createElement('section');panel.id='elasticV1Panel';panel.className='card';panel.hidden=true;panel.style.scrollMarginTop='150px';
  panel.innerHTML='<h2>'+T('V1 — RF élastique avec sabot · recherche','V1 — elastic RF with wedge · research')+'</h2><p>'+T('Propagation radiative sous sabot, modes L/T et intégrale élastique de surface. Source mécanique effective : aucune réponse électrique de sonde mesurée. Calcul indépendant de l’atelier V1 scalaire.','Radiative wedge propagation, L/T modes and elastic surface integral. Effective mechanical source: no measured probe electrical response. Independent of the scalar V1 workbench.')+'</p>'+
  '<label>'+T('Réflecteur ','Reflector ')+'<select id="ev1Stage"><option value="R100">R100</option><option value="SDH">SDH Ø1,5</option><option value="ANGLE">Ø50 PMMA</option></select></label> '+
  '<label>'+T('Repère avant x (mm) ','Front datum x (mm) ')+'<input id="ev1Front" type="number" min="0" max="300" step="0.1" value="208"></label> '+
@@ -14,11 +14,15 @@
  '<label>'+T('Échelle ± (pm) ','Scale ± (pm) ')+'<select id="ev1Scale"><option value="5">5</option><option value="20">20</option><option value="100" selected>100</option><option value="500">500</option></select></label> '+
  '<button id="ev1Record">'+T('Conserver ce RF V1','Save this V1 RF')+'</button><p id="ev1Status" role="status"></p><canvas id="ev1Canvas" width="1100" height="500" style="width:100%"></canvas><pre id="ev1Summary" style="white-space:pre-wrap"></pre><p>'+T('Limites : Kirchhoff local pour R100/PMMA ; SDH modal de cylindre infini, illumination axiale finie, LL/TT seuls. Absence des extrémités, des trajets multiples du bloc et de l’électronique. Le retard provient des trajets dans le sabot et l’acier ; aucun retard d’horloge pédagogique ajouté. Les captures restent séparées du profil SDH du palpage ; les vérifications distance/angle automatiques ne sont pas encore raccordées à ce panneau.','Limits: local Kirchhoff for R100/PMMA; infinite-cylinder modal SDH, finite axial illumination, LL/TT only. No end scattering, block multiple paths or electronics. Delay comes from wedge/steel propagation; no teaching clock delay added. Captures remain separate from the scanning SDH profile; automatic distance/angle checks are not yet connected to this panel.')+'</p>';
  const host=document.getElementById('v1Workbench');host.before(panel);
+ const entryBox=document.createElement('section');entryBox.id='elasticV1Entry';entryBox.className='card';entryBox.style.cssText='border:2px solid #087c78;background:#e6f4f3;padding:16px;scroll-margin-top:150px';
+ entryBox.innerHTML='<h3>'+T('V1 — choisir le calcul acoustique','V1 — choose acoustic calculation')+'</h3><p>'+T('Le panneau ci-dessous utilise l’atelier simplifié. Pour calculer le RF élastique avec propagation dans le sabot et l’acier, activer le nouveau mode ici.','The panel below uses the simplified workbench. Enable the new mode here to compute elastic RF with propagation in wedge and steel.')+'</p><button id="ev1Enable" style="background:#087c78;color:white;font-weight:bold">'+T('ACTIVER LE V1 ÉLASTIQUE AVEC SABOT','ENABLE ELASTIC V1 WITH WEDGE')+'</button><p id="ev1EnableStatus" role="status"></p>';
+ document.getElementById('step_v1').prepend(entryBox);
+
  const openV1=document.getElementById('openV1Workbench'),legacyOpen=openV1.onclick;
  const el=id=>document.getElementById(id),status=el('ev1Status');
  function currentInput(){return {purpose:'elastic_v1',stage:el('ev1Stage').value,front_mm:Number(el('ev1Front').value),index_mm:Number(el('ev1Index').value),nominal_angle_deg:C.mwb.refracted_angle_deg,frequency_MHz:C.mwb.frequency_MHz,velocity_m_s:C.material.VT_m_s,aperture_width_mm:Number(el('ev1Width').value),aperture_height_mm:Number(el('ev1Height').value),aperture_order:el('ev1Stage').value==='ANGLE'?13:9,angular_order:el('ev1Stage').value==='ANGLE'?768:128,axial_order:el('ev1Stage').value==='ANGLE'?64:40,frequency_count:257,probe:JSON.parse(JSON.stringify(C.mwb))};}
  const sameInput=()=>result&&JSON.stringify(currentInput())===JSON.stringify(result.input);
- function render(){const on=!!configuration?.active&&!!configuration?.v1_elastic;panel.hidden=!on;host.hidden=on;openV1.onclick=on?()=>panel.scrollIntoView({block:'start'}):legacyOpen;
+ function render(){const on=!!configuration?.active&&!!configuration?.v1_elastic;entryBox.hidden=on;el('ev1Enable').disabled=!!activation||!configuration;panel.hidden=!on;if(on&&!host.hidden){clearTimeout(v1Bench.timer);if(v1Bench.worker)v1Bench.worker.terminate();v1Bench.worker=null;v1Bench.pending=false;v1Bench.key++;panel.scrollIntoView({block:'start'});}host.hidden=on;openV1.onclick=on?()=>panel.scrollIntoView({block:'start'}):()=>{if(legacyOpen)legacyOpen();entryBox.scrollIntoView({block:'start'});};
   el('ev1Compute').disabled=!!flight;for(const id of ['ev1Front','ev1Index','ev1Width','ev1Height','ev1Stage'])el(id).disabled=!!flight;el('ev1Record').disabled=!!flight||!sameInput();
   if(!on)return;const cv=el('ev1Canvas'),g=cv.getContext('2d');g.fillStyle='#071f29';g.fillRect(0,0,1100,500);g.fillStyle='#d5e7ee';g.font='16px Arial';
   if(!result){g.fillText(T('Choisir le réflecteur et la position, puis calculer.','Choose reflector and position, then compute.'),25,45);return;}
@@ -49,6 +53,7 @@
   g.fillText(T('Bleu : RF signé · orange : enveloppe','Blue: signed RF · orange: envelope'),590,445);
   el('ev1Summary').textContent=T('Maximum enveloppe totale : ','Total-envelope peak: ')+q.peak_time_us.toFixed(4)+' µs · '+(q.peak_displacement_m*1e12).toPrecision(5)+' pm\nTT : '+q.tt_peak_time_us.toFixed(4)+' µs · '+(q.tt_peak_displacement_m*1e12).toPrecision(5)+' pm\n'+T('Calcul : ','Calculation: ')+q.evaluation_seconds.toFixed(2)+' s · '+q.model+'\n'+T('Captures V1 élastiques conservées : ','Saved elastic V1 captures: ')+(C.elastic_v1_readings||[]).length;
  }
+ el('ev1Enable').onclick=()=>{if(activation||!configuration)return;const input={purpose:'enable_elastic_v1'},fingerprint=JSON.stringify({input,configuration}),request_id='V1_ENABLE_'+Date.now();activation={request_id,fingerprint};el('ev1EnableStatus').textContent=T('Activation du V1 élastique…','Enabling elastic V1…');render();window.parent.postMessage({type:'BYTE_NDT_ELASTIC_REQUEST',request:{input,fingerprint,request_id}},'*');};
  el('ev1Compute').onclick=()=>{try{if(flight)return;if(!configuration?.active)throw Error('ELASTIC_ENGINE_REQUIRED');if(C.acquisition?.startsWith('PHASED_ARRAY'))throw Error('PA_REQUIRES_SEPARATE_CALIBRATION');
   if(['ev1Front','ev1Index','ev1Width','ev1Height'].some(id=>!el(id).value.trim()))throw Error('NUMERIC_VALUES_REQUIRED');
   const input=currentInput();if(Object.values(input).some(v=>typeof v==='number'&&!Number.isFinite(v)))throw Error('FINITE_NUMERIC_VALUES_REQUIRED');
@@ -60,8 +65,10 @@
  el('ev1Stage').onchange=()=>{const beta=C.mwb.refracted_angle_deg*Math.PI/180,index=Number(el('ev1Index').value),stage=el('ev1Stage').value;el('ev1Front').value=stage==='R100'?200+index:35+(stage==='ANGLE'?(C.mwb.refracted_angle_deg<=60?70:30):((35+85*Math.tan(beta)>290||Math.abs(85/Math.cos(beta)-.75-100)<10)?15:85))*Math.tan(beta)-index;result=null;status.textContent=T('Nouveau réflecteur : lancer le calcul.','New reflector: compute response.');render();};
  el('ev1Contribution').onchange=render;el('ev1Scale').onchange=render;
  window.addEventListener('message',e=>{if(e.source!==window.parent||e.data?.type!=='BYTE_NDT_ELASTIC_SERVER')return;const old=configuration;configuration=e.data.configuration;const response=e.data.response;
+  if(activation&&response?.request_id===activation.request_id){el('ev1EnableStatus').textContent=response.error||(response.fingerprint!==activation.fingerprint?'V1_ACTIVATION_MISMATCH':'');activation=null;}
   if(flight&&response?.request_id===flight.request_id){if(response.error)status.textContent=response.error;else if(response.fingerprint!==flight.fingerprint)status.textContent='V1_FINGERPRINT_MISMATCH';else if(response.v1_rf){result=response.v1_rf;status.textContent=sameInput()?T('RF calculé pour la pose affichée.','RF computed for displayed pose.'):T('RF reçu pour une ancienne pose : recalculer la pose courante.','RF received for an older pose: compute current pose.');}flight=null;}
   if(old&&JSON.stringify(old)!==JSON.stringify(configuration)&&!flight){result=null;status.textContent=T('Configuration modifiée : nouveau calcul requis.','Configuration changed: new calculation required.');}render();
  });
  BYTE_NDT.elasticV1={compute:()=>el('ev1Compute').click(),getState:()=>({pending:!!flight,result:result?JSON.parse(JSON.stringify(result)):null}),refresh:render};
+ render();
 })();

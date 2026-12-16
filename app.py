@@ -172,6 +172,10 @@ with st.expander('Reprendre un dossier JSON / Resume an examination JSON'):
         except (ValueError, UnicodeError, OSError) as exc:
             st.error(str(exc))
 manual_text = (ROOT / 'assets' / 'MANUEL_TWIN_MANUEL_FR_EN.html').read_text(encoding='utf-8')
+# Apply browser activation on a new full run, before widget creation.
+if st.session_state.pop('enable_elastic_v1_pending',False):
+    st.session_state.elastic_operator_active=True
+    st.session_state.elastic_v1=True
 with st.expander('Moteur 3D avec sabot — validation / 3D wedge engine — validation'):
     elastic_active=st.checkbox('Activer le RF 3D avec sabot / Enable wedge-coupled 3D RF',value=False,key='elastic_operator_active')
     inner_wall_reflection=st.checkbox('Inclure une famille de trajets réfléchis (validation) / Include a reflected-path family (validation)',value=False,key='elastic_inner_wall_reflection',disabled=not elastic_active)
@@ -233,7 +237,20 @@ def render_physical_operator(html,configuration):
         st.session_state.physical_document_token=request['token']
         st.session_state.physical_force_document=True
         rerun_physical_operator()
-    if isinstance(request,dict) and (configuration['active'] or request.get('input',{}).get('purpose')=='scan_band_geometry') and request.get('request_id') and request['request_id']!=st.session_state.get('elastic_operator_processed'):
+    if isinstance(request,dict) and (configuration['active'] or request.get('input',{}).get('purpose') in ('scan_band_geometry','enable_elastic_v1')) and request.get('request_id') and request['request_id']!=st.session_state.get('elastic_operator_processed'):
+        if request.get('input',{}).get('purpose')=='enable_elastic_v1':
+            try:
+                frozen=json.loads(request['fingerprint'])
+                if frozen.get('input')!=request['input'] or frozen.get('configuration')!=configuration:
+                    raise ValueError('V1 activation/configuration mismatch')
+                st.session_state.enable_elastic_v1_pending=True
+                response=dict(request_id=request['request_id'],fingerprint=request['fingerprint'],v1_enabled=True)
+            except Exception as error:
+                response=dict(request_id=request['request_id'],fingerprint=request.get('fingerprint'),error=str(error))
+            st.session_state.elastic_operator_processed=request['request_id']
+            st.session_state.elastic_operator_response=response
+            st.rerun(scope='app')
+            return
         if request.get('input',{}).get('purpose')=='elastic_v1':
             try:
                 frozen=json.loads(request['fingerprint'])

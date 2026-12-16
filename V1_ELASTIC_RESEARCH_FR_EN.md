@@ -3,8 +3,8 @@
 ## Utilisation
 
 1. Sauvegarder le dossier JSON courant.
-2. Dans **Moteur 3D avec sabot**, activer le RF 3D, puis **V1 : RF élastique avec sabot — recherche**.
-3. Ouvrir **4 · Sonde / V1**. Le nouveau panneau remplace visuellement l'atelier scalaire tant que cette option est active.
+2. Ouvrir **4 · Sonde / V1**, puis cliquer **ACTIVER LE V1 ÉLASTIQUE AVEC SABOT**. Ce bouton active les deux options nécessaires sans quitter le dossier.
+3. Le panneau élastique apparaît. Le nouveau panneau remplace visuellement l'atelier scalaire tant que cette option est active.
 4. Choisir R100, SDH Ø1,5 ou Ø50 PMMA, définir la position du repère avant et l'ouverture mécanique, puis **Calculer le RF V1 élastique**.
 5. Observer RF signé, enveloppe et contributions. P dans les données signifie L ; les choix affichés sont LL, LT, TL, TT. Pour le SDH seules LL et TT sont calculées ; LT/TL sont indisponibles, jamais assimilées à zéro.
 6. **Conserver ce RF V1**, puis **Sauvegarder JSON**. Les captures sont dans `elastic_v1_readings`, indépendamment des points de palpage et du profil SDH existant.

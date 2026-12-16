@@ -1,4 +1,4 @@
-# Acoustic release: shared main/branch access and versioned material visibility.
+# Runtime release: elastic V1 RF and direct activation require a clean server restart.
 streamlit>=1.49,<2
 numpy>=1.26,<3
 scipy>=1.13,<2

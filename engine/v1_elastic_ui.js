@@ -65,10 +65,10 @@
  el('ev1Stage').onchange=()=>{const beta=C.mwb.refracted_angle_deg*Math.PI/180,index=Number(el('ev1Index').value),stage=el('ev1Stage').value;el('ev1Front').value=stage==='R100'?200+index:35+(stage==='ANGLE'?(C.mwb.refracted_angle_deg<=60?70:30):((35+85*Math.tan(beta)>290||Math.abs(85/Math.cos(beta)-.75-100)<10)?15:85))*Math.tan(beta)-index;result=null;status.textContent=T('Nouveau réflecteur : lancer le calcul.','New reflector: compute response.');render();};
  el('ev1Contribution').onchange=render;el('ev1Scale').onchange=render;
  window.addEventListener('message',e=>{if(e.source!==window.parent||e.data?.type!=='BYTE_NDT_ELASTIC_SERVER')return;const old=configuration;configuration=e.data.configuration;const response=e.data.response;
-  if(activation&&response?.request_id===activation.request_id){el('ev1EnableStatus').textContent=response.error||(response.fingerprint!==activation.fingerprint?'V1_ACTIVATION_MISMATCH':'');activation=null;}
+  if(activation&&response?.request_id===activation.request_id){el('ev1EnableStatus').textContent=response.error||(response.fingerprint!==activation.fingerprint?'V1_ACTIVATION_MISMATCH':'');const other=el('elasticEnableCalibrationStatus');if(other)other.textContent=el('ev1EnableStatus').textContent;activation=null;}
   if(flight&&response?.request_id===flight.request_id){if(response.error)status.textContent=response.error;else if(response.fingerprint!==flight.fingerprint)status.textContent='V1_FINGERPRINT_MISMATCH';else if(response.v1_rf){result=response.v1_rf;status.textContent=sameInput()?T('RF calculé pour la pose affichée.','RF computed for displayed pose.'):T('RF reçu pour une ancienne pose : recalculer la pose courante.','RF received for an older pose: compute current pose.');}flight=null;}
   if(old&&JSON.stringify(old)!==JSON.stringify(configuration)&&!flight){result=null;status.textContent=T('Configuration modifiée : nouveau calcul requis.','Configuration changed: new calculation required.');}render();
  });
- BYTE_NDT.elasticV1={compute:()=>el('ev1Compute').click(),getState:()=>({pending:!!flight,result:result?JSON.parse(JSON.stringify(result)):null}),refresh:render};
+ BYTE_NDT.elasticV1={enable:()=>el('ev1Enable').click(),get activating(){return !!activation;},compute:()=>el('ev1Compute').click(),getState:()=>({pending:!!flight,result:result?JSON.parse(JSON.stringify(result)):null}),refresh:render};
  render();
 })();
